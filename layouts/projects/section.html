@@ -1,0 +1,15 @@
+{{ define "main" }}
+<h1>{{ .Title }}</h1>
+{{ $cats := slice }}
+{{ range .RegularPages.ByWeight }}{{ $cats = $cats | append .Params.categories }}{{ end }}
+<div class="tools" hidden>
+  <input id="search" type="search" placeholder="Search projects..." aria-label="Search projects">
+  <div class="filters" role="group" aria-label="Filter by category">
+    <button type="button" data-filter="" aria-pressed="true">All</button>
+    {{ range $cats | uniq | sort }}<button type="button" data-filter="{{ . }}" aria-pressed="false">{{ . }}</button>
+    {{ end }}
+  </div>
+</div>
+{{ range .RegularPages.ByWeight }}{{ partial "item.html" . }}{{ end }}
+<p id="empty" role="status" hidden>No project matches. Try another word or category.</p>
+{{ end }}

@@ -1,0 +1,12 @@
+{{ define "main" }}
+<article class="prose">
+  <h1>{{ .Title }}</h1>
+  {{ if eq .Section "projects" }}
+  <p class="lead">{{ .RawSummary }}</p>
+  <p class="stack">{{ delimit .Params.categories ", " }} | {{ delimit .Params.stack ", " }}</p>
+  <p class="links">{{ range .Params.links }}<a href="{{ .url }}">{{ .name }}</a> {{ end }}</p>
+  {{ else if eq .Section "notes" }}<p class="stack"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time></p>{{ end }}
+  {{ .Content }}
+</article>
+{{ if not .CurrentSection.IsHome }}<p class="back"><a href="{{ .CurrentSection.RelPermalink }}">← All {{ lower .CurrentSection.Title }}</a></p>{{ end }}
+{{ end }}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
+{{- $desc := or .Description .RawSummary site.Params.description }}
+<meta name="description" content="{{ $desc }}">
+<meta property="og:title" content="{{ .Title }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ .Permalink }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+<link rel="preload" href="{{ "fonts/jetbrains-mono-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+{{- with resources.Get "css/main.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{- end }}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header>
+  <div class="prompt"><a href="{{ "/" | relURL }}">Souhail Elfahi</a>:~$ <span class="path">
+  {{- if and (not .IsHome) (ne .Kind "404") }}{{ range .Ancestors.Reverse }}{{ if not .IsHome }}<a href="{{ .RelPermalink }}">{{ path.Base .RelPermalink }}/</a>{{ end }}{{ end }}{{ path.Base .RelPermalink }}/{{ end -}}
+  </span><span class="cursor" aria-hidden="true"></span></div>
+  <nav aria-label="Main">
+    {{- range slice "about" "projects" "notes" }}
+    {{- with site.GetPage . }}
+    {{- if or (ne .Kind "section") (gt (len .RegularPages) 0) }}
+    <a href="{{ .RelPermalink }}"{{ if or (eq $.RelPermalink .RelPermalink) (and (eq .Kind "section") (eq $.Section .Section)) }} aria-current="page"{{ end }}>{{ .Title }}</a>
+    {{- end }}{{ end }}{{ end }}
+  </nav>
+</header>
+<main id="main">{{ block "main" . }}{{ end }}</main>
+<footer>
+  <span><a href="{{ site.Params.github }}">GitHub</a> <a href="{{ site.Params.linkedin }}">LinkedIn</a></span>
+  <button id="theme" type="button">Light mode</button>
+</footer>
+</div>
+{{- with resources.Get "js/main.js" | minify | fingerprint }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+{{- end }}
+</body>
+</html>

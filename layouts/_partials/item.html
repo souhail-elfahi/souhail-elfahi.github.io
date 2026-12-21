@@ -1,0 +1,5 @@
+<article class="item" data-categories="{{ with .Params.categories }}{{ delimit . "|" }}{{ end }}">
+  <h3><a href="{{ .RelPermalink }}">{{ with .Params.categories }}{{ index . 0 }}: {{ end }}{{ .Title }}</a></h3>
+  <p>{{ .RawSummary }}</p>
+  {{- with .Params.stack }}<p class="stack">{{ delimit . ", " }}</p>{{ end }}
+</article>
