@@ -6,6 +6,7 @@ stack: [Python]
 weight: 5                        # lower numbers come first
 links:
   - {name: Code, url: "https://github.com/souhail-elfahi/REPO"}
+# demo: name                   # optional: shows layouts/_partials/demo-name.html
 draft: true                      # delete this line to publish
 ---
 ## The question

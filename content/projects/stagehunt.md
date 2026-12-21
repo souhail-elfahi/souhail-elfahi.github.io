@@ -1,9 +1,10 @@
 ---
-title: StageHunt, an internship search pipeline
+title: StageHunt, a pipeline that finds internships
 summary: Finds data internships in France five times a day, merges duplicates across job sites, scores each one against my profile and sends me the new ones on Telegram.
 categories: [Data Engineering]
 stack: [Python, Google Sheets API, Apify, Telegram, pytest]
 weight: 10
+demo: stagehunt
 links:
   - {name: Code, url: "https://github.com/souhail-elfahi/stagehunt"}
 ---

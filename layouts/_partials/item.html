@@ -1,5 +1,8 @@
-<article class="item" data-categories="{{ with .Params.categories }}{{ delimit . "|" }}{{ end }}">
-  <h3><a href="{{ .RelPermalink }}">{{ with .Params.categories }}{{ index . 0 }}: {{ end }}{{ .Title }}</a></h3>
-  <p>{{ .RawSummary }}</p>
-  {{- with .Params.stack }}<p class="stack">{{ delimit . ", " }}</p>{{ end }}
-</article>
+<li class="item" data-categories="{{ with .Params.categories }}{{ delimit . "|" }}{{ end }}">
+  <p class="kind">{{ with .Params.categories }}{{ index . 0 }}{{ else }}<time datetime="{{ $.Date.Format "2006-01-02" }}">{{ $.Date.Format "2 Jan 2006" }}</time>{{ end }}</p>
+  <div>
+    <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+    <p>{{ .RawSummary }}</p>
+    {{- with .Params.stack }}<p class="stack">{{ delimit . ", " }}</p>{{ end }}
+  </div>
+</li>

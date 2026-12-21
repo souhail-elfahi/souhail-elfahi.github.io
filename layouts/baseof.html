@@ -1,32 +1,37 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
+<title>{{ if .IsHome }}{{ site.Title }}, data science student in Lille{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
 {{- $desc := or .Description .RawSummary site.Params.description }}
 <meta name="description" content="{{ $desc }}">
 <meta property="og:title" content="{{ .Title }}">
 <meta property="og:description" content="{{ $desc }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:image" content="{{ "img/share.png" | absURL }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark light">
 <link rel="canonical" href="{{ .Permalink }}">
 <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
-<link rel="preload" href="{{ "fonts/jetbrains-mono-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+{{- range slice "400" "700" }}
+<link rel="preload" href="{{ printf "fonts/commit-mono-latin-%s-normal.woff2" . | relURL }}" as="font" type="font/woff2" crossorigin>
+{{- end }}
+<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
 {{- with resources.Get "css/main.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{- end }}
+{{- with resources.Get "js/main.js" | js.Build (dict "minify" true "format" "esm" "target" "es2020") | fingerprint }}
+<script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
 {{- end }}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="wrap">
-<header>
-  <div class="prompt"><a href="{{ "/" | relURL }}">Souhail Elfahi</a>:~$ <span class="path">
-  {{- if and (not .IsHome) (ne .Kind "404") }}{{ range .Ancestors.Reverse }}{{ if not .IsHome }}<a href="{{ .RelPermalink }}">{{ path.Base .RelPermalink }}/</a>{{ end }}{{ end }}{{ path.Base .RelPermalink }}/{{ end -}}
-  </span><span class="cursor" aria-hidden="true"></span></div>
+<header class="top">
+  <a class="name" href="{{ "/" | relURL }}"{{ if .IsHome }} aria-current="page"{{ end }}>Souhail Elfahi</a>
   <nav aria-label="Main">
-    {{- range slice "about" "projects" "notes" }}
+    {{- range slice "projects" "notes" "about" }}
     {{- with site.GetPage . }}
     {{- if or (ne .Kind "section") (gt (len .RegularPages) 0) }}
     <a href="{{ .RelPermalink }}"{{ if or (eq $.RelPermalink .RelPermalink) (and (eq .Kind "section") (eq $.Section .Section)) }} aria-current="page"{{ end }}>{{ .Title }}</a>
@@ -35,12 +40,8 @@
 </header>
 <main id="main">{{ block "main" . }}{{ end }}</main>
 <footer>
-  <span><a href="{{ site.Params.github }}">GitHub</a> <a href="{{ site.Params.linkedin }}">LinkedIn</a></span>
-  <button id="theme" type="button">Light mode</button>
+  {{ with site.Params.status }}<p>{{ . }} <a href="{{ site.Params.linkedin }}">Write to me on LinkedIn</a>.</p>{{ end }}
+  <p class="foot"><a href="{{ site.Params.github }}">GitHub</a> <a href="{{ site.Params.linkedin }}">LinkedIn</a> <button id="theme" class="plain" type="button" hidden>Light</button></p>
 </footer>
-</div>
-{{- with resources.Get "js/main.js" | minify | fingerprint }}
-<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
-{{- end }}
 </body>
 </html>

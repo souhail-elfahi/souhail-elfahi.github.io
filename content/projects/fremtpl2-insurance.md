@@ -4,6 +4,7 @@ summary: More than one claim in four has no recorded cost. Depending on what you
 categories: [Data Science, Machine Learning, Data Engineering]
 stack: [SQL, dbt, DuckDB, Python, LightGBM, Power BI]
 weight: 20
+demo: insurance
 links:
   - {name: Interactive site (French), url: "https://souhail-elfahi.github.io/fremtpl2-insurance/"}
   - {name: Code, url: "https://github.com/souhail-elfahi/fremtpl2-insurance"}

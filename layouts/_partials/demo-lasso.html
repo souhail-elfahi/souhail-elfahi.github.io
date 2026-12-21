@@ -1,0 +1,19 @@
+<figure class="demo tape" data-demo="lasso">
+  {{ if .IsHome }}<p class="about">LASSO is a popular way to pick variables. Here it is choosing them live in your browser, and it nearly always lets some noise in.</p>{{ end }}
+  <div class="tape-grid">
+    <p class="rows"><span class="sig">4 variables that matter</span><span class="noi">5 that are noise</span></p>
+    <canvas role="img" aria-label="Grid of simulated datasets showing which variables LASSO keeps"></canvas>
+  </div>
+  <div class="panel">
+    <p class="read"><strong class="big" data-out="count">–</strong> <span data-out="of">of the datasets above got exactly the right model</span></p>
+    <div class="control">
+      <label for="penalty">Penalty: <output for="penalty" data-out="penalty">chosen by cross-validation</output></label>
+      <input id="penalty" type="range" min="0" max="100" value="0">
+      <p class="ends"><span>as chosen</span><span>60× stronger</span></p>
+    </div>
+    <button type="button" data-act="again">New data</button>
+  </div>
+  <figcaption><span data-out="say">Each column is a new simulated dataset, and a filled square is a variable LASSO kept.</span>
+  {{ if .IsHome }}<a href="{{ "projects/lasso-ridge/" | relURL }}">Read the thesis project</a>{{ end }}</figcaption>
+  <noscript><p>This figure runs the simulation in your browser, so it needs JavaScript. The <a href="{{ "projects/lasso-ridge/" | relURL }}">project page</a> has the results in writing.</p></noscript>
+</figure>

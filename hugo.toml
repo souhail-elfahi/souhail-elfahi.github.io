@@ -9,7 +9,7 @@ description = "Souhail Elfahi, data science student in Lille. Projects in machin
 github = "https://github.com/souhail-elfahi"
 linkedin = "https://www.linkedin.com/in/souhail-elfahi"
 # Shown at the top of the homepage. Leave empty to hide it.
-status = "Looking for a 6-month internship from January 2027"
+status = "I am looking for a 6-month internship from January 2027."
 
 [markup.goldmark.renderer]
 unsafe = false

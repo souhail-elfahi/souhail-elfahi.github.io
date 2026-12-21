@@ -4,6 +4,7 @@ summary: LASSO is often used to pick the right variables automatically. In my si
 categories: [Statistics, Machine Learning]
 stack: [R, glmnet, Monte Carlo]
 weight: 30
+demo: lasso
 links:
   - {name: Code, url: "https://github.com/souhail-elfahi/lasso-ridge-monte-carlo"}
 ---
@@ -23,9 +24,7 @@ Can LASSO and Ridge find the variables that matter when the candidates are corre
 
 **LASSO keeps too much.** It nearly always keeps the 4 relevant variables, but it also keeps about 2 to 3 of the 5 irrelevant ones. Going from 50 to 500 observations doesn't fix it.
 
-**The cause is the penalty, not the correlation.** A penalty roughly 20 to 40 times stronger would select almost perfectly. Cross-validation doesn't choose it, because it looks for the best prediction rather than the true model.
-
-![Line chart: as the penalty grows, LASSO keeps the 4 relevant variables while the irrelevant ones fall to zero. Cross-validation picks a penalty that still keeps 2.3 irrelevant variables](/img/lambda_path.png "Variables kept by LASSO as the penalty increases.")
+**The cause is the penalty, not the correlation.** A penalty roughly 20 to 40 times stronger would select almost perfectly. Cross-validation doesn't choose it, because it looks for the best prediction rather than the true model. You can check this with the slider above.
 
 **Ridge doesn't select at all.** It keeps all 9 candidates every time, as its penalty implies.
 
@@ -36,6 +35,10 @@ Can LASSO and Ridge find the variables that matter when the candidates are corre
 | 0.3 | 0.145 | 0.134 | 0.118 | 0.097 |
 | 0.6 | 0.169 | 0.184 | 0.154 | 0.088 |
 | 0.9 | 0.414 | 0.474 | 0.562 | 0.092 |
+
+## The live figure
+
+The figure at the top reruns one of these designs in JavaScript: 200 observations and a correlation of 0.6 between all variables. I checked the port against the thesis results, which were computed in R with glmnet, and the rates agree within simulation error.
 
 ## Limitations
 

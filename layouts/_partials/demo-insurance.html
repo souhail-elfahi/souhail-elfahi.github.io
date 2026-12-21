@@ -1,0 +1,16 @@
+<figure class="demo claims" data-demo="insurance">
+  <div class="cells" role="img" aria-label="361 squares, one per 100 claims. 97 of them have no recorded amount.">
+  {{- /* 36,102 claims, 9,658 without an amount: 97 empty squares spread evenly by a fixed step */ -}}
+  {{- range $i := seq 0 360 }}<i{{ if lt (mod (mul $i 140) 361) 97 }} class="no"{{ end }}></i>{{ end -}}
+  </div>
+  <div class="panel">
+    <p class="read"><strong class="big" data-out="all">167</strong> <span>average premium</span></p>
+    <p class="read"><strong class="big" data-out="new">173</strong> <span>for a new vehicle</span></p>
+    <div class="control">
+      <label for="share">A claim with no amount cost <output for="share" data-out="share">nothing</output></label>
+      <input id="share" type="range" min="0" max="100" value="0">
+      <p class="ends"><span>nothing</span><span>as much as the others</span></p>
+    </div>
+  </div>
+  <figcaption>Each square is 100 claims. The outlined ones have no recorded amount. Drag to decide what they cost.</figcaption>
+</figure>

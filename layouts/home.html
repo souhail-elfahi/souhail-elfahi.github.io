@@ -1,20 +1,16 @@
 {{ define "main" }}
-<section>
-  <h1>About</h1>
-  {{ .Content }}
-  {{ with site.Params.status }}<p class="status">{{ . }}</p>{{ end }}
-  <p class="links"><a href="{{ site.Params.github }}">GitHub</a> <a href="{{ site.Params.linkedin }}">LinkedIn</a></p>
-</section>
+<div class="opener">{{ .Content }}</div>
+{{ partial "demo-lasso.html" . }}
 {{ $projects := (where site.RegularPages "Section" "projects").ByWeight }}
 <section>
   <h2>Projects</h2>
-  {{ range first 4 $projects }}{{ partial "item.html" . }}{{ end }}
-  {{ if gt (len $projects) 4 }}<p><a href="{{ "projects/" | relURL }}">See all projects →</a></p>{{ end }}
+  <ul class="list">{{ range first 5 $projects }}{{ partial "item.html" . }}{{ end }}</ul>
+  {{ if gt (len $projects) 5 }}<p class="more"><a href="{{ "projects/" | relURL }}">All {{ len $projects }} projects</a></p>{{ end }}
 </section>
 {{ with (where site.RegularPages "Section" "notes").ByDate.Reverse }}
 <section>
-  <h2>Latest notes</h2>
-  {{ range first 3 . }}{{ partial "item.html" . }}{{ end }}
+  <h2>Notes</h2>
+  <ul class="list">{{ range first 3 . }}{{ partial "item.html" . }}{{ end }}</ul>
 </section>
 {{ end }}
 {{ end }}

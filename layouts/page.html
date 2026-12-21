@@ -1,12 +1,21 @@
 {{ define "main" }}
-<article class="prose">
-  <h1>{{ .Title }}</h1>
-  {{ if eq .Section "projects" }}
-  <p class="lead">{{ .RawSummary }}</p>
-  <p class="stack">{{ delimit .Params.categories ", " }} | {{ delimit .Params.stack ", " }}</p>
-  <p class="links">{{ range .Params.links }}<a href="{{ .url }}">{{ .name }}</a> {{ end }}</p>
-  {{ else if eq .Section "notes" }}<p class="stack"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time></p>{{ end }}
-  {{ .Content }}
+<article>
+  <header class="intro">
+    <h1>{{ .Title }}</h1>
+    {{ if eq .Section "projects" }}
+    <p class="lead">{{ .RawSummary }}</p>
+    <p class="links">{{ range .Params.links }}<a href="{{ .url }}">{{ .name }}</a> {{ end }}</p>
+    <p class="stack">{{ delimit .Params.stack ", " }}</p>
+    {{ else if eq .Section "notes" }}<p class="stack"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time></p>{{ end }}
+  </header>
+  {{ with .Params.demo }}{{ partial (printf "demo-%s.html" .) $ }}{{ end }}
+  <div class="prose">{{ .Content }}</div>
 </article>
-{{ if not .CurrentSection.IsHome }}<p class="back"><a href="{{ .CurrentSection.RelPermalink }}">← All {{ lower .CurrentSection.Title }}</a></p>{{ end }}
+{{ if eq .Section "projects" }}
+{{ $all := .CurrentSection.RegularPages.ByWeight }}
+{{ $i := 0 }}{{ range $k, $p := $all }}{{ if eq $p.RelPermalink $.RelPermalink }}{{ $i = $k }}{{ end }}{{ end }}
+{{ if gt (len $all) 1 }}{{ with index $all (mod (add $i 1) (len $all)) }}
+<nav class="next" aria-label="Next project"><p class="kind">Next project</p><p><a href="{{ .RelPermalink }}">{{ .Title }}</a></p></nav>
+{{ end }}{{ end }}
+{{ end }}
 {{ end }}

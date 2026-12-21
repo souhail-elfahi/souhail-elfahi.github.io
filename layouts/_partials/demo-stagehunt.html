@@ -1,0 +1,18 @@
+<figure class="demo dedup" data-demo="stagehunt">
+  <form>
+    {{- range $k, $o := slice
+      (dict "site" "LinkedIn" "title" "Stage Data Scientist H/F" "company" "Acme France" "city" "Lille, Hauts-de-France")
+      (dict "site" "Indeed" "title" "Data Scientist (stage)" "company" "Groupe Acme" "city" "Lille") }}
+    <fieldset>
+      <legend>Offer on {{ $o.site }}</legend>
+      <label>Title <input name="title{{ $k }}" value="{{ $o.title }}" autocomplete="off" spellcheck="false"></label>
+      <label>Company <input name="company{{ $k }}" value="{{ $o.company }}" autocomplete="off" spellcheck="false"></label>
+      <label>City <input name="city{{ $k }}" value="{{ $o.city }}" autocomplete="off" spellcheck="false"></label>
+    </fieldset>
+    {{- end }}
+    <label class="days">Days between the two posts <input name="days" type="number" min="0" max="60" value="1" inputmode="numeric"></label>
+  </form>
+  <p class="verdict" role="status"><strong class="big" data-out="verdict">Same offer</strong> <span data-out="why">Same title once "stage" and "H/F" are ignored, same city, and both companies share the name "Acme".</span></p>
+  <p class="tries">Try: <button type="button" class="plain" data-try="0">two spellings</button> <button type="button" class="plain" data-try="1">a consulting firm reposting</button> <button type="button" class="plain" data-try="2">French and English</button> <button type="button" class="plain" data-try="3">a title too generic</button></p>
+  <figcaption>These are StageHunt's own matching rules, running in your browser. Edit any field. The companies are made up.</figcaption>
+</figure>
