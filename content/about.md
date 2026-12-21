@@ -6,7 +6,7 @@ I'm in the second year of a master's in Data Science for Economics at Universit√
 
 I came to data science through econometrics. Before I ask how well a model predicts, I ask what it identifies, how uncertain it is, and what breaks when its assumptions do.
 
-Next, I want to work in machine learning and AI engineering: getting models out of notebooks and into systems people use. I'm looking for a 6-month internship from January 2027.
+Next, I want to work in machine learning and AI engineering: getting models out of notebooks and into systems people use.
 
 ## Education
 

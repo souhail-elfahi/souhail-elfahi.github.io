@@ -8,8 +8,8 @@ enableRobotsTXT = true
 description = "Souhail Elfahi, data science student in Lille. Projects in machine learning, data engineering and statistics."
 github = "https://github.com/souhail-elfahi"
 linkedin = "https://www.linkedin.com/in/souhail-elfahi"
-# Shown at the top of the homepage. Leave empty to hide it.
-status = "I am looking for a 6-month internship from January 2027."
+# One sentence shown in the footer, before the LinkedIn link. Leave empty to hide it.
+status = ""
 
 [markup.goldmark.renderer]
 unsafe = false

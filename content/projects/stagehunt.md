@@ -10,7 +10,7 @@ links:
 ---
 ## The problem
 
-I'm looking for a 6-month data internship. Offers are spread over LinkedIn and Indeed, the same one often shows up on both, and most don't fit. Tracking them by hand is slow, and follow-ups get forgotten. So I built a tool to do the searching, sorting and reminding.
+I built this for my own internship search. Offers were spread over LinkedIn and Indeed, the same one often showed up on both, and most didn't fit. Tracking them by hand was slow, and follow-ups got forgotten. So I made a tool to do the searching, sorting and reminding.
 
 ## How it works
 
