@@ -3,7 +3,11 @@ title: Pricing 678,013 car insurance policies
 summary: More than one claim in four has no recorded cost. Depending on what you assume about those claims, the average policy costs 167 or 228 a year to cover.
 categories: [Data Science, Machine Learning, Data Engineering]
 stack: [SQL, dbt, DuckDB, Python, LightGBM, Power BI]
-weight: 20
+weight: 10
+brief:
+  problem: "26.8% of the claims in the data have no recorded cost, so the price of a policy is uncertain."
+  did: "Built the pipeline in SQL and dbt, priced the risk with GLMs, checked them against LightGBM and published a Power BI report."
+  result: "The average policy costs 167 or 228 a year to cover, depending on one assumption. I show both, and where the gap is widest."
 demo: insurance
 links:
   - {name: Interactive site (French), url: "https://souhail-elfahi.github.io/fremtpl2-insurance/"}

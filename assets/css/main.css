@@ -1,15 +1,16 @@
 @font-face{font-family:"Commit Mono";src:url("/fonts/commit-mono-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Commit Mono";src:url("/fonts/commit-mono-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
-/* Blue is signal and orange is noise, as in the figures of the thesis. Neither is used as decoration. */
-:root{--bg:#18191b;--fg:#eceae5;--dim:#a5a39d;--line:#3a3b3e;--faint:#26272a;--sig:#7db0ff;--noi:#f07b45;color-scheme:dark}
-:root[data-theme=light]{--bg:#fff;--fg:#17181a;--dim:#64635f;--line:#cfcfcc;--faint:#f0f0ee;--sig:#1f62d0;--noi:#c2490f;color-scheme:light}
+/* Same colours and fonts as the project miniatures on LinkedIn (tools/cards.py). Teal is signal and orange is noise. */
+:root{--bg:#081825;--fg:#fdf6e3;--dim:#a3b4bd;--line:#24414f;--faint:#122c3a;--sig:#6be6da;--noi:#ffad68;color-scheme:dark}
+:root[data-theme=light]{--bg:#fdfaf2;--fg:#0b2030;--dim:#50636f;--line:#cdd3d0;--faint:#ebebe2;--sig:#0a756c;--noi:#b04a08;color-scheme:light}
 @view-transition{navigation:auto}
 ::view-transition-group(*){animation-duration:.18s}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
-body{--meta:13rem;--gap:3rem;max-width:74rem;margin:0 auto;padding:0 2.5rem;color:var(--fg);font:400 1rem/1.625 "Commit Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none}
+body{--meta:13rem;--gap:3rem;max-width:74rem;margin:0 auto;padding:0 2.5rem;color:var(--fg);font:400 1.0625rem/1.65 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--mono:"Commit Mono",ui-monospace,Menlo,Consolas,monospace;--serif:Georgia,Gelasio,"Noto Serif",serif}
+.top,.kind,.stack,.rows,.ends,.links,.foot,button,input,output,legend,.brief dt{font-family:var(--mono);font-variant-ligatures:none;font-size:.9375rem}
 p,ul,ol,h1,h2,h3,figure,fieldset{margin:0;padding:0}
-h1,h2,h3{font-size:1rem;font-weight:700;line-height:1.625;text-wrap:balance}
+h1,h2,h3{font-family:var(--serif);font-size:1.5rem;font-weight:400;line-height:1.35;text-wrap:balance}
 a{color:inherit;text-decoration:underline;text-decoration-color:var(--dim);text-decoration-thickness:1px;text-underline-offset:.28em}
 a:hover{text-decoration-color:currentColor;text-decoration-thickness:2px}
 :focus-visible{outline:2px solid var(--sig);outline-offset:4px}
@@ -24,8 +25,10 @@ a:hover{text-decoration-color:currentColor;text-decoration-thickness:2px}
 .top nav{display:flex;gap:2rem}
 
 .opener{max-width:58rem}
-.opener p{font-size:1.75rem;line-height:1.45;letter-spacing:-.02em;text-wrap:pretty}
-.opener p+p{margin-top:1.5rem;font-size:1rem;line-height:1.625;letter-spacing:0}
+.opener p:first-child{font:400 3.25rem/1.15 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+.opener p:first-child::after{content:"";display:block;width:4rem;height:4px;margin-top:2rem;background:var(--noi)}
+.opener p+p{margin-top:1.5rem;max-width:44rem;font-size:1.1875rem;text-wrap:pretty}
+.opener p:last-child a{color:var(--sig)}
 
 .demo{margin:3rem 0 0}
 .tape-grid{position:relative}
@@ -34,7 +37,7 @@ canvas{display:block;width:100%;height:15rem}
 .sig{color:var(--sig)}
 .noi{color:var(--noi)}
 .panel{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1.5rem 3rem;margin-top:1.5rem}
-.big{display:block;font-size:3.5rem;line-height:1;font-weight:400;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.big{display:block;font-family:var(--serif);font-size:3.5rem;line-height:1;font-weight:400;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .read{width:15rem}
 .read .big{margin-bottom:.6rem}
 .read span,.ends{display:block;color:var(--dim);font-size:.875rem;line-height:1.5}
@@ -76,20 +79,28 @@ input::placeholder{color:var(--dim);opacity:1}
 .verdict .big{margin-bottom:.75rem}
 .tries{margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
 
-section{margin-top:7rem}
-section>h2{padding-bottom:1rem}
+section{margin-top:5rem}
+section .demo{margin-top:0}
+section>h2{padding-bottom:1.25rem;font-size:1.75rem}
 .list{list-style:none}
 .item,.next{display:grid;grid-template-columns:var(--meta) minmax(0,1fr);gap:0 var(--gap);padding:1.75rem 0 2rem;border-top:1px solid var(--line)}
+.item{--meta:22rem;align-items:start}
 .item>div{max-width:44rem;text-wrap:pretty}
-.item h3{font-size:1.375rem;line-height:1.4;letter-spacing:-.015em;margin-bottom:.6rem}
+.shot{display:block}
+.shot img{width:100%;outline:1px solid var(--line)}
+.shot:hover img{outline:2px solid var(--sig)}
+.brief{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem 2.5rem;margin:2.5rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.brief dt{color:var(--sig);margin-bottom:.4rem}
+.brief dd{margin:0;text-wrap:pretty}
+.item h3{font-size:1.625rem;line-height:1.3;margin-bottom:.6rem}
 .item h3 a{text-decoration-color:transparent}
 .item h3 a:hover{text-decoration-color:currentColor}
-.kind{color:var(--dim);line-height:1.9}
+.kind{color:var(--sig);line-height:1.9}
 .stack{color:var(--dim);font-size:.875rem;margin-top:.6rem}
 .item[hidden],.tools[hidden]{display:none}
 .more{margin-top:1rem}
 
-main>h1,.intro h1{font-size:2.5rem;line-height:1.2;letter-spacing:-.035em;font-weight:400;margin-bottom:1.5rem;max-width:22em}
+main>h1,.intro h1{font-size:2.75rem;line-height:1.18;letter-spacing:-.015em;font-weight:400;margin-bottom:1.5rem;max-width:22em}
 .lead{font-size:1.25rem;line-height:1.55;letter-spacing:-.01em;max-width:46rem;text-wrap:pretty}
 .intro .links{margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:.25rem 2rem}
 .tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem;margin:2rem 0 3rem}
@@ -117,22 +128,24 @@ th{color:var(--dim)}
 pre{overflow-x:auto;padding:1rem;background:var(--faint)}
 
 .next{margin-top:6rem}
-.next p:last-child{font-size:1.375rem;line-height:1.4;letter-spacing:-.015em}
+.next p:last-child{font:400 1.5rem/1.35 var(--serif)}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 3rem;margin-top:6rem;padding:1.75rem 0 3rem;border-top:1px solid var(--line)}
-.foot{display:flex;gap:2rem}
+.foot{display:flex;flex-wrap:wrap;gap:.25rem 2rem}
 
-@media(max-width:60rem){body{--meta:10rem;--gap:2rem}.dedup form{grid-template-columns:1fr}}
+@media(max-width:60rem){body{--meta:10rem;--gap:2rem}.item{--meta:16rem}.dedup form{grid-template-columns:1fr}}
 @media(max-width:44rem){
-  body{padding:0 1.25rem;font-size:.9375rem}
+  body{padding:0 1.25rem;font-size:1rem}
+  .brief{grid-template-columns:1fr;gap:1.1rem}
+  .shot{margin-bottom:1rem}
   .top{padding:1.25rem 0 3rem}
   .top nav{gap:1.25rem}
-  .opener p{font-size:1.375rem}
-  .opener p+p{font-size:.9375rem}
+  .opener p:first-child{font-size:2.125rem}
+  .opener p+p{font-size:1.0625rem}
   main>h1,.intro h1{font-size:1.75rem}
   .lead{font-size:1.0625rem}
   .item,.next,.prose{display:block}
   .kind{font-size:.875rem;margin-bottom:.35rem}
-  .item h3,.next p:last-child{font-size:1.1875rem}
+  .item h3,.next p:last-child{font-size:1.375rem}
   .prose{margin-top:3.5rem}
   .prose>h2{margin:2.75rem 0 .75rem}
   .prose>h2+*{margin-top:0}
@@ -146,6 +159,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 3rem;m
   .cells{gap:.25rem;grid-template-columns:repeat(19,1fr)}
   .dedup label{grid-template-columns:5rem 1fr}
   input:not([type=range]){font-size:1rem}
+  section>h2{font-size:1.5rem}
   .verdict{min-height:11rem}
   .tools input{flex-basis:100%}
   .tools{align-items:stretch}

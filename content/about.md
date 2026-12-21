@@ -6,13 +6,19 @@ I'm in the second year of a master's in Data Science for Economics at Universit�
 
 I came to data science through econometrics. Before I ask how well a model predicts, I ask what it identifies, how uncertain it is, and what breaks when its assumptions do.
 
-Next, I want to work in machine learning and AI engineering: getting models out of notebooks and into systems people use.
+I'm aiming for a first job in data science, and I'm working toward machine learning engineering: getting models out of notebooks and into systems people use.
+
+## Experience
+
+**Intern, Société Générale Assurances, Rabat** (August 2024). Prepared contract and claims data in Python, checked that the two were consistent, and delivered the monitoring indicators in a report.
+
+**Intern, Strategy and Statistics Department, Ministry of Agriculture, Rabat** (June 2024). Set the sample sizes of two national surveys, 14 regional strata in all, under a budget of 8 million dirhams, with an optimisation model in GAMS.
 
 ## Education
 
-- M2 Data Science for Economics, Université de Lille
-- M1 Applied Econometrics, Université de Lille
-- Engineering programme, IAV Hassan II, Rabat
+- M2 Data Science for Economics, Université de Lille, 2026 to 2027
+- M1 Applied Econometrics, Université de Lille, 2025 to 2026
+- Engineering programme in agricultural economics, IAV Hassan II, Rabat, 2019 to 2025
 
 ## What I work with
 

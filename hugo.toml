@@ -5,7 +5,8 @@ disableKinds = ["taxonomy", "term", "rss"]
 enableRobotsTXT = true
 
 [params]
-description = "Souhail Elfahi, data science student in Lille. Projects in machine learning, data engineering and statistics."
+description = "Drag a slider to reprice 678,013 car policies, or watch LASSO pick the wrong variables. Three data science projects with live demos and open code."
+shareTitle = "Souhail Elfahi: data science projects you can try"
 github = "https://github.com/souhail-elfahi"
 linkedin = "https://www.linkedin.com/in/souhail-elfahi"
 # One sentence shown in the footer, before the LinkedIn link. Leave empty to hide it.

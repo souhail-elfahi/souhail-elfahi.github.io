@@ -1,4 +1,8 @@
 ---
 title: Souhail Elfahi
 ---
-I'm Souhail, a data science student in Lille. I came here from econometrics, so I like to check what a model really tells you before I trust it.
+I build data models and check what they can't tell you.
+
+I'm Souhail, a master's student in data science at Université de Lille, trained in econometrics. My projects cover insurance pricing, a Python data pipeline and variable selection. Each one has a demo you can try and open code.
+
+[Message me on LinkedIn](https://www.linkedin.com/in/souhail-elfahi)

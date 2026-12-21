@@ -3,7 +3,11 @@ title: StageHunt, a pipeline that finds internships
 summary: Finds data internships in France five times a day, merges duplicates across job sites, scores each one against my profile and sends me the new ones on Telegram.
 categories: [Data Engineering]
 stack: [Python, Google Sheets API, Apify, Telegram, pytest]
-weight: 10
+weight: 20
+brief:
+  problem: "Internship offers were spread over several sites, often posted twice, and most didn't fit."
+  did: "Wrote a Python pipeline that collects offers, merges duplicates, scores them and updates a Google Sheet."
+  result: "It runs five times a day and sends only the new offers, best score first within each area."
 demo: stagehunt
 links:
   - {name: Code, url: "https://github.com/souhail-elfahi/stagehunt"}

@@ -1,6 +1,8 @@
 <li class="item" data-categories="{{ with .Params.categories }}{{ delimit . "|" }}{{ end }}">
-  <p class="kind">{{ with .Params.categories }}{{ index . 0 }}{{ else }}<time datetime="{{ $.Date.Format "2006-01-02" }}">{{ $.Date.Format "2 Jan 2006" }}</time>{{ end }}</p>
+  {{ $shot := printf "img/share-%s.png" .File.ContentBaseName }}
+  {{ if fileExists (printf "static/%s" $shot) }}<a class="shot" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true"><img src="{{ $shot | relURL }}" width="1200" height="630" alt="" loading="lazy"></a>{{ else }}<p class="kind"><time datetime="{{ $.Date.Format "2006-01-02" }}">{{ $.Date.Format "2 Jan 2006" }}</time></p>{{ end }}
   <div>
+    {{ with .Params.categories }}<p class="kind">{{ index . 0 }}</p>{{ end }}
     <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
     <p>{{ .RawSummary }}</p>
     {{- with .Params.stack }}<p class="stack">{{ delimit . ", " }}</p>{{ end }}

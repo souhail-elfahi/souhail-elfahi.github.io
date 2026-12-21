@@ -3,14 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ if .IsHome }}{{ site.Title }}, data science student in Lille{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
+<title>{{ if .IsHome }}{{ site.Title }}, data science and econometrics{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
 {{- $desc := or .Description .RawSummary site.Params.description }}
 <meta name="description" content="{{ $desc }}">
-<meta property="og:title" content="{{ .Title }}">
+<meta property="og:title" content="{{ if .IsHome }}{{ site.Params.shareTitle }}{{ else }}{{ .Title }}{{ end }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta name="author" content="{{ site.Title }}">
 <meta property="og:description" content="{{ $desc }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ .Permalink }}">
-<meta property="og:image" content="{{ "img/share.png" | absURL }}">
+{{- $share := "img/share.png" }}
+{{- if and .IsPage .File }}{{ $own := printf "img/share-%s.png" .File.ContentBaseName }}{{ if fileExists (printf "static/%s" $own) }}{{ $share = $own }}{{ end }}{{ end }}
+<meta property="og:image" content="{{ $share | absURL }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ or .Title site.Title }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark light">
 <link rel="canonical" href="{{ .Permalink }}">
@@ -36,12 +43,13 @@
     {{- if or (ne .Kind "section") (gt (len .RegularPages) 0) }}
     <a href="{{ .RelPermalink }}"{{ if or (eq $.RelPermalink .RelPermalink) (and (eq .Kind "section") (eq $.Section .Section)) }} aria-current="page"{{ end }}>{{ .Title }}</a>
     {{- end }}{{ end }}{{ end }}
+    <a href="{{ site.Params.linkedin }}">Contact</a>
   </nav>
 </header>
 <main id="main">{{ block "main" . }}{{ end }}</main>
 <footer>
   {{ with site.Params.status }}<p>{{ . }} <a href="{{ site.Params.linkedin }}">Write to me on LinkedIn</a>.</p>{{ end }}
-  <p class="foot"><a href="{{ site.Params.github }}">GitHub</a> <a href="{{ site.Params.linkedin }}">LinkedIn</a> <button id="theme" class="plain" type="button" hidden>Light</button></p>
+  <p class="foot"><a href="{{ site.Params.linkedin }}">Message me on LinkedIn</a> <a href="{{ site.Params.github }}">Code on GitHub</a> <button id="theme" class="plain" type="button" hidden>Light</button></p>
 </footer>
 </body>
 </html>

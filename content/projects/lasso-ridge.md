@@ -4,6 +4,10 @@ summary: LASSO is often used to pick the right variables automatically. In my si
 categories: [Statistics, Machine Learning]
 stack: [R, glmnet, Monte Carlo]
 weight: 30
+brief:
+  problem: "LASSO is used to pick variables, but with real data nobody can check whether it picked the right ones."
+  did: "Simulated data where the answer is known: 14 configurations, 400 runs each, in R."
+  result: "Tuned by cross-validation, LASSO found exactly the right variables in only 3% to 9% of samples."
 demo: lasso
 links:
   - {name: Code, url: "https://github.com/souhail-elfahi/lasso-ridge-monte-carlo"}
