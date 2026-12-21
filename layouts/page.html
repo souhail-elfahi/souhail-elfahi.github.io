@@ -1,7 +1,7 @@
 {{ define "main" }}
 <article>
   <header class="intro">
-    <h1>{{ .Title }}</h1>
+    <h1>{{ or .Params.headline .Title }}</h1>
     {{ if eq .Section "projects" }}
     <p class="lead">{{ .RawSummary }}</p>
     <p class="links">{{ range .Params.links }}<a href="{{ .url }}">{{ .name }}</a> {{ end }}</p>

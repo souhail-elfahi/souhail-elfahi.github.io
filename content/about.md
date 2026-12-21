@@ -1,12 +1,19 @@
 ---
 title: About
-description: Souhail Elfahi, M2 Data Science for Economics at Université de Lille, with a background in econometrics.
+headline: I’ll take no for an answer. Silence is another matter.
+description: Souhail Elfahi will take no for an answer. Silence is another matter. Data science in Lille, on the way to machine learning.
 ---
-I'm in the second year of a master's in Data Science for Economics at Université de Lille.
+I ran my internship search from a spreadsheet with thirteen statuses and five house rules. Rule four: a refusal is an answer. So refusals counted as replies, and being ghosted got a status of its own.
 
-I came to data science through econometrics. Before I ask how well a model predicts, I ask what it identifies, how uncertain it is, and what breaks when its assumptions do.
+It turns out I do this everywhere. My script for spotting expired job ads can't write "closed" just because a page won't load. It has to write "uncertain". When Telegram goes quiet on my bot, the log says "probably sent".
 
-I'm aiming for a first job in data science, and I'm working toward machine learning engineering: getting models out of notebooks and into systems people use.
+Then an insurance file handed me 9,658 claims with no cost next to them. Call them free and a car costs 167 a year to insure. Call them normal and it's 228. I published both, because an empty cell mostly tells you about whoever was filling in the form.
+
+Machine learning is what I want to be an expert in. I'm teaching myself deep learning, in PyTorch, and I have no project to show for it yet. So that cell is empty too, and it stays empty until there's something in it worth your click.
+
+I'm in the second year of a data science master's in Lille, and after it I want to work in machine learning. If your data has holes in it, we'll get along.
+
+{{< shall-we-talk >}}
 
 ## Experience
 

@@ -19,6 +19,27 @@ toggle.addEventListener("click", () => {
 });
 themed();
 
+/* About page: silence isn't a no. It gets one polite follow-up (rule three of the tracker), then nothing. */
+const ask = document.getElementById("ask");
+if (ask) {
+  const no = ask.querySelector("button"), says = ask.querySelector("[role=status]");
+  let timer = 0, done = false;
+  no.hidden = false;
+  no.addEventListener("click", () => {
+    done = true;
+    clearTimeout(timer);
+    no.setAttribute("aria-pressed", "true");
+    says.textContent = "Noted, and thank you. A no goes in the reply column.";
+  });
+  new IntersectionObserver(([seen]) => {
+    clearTimeout(timer);
+    if (seen.isIntersecting && !done) timer = setTimeout(() => {
+      done = true;
+      says.textContent = "Following up once, politely. That's rule three. There is no second follow-up.";
+    }, 20000);
+  }, { threshold: .6 }).observe(ask);
+}
+
 const demos = {
   lasso(el) {
     const out = outs(el), canvas = el.querySelector("canvas"), slider = el.querySelector("input");
