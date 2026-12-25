@@ -1,2 +1,0 @@
-{{- $c := imageConfig (path.Join "static" .Destination) -}}
-<figure><a href="{{ .Destination | relURL }}"><img src="{{ .Destination | relURL }}" alt="{{ .PlainText }}" width="{{ $c.Width }}" height="{{ $c.Height }}" loading="lazy"></a>{{ with .Title }}<figcaption>{{ . }}</figcaption>{{ end }}</figure>

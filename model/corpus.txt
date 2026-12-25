@@ -1,0 +1,26 @@
+i build data models and check what they can't tell you .
+i'm a data scientist and a machine learning enthusiast . these days that means deep learning , in pytorch , which i'm teaching myself alongside a data science master's in lille .
+machine learning is the work i want to do . if that's the job you're hiring for , write to me . yes and no both work .
+i'll take no for an answer . silence is another matter .
+lasso is often used to pick the right variables automatically . in my simulations , it found exactly the right ones in only 3% to 9% of samples .
+with real data you can't check , because you never know the true model . so i simulated data where i do .
+i hid 4 relevant variables among 9 candidates . i tested 14 configurations . each one ran 400 times .
+lasso keeps too much . it nearly always keeps the 4 relevant variables , but it also keeps about 2 to 3 of the 5 irrelevant ones .
+the cause is the penalty , not the correlation . a penalty roughly 20 to 40 times stronger would select almost perfectly .
+cross-validation doesn't choose it , because it looks for the best prediction rather than the true model .
+ridge doesn't select at all . it keeps all 9 candidates every time , as its penalty implies . correlation costs precision .
+the pure premium is what a policy costs the insurer over a year , before fees and margin .
+more than one claim in four has no recorded cost . the file says they happened , but not what they cost . so what should the insurance cost ?
+depending on what you assume about those claims , the average policy costs 167 or 228 a year to cover .
+nothing in the data settles which one is right , so i show both .
+the doubt is largest for new vehicles . their premium is 173 under one assumption and 761 under the other , because 77% of their claims have no amount .
+young drivers claim more . drivers aged 18 to 25 have 1.7 times the average claim frequency .
+lightgbm ranks risk better , but i kept the glm for the price . with the glm you can read the weight of each factor and explain it to a customer .
+neither assumption about the missing amounts can be proven from this data .
+in a category of 4 to 10 people , is an observed 5% pay gap a signal or noise ?
+with no real gap , 28% of simulated 6-person teams show a gap of 5% or more . at 30 people , 10% still do .
+do not read under 5% as proof of equal pay . do not adjust pay in a small category on the percentage alone . look at headcount and the interval first .
+stagehunt finds data internships in france five times a day , merges duplicates across job sites , scores each one against my profile and sends me the new ones on telegram .
+offers were spread over linkedin and indeed , the same one often showed up on both , and most didn't fit .
+the tool fills its own columns and leaves my notes alone . it can pre-fill an application form , but it never sends one . i click send .
+if a paragraph can't be traced back to the facts i approved , the build stops .

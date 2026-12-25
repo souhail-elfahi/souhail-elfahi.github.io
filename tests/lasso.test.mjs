@@ -1,6 +1,6 @@
 // Checks the browser port against the numbers published in the thesis repository
 // (results/main_grid.csv: 400 replications of glmnet per row).
-import { rng, draw, keep, TRUE_MODEL, P, RELEVANT } from "../assets/js/lasso.js";
+import { rng, draw, keep, TRUE_MODEL, P, RELEVANT } from "../src/lib/lasso.js";
 const published = [ // rho, n, irrelevant kept, true model recovered
   [0, 50, 2.99, 0.045], [0, 500, 2.82, 0.078],
   [0.6, 50, 2.52, 0.052], [0.6, 500, 2.32, 0.082],

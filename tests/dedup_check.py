@@ -1,4 +1,4 @@
-"""Compare assets/js/dedup.js with the real dedup.py. Usage: python tests/dedup_check.py <stagehunt folder>"""
+"""Compare src/lib/dedup.js with the real dedup.py. Usage: python tests/dedup_check.py <stagehunt folder>"""
 import json, random, subprocess, sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -16,7 +16,7 @@ for _ in range(20000):
     pairs.append((*o, random.choice([0, 0, 1, 2, 3, 9])))
 d = date(2026, 12, 1)
 want = [dedup.classify({**a, "location": a["city"], "date": d}, {**b, "location": b["city"], "date": d + timedelta(n)}) for a, b, n in pairs]
-js = "import {classify} from './assets/js/dedup.js';let s='';for await(const c of process.stdin)s+=c;console.log(JSON.stringify(JSON.parse(s).map(p=>classify(...p).verdict)))"
+js = "import {classify} from './src/lib/dedup.js';let s='';for await(const c of process.stdin)s+=c;console.log(JSON.stringify(JSON.parse(s).map(p=>classify(...p).verdict)))"
 got = json.loads(subprocess.run(["node", "--input-type=module", "-e", js], input=json.dumps(pairs), capture_output=True, text=True, check=True, cwd=Path(__file__).parent.parent).stdout)
 bad = [(p, w, g) for p, w, g in zip(pairs, want, got) if w != g]
 print(len(pairs), "pairs,", len(bad), "differences;", {v: want.count(v) for v in ("merge", "twin", None)})
