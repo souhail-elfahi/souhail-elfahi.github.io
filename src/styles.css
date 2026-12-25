@@ -182,7 +182,7 @@ footer .mono span { margin-left: auto; }
 
 @media (max-width: 1180px) and (min-width: 820px) { .words { display: none; } .deck { justify-content: space-between; } }
 @media (min-width: 820px) and (max-height: 760px) { .note:not(.hint) { display: none; } .metrics div:nth-child(n+3) { display: none; }  }
-@media (max-width: 819px) {
+@media (max-width: 819px) and (min-height: 501px), (max-width: 1100px) and (orientation: portrait) {
   body { font-size: 1.0625rem; }
   .top { padding: 12px var(--pad); } .top nav { gap: 16px; margin-left: auto; } .top .name { display: none; }
   [data-page]:not([data-page=home]) .top .name { display: block; } [data-page]:not([data-page=home]) .top nav a:nth-child(3) { display: none; }
@@ -204,6 +204,23 @@ footer .mono span { margin-left: auto; }
   .opening h1 { font-size: clamp(2.7rem, 13vw, 4.4rem); }
   .part { grid-template-columns: 1fr; padding: 26px 0 36px; } .offers { grid-template-columns: 1fr; } .tape { grid-template-columns: 1fr; } .tape p { display: flex; justify-content: space-between; } .tape canvas { height: 220px; }
   .plot { overflow-x: auto; } .plot svg { min-width: 560px; } footer { position: relative; z-index: 4; }
+}
+/* Tablets held upright: the name on one line, the four heads in one row. */
+@media (min-width: 600px) and (max-width: 819px) and (min-height: 501px), (min-width: 600px) and (max-width: 1100px) and (orientation: portrait) {
+  .title h1 { font-size: calc(var(--name) * 1.22); line-height: .82; } .title h1 span { display: inline-block; } .title h1 span + span { margin-left: .02em; }
+  .heads { grid-template-columns: repeat(4, auto); justify-content: space-between; }
+}
+/* Phones held sideways. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .top { padding: 10px var(--pad); }
+  .hero { grid-template: "." minmax(0, 1fr) "title" auto "heads" auto "deck" auto / minmax(0, 1fr); gap: 4px; padding: 48px var(--pad) 8px; }
+  .read, .heads .note, .heads small, .words, .intro .mono { display: none; }
+  .title h1 { font-size: min(11vw, 27vh); } .intro { max-width: 15rem; padding-bottom: 8px; font-size: 1.0625rem; line-height: 1.25; }
+  .heads { width: 100%; max-width: none; grid-template-columns: repeat(4, auto); justify-content: space-between; border-top: 1px solid var(--rule); }
+  .heads button { display: block; min-height: 44px; font-size: 1.35rem; } .heads button[aria-pressed=true] { transform: none; text-decoration: underline 2px var(--accent); text-underline-offset: .25em; }
+  .deck { justify-content: space-between; gap: 14px; padding-top: 4px; } .modes { gap: 14px; font-size: .75rem; } .modes button { min-height: 44px; white-space: nowrap; } .surprise { min-width: 0; min-height: 44px; }
+  .opening { padding: 60px var(--pad) 20px; gap: 14px; } .opening h1 { font-size: min(8.6vw, 17vh); } .opening .abstract { max-width: 52vw; }
+  .index ol, .rest { width: 62%; } .entry { grid-template-columns: 3rem minmax(0, 1fr); } .entry dl { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 [data-shot] :is(.top, .heads, .read, .deck, .index, footer, .paper, .links, .axes) { display: none !important; }

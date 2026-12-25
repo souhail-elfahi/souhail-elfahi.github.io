@@ -121,11 +121,12 @@ function Machine({ print }: { print: React.RefObject<PrintHandle | null> }) {
     return () => { off(); removeEventListener("scroll", scroll); gsap.killTweensOf(s); };
   }, [invalidate, s]);
 
+  const clear = useRef({ n: 0, top: 0, h: 0 });
   const slow = useRef({ n: 0, t: 0 });
   useFrame((_, raw) => {
     // Under 9 frames a second after the first moments, a still picture is the better page.
     if (!live.still && !document.hidden && raw < 1 && slow.current.n < 70) { const q = slow.current; if (++q.n > 20) q.t += raw; if (q.n === 70 && q.t / 50 > .11) { document.documentElement.classList.remove("lit"); set({ webgl: false }); return; } }
-    const dt = Math.min(raw, .05), { arch, mode, inject, page } = get(), L = looks[mode], V = views[arch], mob = size.width < 820;
+    const dt = Math.min(raw, .05), { arch, mode, inject, page } = get(), L = looks[mode], V = views[arch], low = size.height <= 500 && size.width > size.height, mob = !low && (size.width < 820 || size.width <= 1100 && size.height >= size.width);
     s.time += live.still ? 0 : dt;
     // Pointer, or a slow drift when nobody is touching anything.
     const idle = performance.now() - live.touched > 5000 && !live.still;
@@ -179,13 +180,18 @@ function Machine({ print }: { print: React.RefObject<PrintHandle | null> }) {
     const cam = camera as THREE.PerspectiveCamera, p = page === "home" ? live.scroll : 0, dive = live.dive;
     const aspect = size.width / size.height;
     const band = mob && page === "home" ? p : 0;
-    const room = mob ? 1.2 : 1.36, fit = V.size * room / Math.tan(L.fov * Math.PI / 360) * Math.max(1, (mob ? .92 : 1.25) / aspect) * (1 + (mob ? band * 1.1 : p * .42));
+    // On small screens the machine fits the space between the menu and the name, whatever its shape.
+    const c = clear.current;
+    if (page === "home" && c.n++ % 15 === 0) { const t = document.querySelector<HTMLElement>(".title"); if (t) { c.top = t.offsetTop; c.h = t.offsetHeight; } }
+    const end = c.top + (low ? c.h * .45 : 0), snug = page === "home" && (mob || low) && end > 90;
+    const tall = snug ? Math.max(1, .6 * size.height / (end - 50)) : mob ? 1.45 : page === "home" ? 1 + Math.max(0, 1.5 - size.width / size.height) * 2.8 : 1, mid = .5 - (50 + end) / 2 / size.height;
+    const room = mob ? 1.2 : 1.36, fit = V.size * room / Math.tan(L.fov * Math.PI / 360) * Math.max(!mob ? THREE.MathUtils.lerp(tall, 1, p) : tall, (mob ? .92 : 1.25) / aspect) * (1 + (mob ? band * 1.1 : p * .42));
     s.fov = damp(s.fov, L.fov + dive * 40, 4, dt); s.dist = damp(s.dist, fit, 3.2, dt);
     s.az = damp(s.az, L.az * V.turn + V.az + s.x * .16 + p * .5 + Math.sin(s.time * .1) * .06, 2.6, dt); s.el = damp(s.el, L.el + V.el + s.y * .1 + p * .1, 2.6, dt);
     const r = s.dist * (1 - dive * .97), look = -.25 - dive * .1;
     cam.position.set(Math.sin(s.az) * Math.cos(s.el) * r, Math.sin(s.el) * r + look, Math.cos(s.az) * Math.cos(s.el) * r); cam.lookAt(0, look, 0);
     // Where the machine sits in the frame, without changing its perspective.
-    const wantX = mob ? 0 : page === "home" ? THREE.MathUtils.lerp(.012, -.295, p) : -.2, wantY = mob ? THREE.MathUtils.lerp(page === "home" ? .292 : .2, .335, band) : THREE.MathUtils.lerp(.07, 0, p);
+    const wantX = mob ? 0 : page === "home" ? THREE.MathUtils.lerp(.012, -.295, p) : -.2, wantY = mob ? THREE.MathUtils.lerp(snug ? mid : page === "home" ? .292 : .2, .335, band) : THREE.MathUtils.lerp(snug ? mid : .07, 0, p);
     s.ox = damp(s.ox, wantX * (1 - dive), 4, dt); s.oy = damp(s.oy, wantY * (1 - dive), 5, dt);
     cam.fov = s.fov; cam.near = .05; cam.far = 90;
     cam.setViewOffset(size.width, size.height, s.ox * size.width, s.oy * size.height, size.width, size.height);
