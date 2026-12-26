@@ -34,11 +34,16 @@ const thread = (i: number, a: number[], m: number[], b: number[], w: number, mai
 /* ---- The home page writes: the model reads its own output, one word at a time ---- */
 const fixed = encode(net, CONTEXT);
 let writing = [...fixed];
+let continuation = 0;
 export function write(): Next {
-  const p = run(net, writing, 0, 0).probs;
-  let u = Math.random(), i = 0;
-  while (i < p.length - 1 && (u -= p[i]) > 0) i++;
-  writing = [...writing.slice(1), i];
+  // Replay a short greedy continuation of the Lab's Ridge prompt. Unbounded
+  // sampling can wander into older, unpublished material in the training text.
+  if (continuation === net.CTX) { writing = [...fixed]; continuation = 0; }
+  else {
+    const p = run(net, writing, 0, 0).probs;
+    writing = [...writing.slice(1), p.indexOf(Math.max(...p))];
+    continuation++;
+  }
   return next();
 }
 export function next(): Next { const [n] = top(net, run(net, writing, 0, 0).probs, 1); return { words: writing.map(i => net.vocab[i]), word: n.label, p: n.value }; }

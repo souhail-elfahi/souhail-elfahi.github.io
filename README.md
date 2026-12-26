@@ -1,6 +1,6 @@
 # souhailelfahi.com
 
-My portfolio: five projects, and a small transformer you can push around in your browser. Live at https://souhailelfahi.com/
+My portfolio: four projects and a small transformer you can push around in your browser. Live at https://souhailelfahi.com/
 
 React, TypeScript, Vite and Three.js. Every page is complete HTML before any script runs.
 
@@ -8,8 +8,16 @@ React, TypeScript, Vite and Three.js. Every page is complete HTML before any scr
     npm run dev            # development server, drafts included
     npm run build          # the site, in dist/
     npm run preview        # http://localhost:4174
+    npm run preview:studio # production-style 404s at http://127.0.0.1:4186
+    npm run evidence:studio # Edge screenshots in qa/studio/
 
 Every push to `main` tests, builds and deploys the site.
+
+## Interactive portfolio
+
+Scroll through Selected work or choose a project directly. The Three.js gallery uses one renderer and draws on demand. Its lines are generated in `src/engine/forms.ts`. The attention rims and claim counts come from the projects. The constraint surfaces and the two feeds illustrate the mathematics and matching process. With reduced motion or no WebGL, the same geometry has an SVG projection. ScrollTrigger follows the native scroll position. Lenis smooths fine-pointer wheel input on the homepage.
+
+Click “napkin” for four experiments. The attention sketch reruns the network. The insurance comparison uses two estimated endpoints, the LASSO masks use the seeded browser simulation, and StageHunt runs its classifier on synthetic offers. Open **On my desk** for the notebook, loss plot and calculator. Ctrl/Cmd K opens the searchable commands. Try `simulate coin --flips 500`. The fair coin uses local pseudorandom draws.
 
 ## What is real
 
@@ -52,4 +60,4 @@ The browser model matches PyTorch within 0.0001 on 63 cases, or `npm test` fails
 - [Move to a personal domain](docs/custom-domain.md)
 - [Test report, fallbacks and screenshots](docs/qa-report.md)
 
-Fonts: Newsreader and Commit Mono, both under the SIL Open Font License. This site and its model were built with Claude Code.
+Fonts: Newsreader, Commit Mono and Caveat (bundled locally via Fontsource), all under the SIL Open Font License. This site and its model were built with Claude Code.

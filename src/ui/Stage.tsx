@@ -63,7 +63,7 @@ export function Stage({ mode, lab, alt, still, children, reading }: { mode: Mode
   }, []);
   useEffect(() => {
     if (mode !== "home") return;
-    const move = (e: PointerEvent) => { if (e.pointerType !== "mouse" || scene.still || scene.paused || !scene.visible) return; scene.px = e.clientX / innerWidth * 2 - 1; scene.py = 1 - e.clientY / innerHeight * 2; scene.wake(500); };
+    const move = (e: PointerEvent) => { if (e.pointerType !== "mouse" || scene.covered || scene.still || scene.paused || !scene.visible) return; scene.px = e.clientX / innerWidth * 2 - 1; scene.py = 1 - e.clientY / innerHeight * 2; scene.wake(500); };
     const off = onNext(setNext);
     addEventListener("pointermove", move, { passive: true });
     return () => { off(); removeEventListener("pointermove", move); scene.px = scene.py = 0; };

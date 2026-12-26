@@ -1,10 +1,9 @@
 // The datasets the lab can load. Independent of the list of published projects.
-export type Input = "pricing" | "paygap" | "lasso" | "stagehunt" | "model";
+export type Input = "pricing" | "lasso" | "stagehunt" | "model";
 export type Axis = { name: string; unit: string; at: number[] };
 export type Field = { rows: number; cols: number; x: Axis; y: Axis; value: { name: string; unit: string }; note: string; derived: string; min: number; max: number; source: number[]; valid: string; grid: number[]; mask: string };
 export const inputs: Record<Input, { label: string; project: string }> = {
   pricing: { label: "Insurance claim frequency", project: "003" },
-  paygap: { label: "Pay gap simulation", project: "004" },
   lasso: { label: "LASSO selection", project: "001" },
   stagehunt: { label: "Offer title similarity", project: "002" },
   model: { label: "Transformer loss landscape", project: "005" },

@@ -7,7 +7,7 @@ export const scene = {
   /** 0 overview, 1 close to the chosen word. */
   focus: 0,
   /** Until this time the home model steps faster: a sign of life when Elfy answers. */
-  burst: 0, paused: false, still: false, visible: true, px: 0, py: 0,
+  burst: 0, paused: false, covered: false, still: false, visible: true, px: 0, py: 0,
   labels: null as HTMLElement | null,
   /** The visitor's own model, while the Lab trains it. */
   yours: null as (Seen & { version: number }) | null,

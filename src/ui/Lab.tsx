@@ -172,7 +172,7 @@ function Diffusion({ s, change, rt, failed }: Props) {
     <InputChoice s={s} change={change} />
     <Slider k="noise" label="Noise level, t" value={s.noise} show={s.noise.toFixed(2)} ends={["0, the data", "1, pure noise"]} change={v => change({ noise: v }, "replace")} />
     <p className="fact">Signal left in the points: <b>{left}</b> of their variance.</p>
-    <h2>Which project did the points come from?</h2>{list ? <Scores list={list} note={`Posterior probability from ${SEEN} of the ${POINTS} points, if all five projects were equally likely at first and each point was drawn independently.`} /> : <Wait failed={failed} />}
+    <h2>Which project did the points come from?</h2>{list ? <Scores list={list} note={`Posterior probability from ${SEEN} of the ${POINTS} points, if all four projects were equally likely at first and each point was drawn independently.`} /> : <Wait failed={failed} />}
     <Acts reset={() => change(initial("diffusion"))} random={() => change({ input: other(allowed.diffusion, s.input), noise: +(.1 + some(8) * .1).toFixed(2) })} />
   </>;
 }
@@ -220,7 +220,7 @@ function Notes({ view, rt, s }: { view: View; rt: Runtime | null; s: State }) {
     <Part h="Limits"><ul><li>Nothing here is trained. The filters are written by hand, so this is not a classifier and has no accuracy to report.</li><li>With the light off, each image matches itself, by construction.</li><li>{f?.derived.startsWith("Inter") ? "This input is interpolated between 24 simulated points, so its 1,024 pixels are not independent observations." : "The images are data tables drawn as pixels, not photographs."}</li></ul></Part></div>;
   if (view === "diffusion") return <div className="explain">
     <Part h="What you see"><p>Each slice holds the same 256 points at a different noise level. Points start where the data has high values. Noise follows a cosine schedule, and the bright slices are near the level you chose.</p></Part>
-    <Part h="Limits"><ul><li>This is only the forward half of diffusion. No network is trained, and nothing is generated.</li><li>The guess knows the five candidate datasets and the exact noise level. A real problem gives you neither.</li><li>Points are samples from a data table, so they show its shape, not individual records.{s.input === "pricing" && " Cells the insurance study excludes are never sampled."}</li></ul></Part></div>;
+    <Part h="Limits"><ul><li>This is only the forward half of diffusion. No network is trained, and nothing is generated.</li><li>The guess knows the four candidate datasets and the exact noise level. A real problem gives you neither.</li><li>Points are samples from a data table, so they show its shape, not individual records.{s.input === "pricing" && " Cells the insurance study excludes are never sampled."}</li></ul></Part></div>;
   return <div className="explain">
     <Part h="What you see"><p>Each block is one cell of the project's results. The tiles are the fitted plane, the threads are residuals, and the cyan block is the artificial point. Flat marks on the ground are cells the study excluded.</p>{f && <p>{f.note}</p>}</Part>
     <Part h="Limits"><ul><li>The artificial point is invented. It shows how one heavy observation can bend a fit, and it isn't part of any project's results.</li><li>Each cell counts once, however many observations it summarises.</li><li>A plane is a simple description. A low R² means the surface isn't flat, not that the data is wrong.</li></ul></Part></div>;

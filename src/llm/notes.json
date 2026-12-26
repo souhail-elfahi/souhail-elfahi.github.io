@@ -146,19 +146,6 @@
     }
   },
   {
-    "id": "pay-gap",
-    "title": "Pay gap",
-    "link": "/projects/pay-gap/",
-    "keys": "pay gap|gender|wage gap|lkhelsa",
-    "en": "With no real gap at all, 28% of simulated 6-person teams still show a gender pay gap of 5% or more. At 30 people, 10% still do. All the data is synthetic.",
-    "darija": "Wakha ma kayn 7ta far9 f l7a9i9a, 28% mn les équipes simulées dyal 6 dyal nas kayban fihom far9 f lkhelsa bin rjal w l3yalat dyal 5% wla kter. F équipes dyal 30, mazal 10%. Ga3 les données synthétiques.",
-    "chip": "Pay gap",
-    "ask": {
-      "en": "Tell me about the Pay gap project",
-      "darija": "chno howa Pay gap?"
-    }
-  },
-  {
     "id": "stagehunt",
     "title": "StageHunt",
     "link": "/projects/stagehunt/",

@@ -154,7 +154,7 @@ function Machine({ onSlow, onLit, onReady }: { onSlow(): void; onLit(): void; on
       el.style.opacity = l.kind === "word" ? depth > .9 || x < 24 || x > size.width - 24 ? "0" : String(Math.min(1, .95 - depth * .3)) : "1";
     }
     if (s.first) { s.first = false; requestAnimationFrame(onLit); }
-    if (scene.visible && !document.hidden && (self || moving || performance.now() < s.awake)) invalidate();
+    if (!scene.covered && scene.visible && !document.hidden && (self || moving || performance.now() < s.awake)) invalidate();
   });
 
   return <>

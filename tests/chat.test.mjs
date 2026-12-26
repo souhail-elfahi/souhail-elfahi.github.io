@@ -19,7 +19,6 @@ const about = {
   "interests": ["Does he have hobbies?", "What does he do in his free time?"],
   "insurance-pricing": ["Tell me about the insurance project.", "How much should the insurance cost?", "3awd lia 3la projet dyal assurance."],
   "lasso-ridge": ["What did you find about LASSO?", "Does LASSO pick the right variables?", "chno lqiti f LASSO?"],
-  "pay-gap": ["Is a 5% pay gap in a small team meaningful?", "Tell me about the pay gap study.", "chno hiya l7kaya dyal far9 f lkhelsa?"],
   "stagehunt": ["What is StageHunt?", "How do you find duplicate job offers?", "chno howa StageHunt?"],
   "train": ["Can I train a model?", "Can I teach it something?", "kifach n9erri chi modèle?"],
   "live-transformer": ["What is the live transformer?", "Can I see attention working?", "kifach khddam l'attention li f site?"],
@@ -38,7 +37,7 @@ test("questions the notes can't answer get no note", () => {
 
 test("the answer comes in the language of the question", () => {
   for (const q of ["salam", "chno howa StageHunt?", "3afak", "chkoun nta?"]) assert.equal(answer(q, notes).lang, "darija", q);
-  for (const q of ["What is StageHunt?", "Is it the 3rd project?", "Is a 5% pay gap meaningful in 2026?", "yo"]) assert.equal(answer(q, notes).lang, "en", q);
+  for (const q of ["What is StageHunt?", "Is it the 3rd project?", "Is 5% meaningful in 2026?", "yo"]) assert.equal(answer(q, notes).lang, "en", q);
 });
 
 test("each topic button finds its own note, in both languages", () => {

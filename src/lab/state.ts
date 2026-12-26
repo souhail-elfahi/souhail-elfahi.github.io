@@ -10,8 +10,8 @@ export const views: { id: View; label: string }[] = [
 ];
 /** Inputs each view can honestly use, default first. The reasons for the others are shown in the lab. */
 export const allowed: Record<View, Input[]> = {
-  transformer: [], train: [], convolution: ["lasso", "paygap", "stagehunt", "model"],
-  diffusion: ["pricing", "paygap", "lasso", "stagehunt", "model"], regression: ["pricing", "paygap", "model"],
+  transformer: [], train: [], convolution: ["lasso", "stagehunt", "model"],
+  diffusion: ["pricing", "lasso", "stagehunt", "model"], regression: ["pricing", "model"],
 };
 export const refused: Partial<Record<View, Partial<Record<Input, string>>>> = {
   convolution: { pricing: "Half of its cells are excluded, and a filter needs a complete image." },

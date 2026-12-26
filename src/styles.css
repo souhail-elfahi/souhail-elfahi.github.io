@@ -81,7 +81,7 @@ html:not(.js) .live { display: none !important; }
 /* Selected work */
 .work, .plain, .index { max-width: var(--wide); margin-inline: auto; }
 .work > h2 { padding: clamp(56px, 8vw, 104px) var(--pad) 28px; font-size: clamp(2.4rem, 5vw, 4.25rem); letter-spacing: -.028em; }
-.work > h2 { scroll-margin-top: -20px; }
+.work > h2 { scroll-margin-top: -10px; }
 /* Headings that receive focus from a link are marked with a line, not a box: they are places, not controls. */
 h2[tabindex="-1"]:focus-visible { outline: none; text-decoration: underline; text-decoration-color: var(--cyan); text-decoration-thickness: 2px; text-underline-offset: .22em; }
 .plain { padding: clamp(40px, 6vw, 80px) var(--pad) 28px; } .plain h1 { font-size: clamp(2.6rem, 6vw, 5rem); letter-spacing: -.03em; }

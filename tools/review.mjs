@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 import { launch, serve, wait } from "./browser.mjs";
 const out = "qa/after", only = process.argv[2], server = await serve("dist"); mkdirSync(out, { recursive: true });
 const sizes = [[1920, 1080], [1440, 900], [1366, 768], [1280, 720], [1024, 768], [768, 1024], [430, 932], [390, 844], [360, 800], [320, 568], [844, 390]], two = [[1440, 900], [390, 844]];
-const cases = { "001": "lasso-ridge", "002": "stagehunt", "003": "fremtpl2-insurance", "004": "pay-gap", "005": "live-model" }, status = "document.querySelector('.stage')?.dataset.status", play = "document.querySelector('.controls .solid').click()", to = s => `document.querySelector(${JSON.stringify(s)}).scrollIntoView({block:"start",behavior:"instant"})`;
+const cases = { "001": "lasso-ridge", "002": "stagehunt", "003": "fremtpl2-insurance", "005": "live-model" }, status = "document.querySelector('.stage')?.dataset.status", play = "document.querySelector('.controls .solid').click()", to = s => `document.querySelector(${JSON.stringify(s)}).scrollIntoView({block:"start",behavior:"instant"})`;
 const at = (list, view, path, o = {}) => list.map(([w, h]) => ({ view, path, w, h, ...o })), live = { live: true, ms: 1500 };
 const groups = {
   matrix: [...at(sizes, "home", "/", live), ...at(sizes, "work", "/#experiments"), ...at(sizes, "case-003", "/projects/fremtpl2-insurance/")],

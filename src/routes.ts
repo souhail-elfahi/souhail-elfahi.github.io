@@ -7,7 +7,7 @@ export type Page = { path: string; title: string; description: string; share: st
 const page = (p: Partial<Page> & { path: string; kind: Page["kind"] }): Page => ({ title: site.title, description: site.description, share: site.share, index: true, ...p }) as Page;
 export const pages: Page[] = [
   page({ kind: "home", path: "/", title: `${site.name}, data scientist and econometrician`, description: "Data scientist and econometrician. Explore my projects in machine learning, econometrics and data engineering." }),
-  page({ kind: "work", path: "/projects/", title: `Selected work | ${site.name}`, description: "Five projects in machine learning, econometrics and data engineering, each with its result, its key assumption and its code." }),
+  page({ kind: "work", path: "/projects/", title: `Selected work | ${site.name}`, description: "Four projects in machine learning, econometrics and data engineering, each with its result, its key assumption and its code." }),
   page({ kind: "lab", path: "/lab/", title: `Lab: push a transformer's attention | ${site.name}`, description: "A transformer running in your browser. Add a bias toward one word and watch the next-word prediction change. The numbers are computed live.", share: "/img/share-live-model.png" }),
   page({ kind: "about", path: "/about/", title: `About | ${site.name}`, description: "I came to machine learning through econometrics. Master's student in Data Science for Economics at Université de Lille." }),
   ...projects.map(project => page({ kind: "project", project, path: `/projects/${project.slug}/`, title: `${project.title} | ${site.name}`, description: project.description, share: project.share })),

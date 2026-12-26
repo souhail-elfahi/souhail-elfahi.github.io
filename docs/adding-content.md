@@ -6,7 +6,7 @@ Files in `src/content/projects/` and `src/content/notes/` are public. Files in `
 
 ## A project
 
-1. Copy `src/content/projects/pay-gap.tsx` into `src/content/drafts/` under a new name.
+1. Copy `src/content/projects/lasso-ridge.tsx` into `src/content/drafts/` under a new name.
 2. Fill in `project`. The fields are described in `src/content/types.ts`.
    - `slug` makes the address, `/projects/<slug>/`. Don't change it once it is public.
    - `order` places it in the list and decides the "Next" link of the project before it.

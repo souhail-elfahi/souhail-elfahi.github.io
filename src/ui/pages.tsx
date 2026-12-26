@@ -7,6 +7,10 @@ import { Lab } from "./Lab.tsx";
 import { Shell } from "./Shell.tsx";
 import { Stage } from "./Stage.tsx";
 import { Chat } from "./Chat.tsx";
+import { Gallery } from "./Gallery.tsx";
+import { Break, openStudio } from "./Studio.tsx";
+import { hasPaper } from "./Paper.tsx";
+import { useExhibitionMotion } from "./motion.ts";
 
 export default function App({ page }: { page: Page }) {
   return <Shell path={page.path}>{page.kind === "home" ? <Home /> : page.kind === "work" ? <><header className="plain"><h1>Selected work</h1></header><Work h="h2" /></> : page.kind === "lab" ? <Lab /> : page.kind === "about" ? <About />
@@ -14,6 +18,7 @@ export default function App({ page }: { page: Page }) {
 }
 
 function Home() {
+  useExhibitionMotion();
   const cv = contact.cv[0];
   return <>
     <section className="hero" aria-labelledby="name">
@@ -21,25 +26,25 @@ function Home() {
         <h1 id="name"><span>Souhail</span> <span>Elfahi</span></h1>
         <p className="role">Data scientist and econometrician.</p>
         <p className="line">I’m fluent in “hear me out.”</p>
-        <p className="span">My favorite conversations start with “quick question” and end with someone drawing on a napkin.</p>
+        <p className="span">My favorite conversations start with “quick question” and end with someone drawing on a <span className="plain-word">napkin</span><button className="ink-word live" onClick={() => openStudio("paper")}>napkin</button>.</p>
         <p className="acts"><a className="btn solid" href="#experiments">Explore my work</a>{cv ? <a className="btn" href={cv.file}>View CV</a> : <a className="btn" href="#contact">Contact me</a>}</p>
-        <p className="out"><a href={contact.github}>GitHub</a><a href={contact.linkedin}>LinkedIn</a></p>
+        <p className="out"><a href={contact.github}>GitHub</a><a href={contact.linkedin}>LinkedIn</a><button className="link live" onClick={() => openStudio("desk")}>On my desk</button></p>
       </div>
       <Chat>
         <Stage mode="home" still="home" alt="A small transformer drawn in 3D: four levels, each a fan of 16 words, joined by threads that show attention." />
       </Chat>
     </section>
-    <section className="work" aria-labelledby="experiments"><h2 id="experiments" tabIndex={-1}>Selected work</h2><Work h="h3" /></section>
+    <section className="work" aria-labelledby="experiments"><h2 id="experiments" tabIndex={-1}>Selected work</h2><Gallery /><Work h="h3" /></section>
   </>;
 }
 
 const Out = ({ r }: { r: Resource }) => <a href={r.url}>{r.label}{r.language && <French />}</a>;
 function Work({ h: H }: { h: "h2" | "h3" }) {
-  return <ol className="index">{projects.map(p => <li key={p.slug}>
+  return <ol className="index">{projects.map(p => <li key={p.slug} id={"work-"+p.slug} tabIndex={-1}>
     <div className="say"><p className="no">{p.id}<span>{p.category}</span></p><H><a href={`/projects/${p.slug}/`}>{p.title}</a></H>
       <p className="ask">{p.question}</p><p className="res">{p.result}</p><p className="but"><b>{p.assumption.label}.</b> {p.assumption.text}</p>
       <p className="stack">{p.stack.join(", ")}</p>
-      <p className="acts"><a className="btn" href={`/projects/${p.slug}/`}>Read case study<span className="sr">: {p.title}</span></a><a href={p.github}>GitHub<span className="sr">: {p.shortTitle}</span></a></p></div>
+      <p className="acts"><a className="btn" href={`/projects/${p.slug}/`}>Read case study<span className="sr">: {p.title}</span></a>{hasPaper(p.slug) && <Break slug={p.slug}/>}<a href={p.github}>GitHub<span className="sr">: {p.shortTitle}</span></a></p></div>
     <p.Row />
   </li>)}</ol>;
 }
@@ -50,7 +55,7 @@ function Case({ p }: { p: Project }) {
     <header className="open"><div>
       <p className="back"><a href="/projects/">All work</a><span>{p.id}</span><span>{p.category}</span></p>
       <h1>{p.title}</h1><p className="res">{p.result}</p><p className="but"><b>{p.assumption.label}.</b> {p.assumption.text}</p>
-      <p className="outs"><a href={p.github}>Code on GitHub</a>{p.links.map(r => <Out key={r.url} r={r} />)}</p></div>
+      <p className="outs"><a href={p.github}>Code on GitHub</a>{p.links.map(r => <Out key={r.url} r={r} />)}{hasPaper(p.slug) && <Break slug={p.slug}/>}</p></div>
       <p.Figure /></header>
     {p.Demo && <section className="try" aria-label="Demonstration"><p.Demo /></section>}
     <dl className="facts">{facts.map(([k, v]) => v && <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -71,7 +76,7 @@ const About = () => <article className="case about">
   <Part h="What I work with"><ul>
     <li><b>Machine learning:</b> scikit-learn, gradient boosting, Ridge and LASSO, model evaluation. In <a href="/projects/fremtpl2-insurance/">insurance pricing</a>, LightGBM checks the GLMs.</li>
     <li><b>Deep learning:</b> PyTorch, which I'm teaching myself. The <a href="/projects/live-model/">transformer on this site</a> is where I practise.</li>
-    <li><b>Statistics:</b> GLMs, instrumental variables, time series, Monte Carlo simulation. See <a href="/projects/lasso-ridge/">LASSO</a> and <a href="/projects/pay-gap/">pay gap</a>.</li>
+    <li><b>Statistics:</b> GLMs, instrumental variables, time series, Monte Carlo simulation. See <a href="/projects/lasso-ridge/">LASSO</a>.</li>
     <li><b>Data engineering:</b> SQL, dbt, DuckDB, BigQuery, PySpark, Databricks.</li>
     <li><b>Reporting and tools:</b> Power BI, Dataiku, SAS, R, Git, pytest.</li></ul></Part>
   <Part h="Outside class"><p>I read about quantum computing, mostly what it could change for Monte Carlo estimation and optimisation.</p></Part>

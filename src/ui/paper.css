@@ -1,0 +1,57 @@
+.studio:is([data-panel=paper],[data-panel=test]) { width:min(95vw,990px); perspective:1450px; }
+.paper,.paper .fold {
+  background-color:#f7f2df;
+  background-image:linear-gradient(90deg, transparent 44%,#402d1310 49.7%,#fff9 50.1%,transparent 57%),
+    linear-gradient(0deg,transparent 43%,#4033130b 49.9%,#fff9 50%,transparent 57%),
+    repeating-linear-gradient(8deg,#593b1310 0px,transparent 1px 3px),
+    repeating-linear-gradient(94deg,#6a65550c 0px,transparent 1px 3px);
+}
+.paper { position:relative; isolation:isolate; padding:18px clamp(18px,4.4vw,52px); color:#242827; color-scheme:light; --pen:#164d87; --edge:#57503c; --ivory:#143758; font-size:clamp(1.06rem,1.45vw,1.25rem); line-height:1.38; }
+.paper .fold { position:absolute; visibility:hidden; pointer-events:none; inset:0 0 0 50%; transform-origin:left; box-shadow:-6px 1px 23px #331a0033; }
+@media(prefers-reduced-motion:no-preference) { .paper .fold { visibility:visible } }
+.paper :is(button,select) { color:var(--pen); background:transparent; border:0; padding:3px 2px; min-height:44px }
+.paper :is(button,a):hover { text-decoration:underline; text-underline-offset:4px }
+.paper-bar,.paper-end { min-height:56px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:1.04rem; line-height:1.25 }
+.paper-bar { border-bottom:1px solid #28251750 }
+.paper-bar span { font:500 clamp(1.2rem,2vw,1.6rem)/1.15 Caveat,cursive; color:var(--pen) }
+.paper-bar button { flex:none }
+.paper h2 { font-size:clamp(2.05rem,4.1vw,3.45rem); max-width:18em; font-style:italic; margin:clamp(18px,4vh,40px) auto; text-align:center; font-weight:400 }
+.leaf { display:grid; grid-template-columns:1fr 1fr; gap:10%; align-items:center; margin:0 0 30px }
+.leaf > div { display:grid; gap:12px; min-width:0 }
+.leaf label { color:#342f24 }
+.leaf label select { width:auto; margin-left:8px }
+.leaf .paper-slider input[type=range] { appearance:none; min-height:40px }
+.paper .paper-slider input[type=range]::-webkit-slider-thumb { border-color:var(--pen); background:#fff }
+.paper .paper-slider input[type=range]::-moz-range-thumb { border-color:var(--pen); background:#fff }
+.leaf figure { transform:rotate(-2deg); color:var(--pen); padding-inline:4px; }
+.leaf svg { width:100%; overflow:visible; font:500 24px Caveat,cursive }
+.leaf svg text { fill:currentColor }
+.leaf svg .answer-ink { font-size:32px }
+.leaf .marked { text-decoration:underline; fill:#101919 }
+.leaf figcaption { margin:12px auto 0; max-width:18em; font:500 clamp(1.24rem,2vw,1.52rem)/1.12 Caveat,cursive; color:inherit; text-align:center }
+.leaf select { border-bottom:1px solid var(--pen); max-width:100% }
+.leaf .paper-slider { display:block }
+.paper-slider b { float:right; color:var(--pen) }
+.paper-slider input[type=range] { appearance:auto; width:100%; height:30px; margin:0; display:block; accent-color:var(--pen); background:none }
+.paper-switch { display:flex; gap:6px; flex-wrap:wrap }
+.paper-switch button { padding:4px 10px; border:1px solid var(--pen); flex-grow:1; font-size:1rem }
+.paper-switch [aria-pressed=true] { background:var(--pen); color:#fff }
+.finding { border-top:1px dashed #52472968; padding-top:12px; min-height:8.1em; font-size:1.05rem }
+.finding strong { display:block; font:500 1.85rem/1.06 Caveat,cursive; color:var(--pen); margin-bottom:6px }
+.paper-end { border-top:1px solid #28251750; padding-top:6px; color:var(--pen) }
+.paper-end div { display:flex; gap:8px; align-items:center; white-space:nowrap; font:500 1.38rem Caveat,cursive }
+.paper-end div button { width:44px }
+.paper-end a { display:flex; align-items:center; min-height:44px }
+@media(max-width:700px){
+  .paper { padding:8px 16px; background-image:linear-gradient(90deg,transparent 44%,#402d1307 49.7%,#fff7 50.1%,transparent 57%),repeating-linear-gradient(8deg,#593b1310 0px,transparent 1px 3px) }
+  .paper h2 { margin:14px auto; font-size:1.88rem }
+  .leaf { grid-template-columns:100%; gap:20px; margin-bottom:14px }
+  .leaf figure { display:flex; align-items:center; justify-content:space-evenly; padding:0; gap:14px }
+  .leaf svg { width:60%; flex:none }
+  .leaf figcaption { margin:0; font-size:1.06rem; text-align:left }
+  .finding { min-height:0 }
+  .paper-end { flex-wrap:wrap; font-size:.95rem; gap:4px }
+  .paper-end div { gap:1px }
+  .paper-end div button { width:34px }
+}
+@media(max-width:375px) { .leaf figure { display:block } .leaf svg { width:77%; margin:auto } .leaf figcaption { margin:auto; text-align:center } }

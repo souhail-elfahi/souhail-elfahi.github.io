@@ -7,7 +7,7 @@ The site has been served by Cloudflare since 26 December 2026. The code stays he
 | Hosting | Cloudflare Workers, project `souhail-elfahi`, static files only (`wrangler.jsonc`) |
 | Publishing | Every push to `main` is built and published by Cloudflare (`npm run build:cloudflare`, then `npx wrangler deploy`) |
 | Addresses | `souhailelfahi.com` and `www.souhailelfahi.com`; canonical links name the first |
-| Project sites | `/fremtpl2-insurance/` and `/pay-gap-signal-or-noise/` are copied from their own repositories at build time (`tools/companions.mjs`) |
+| Project site | `/fremtpl2-insurance/` is copied from its own repository at build time (`tools/companions.mjs`) |
 | Old address | `souhail-elfahi.github.io` forwards to the same page here (`tools/forward.mjs`, run by the GitHub Actions workflow) |
 
 ## To remember

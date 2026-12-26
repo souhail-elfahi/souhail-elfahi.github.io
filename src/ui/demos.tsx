@@ -2,8 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import figures from "../data/figures.json";
 import { classify } from "../lib/dedup.js";
 import { draw, keep, P, RELEVANT, rng, TRUE_MODEL, type Sample } from "../lib/lasso.js";
-import { Kept, Plot, Ranges } from "./charts.tsx";
-import { Table } from "./bits.tsx";
+import { Kept, Ranges } from "./charts.tsx";
 
 /* ---- 001: LASSO ---- */
 const N = 48, count = (bits: number[]) => bits.reduce((s, b) => ({ exact: s.exact + +(b === TRUE_MODEL), noise: s.noise + +(b >> RELEVANT > 0), missed: s.missed + +((b & TRUE_MODEL) !== TRUE_MODEL) }), { exact: 0, noise: 0, missed: 0 });
@@ -39,22 +38,6 @@ export function InsuranceDemo() {
       <div className="live"><label htmlFor={id}>A claim with no amount cost: <output>{text}</output></label><input id={id} type="range" min="0" max="100" value={s} onChange={e => setS(+e.target.value)} aria-valuetext={`${text}. Average policy ${v(167, 228)}, new vehicle ${v(173, 761)}`} /><p className="ends"><span>nothing</span><span>as much as the others</span></p></div>
     </div>
     <figcaption>Only the two ends were estimated. Values in between are a straight line from one scenario to the other, not a model result.</figcaption>
-  </figure>;
-}
-
-/* ---- 004: pay gap ---- */
-const { sizes, curves } = figures.paygap, p0 = (v: number) => `${Math.round(v * 100)}%`, gaps = ["0", "0.03", "0.07"] as const, spreads = ["0.08", "0.1", "0.12"] as const;
-export function PayGapDemo() {
-  const [gap, setGap] = useState<typeof gaps[number]>("0.07"), [d, setD] = useState<typeof spreads[number]>("0.1"), a = curves[`${gap}|${d}`], base = curves[`0|${d}`], name = gap === "0" ? "no real gap" : `true gap of ${p0(+gap)}`;
-  return <figure className="demo">
-    <div className="grow"><Plot dots xs={sizes} max={.9} yTicks={[0, .3, .6, .9]} height={300} unit={p0} x="people in the team" y="chance of observing a gap of 5% or more" ticks={[4, 10, 15, 20, 30, 50]}
-      lines={gap === "0" ? [{ name, v: base }] : [{ name, v: a, style: "dash" }, { name: "no real gap", v: base }]} label={`With no real gap: ${p0(base[0])} at 4 people, ${p0(base[1])} at 6, ${p0(base[7])} at 50.${gap === "0" ? "" : ` With a ${name}: ${p0(a[0])} at 4 people and ${p0(a[7])} at 50.`} The table below has every value.`} /></div>
-    <div className="panel"><div className="live">
-      <fieldset className="pick"><legend>Real gap in the simulation</legend>{gaps.map(g => <label key={g}><input type="radio" name="gap" checked={gap === g} onChange={() => setGap(g)} /><span>{g === "0" ? "none" : p0(+g)}</span></label>)}</fieldset>
-      <fieldset className="pick"><legend>Pay dispersion</legend>{spreads.map(g => <label key={g}><input type="radio" name="spread" checked={d === g} onChange={() => setD(g)} /><span>{p0(+g)}</span></label>)}</fieldset></div>
-      <p>{gap === "0" ? "Every point on this line is a false signal." : "Where the lines are close, seeing 5% says little about whether a gap is real."}</p></div>
-    <figcaption>Synthetic data, 200,000 simulated teams per point. Default dispersion: 10%.</figcaption>
-    <details className="data"><summary>Show the values as a table</summary><Table caption={`Chance of observing a gap of 5% or more, dispersion ${p0(+d)}`} head={["People", "No real gap", "True gap of 3%", "True gap of 7%"]} rows={sizes.map((n, i) => [String(n), ...gaps.map(g => `${(curves[`${g}|${d}`][i] * 100).toFixed(1)}%`)])} /></details>
   </figure>;
 }
 

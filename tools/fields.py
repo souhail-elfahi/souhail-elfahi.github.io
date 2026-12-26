@@ -9,7 +9,7 @@ Every dataset has two layers, and they are not the same thing:
 
     python tools/fields.py <folder that holds the project repositories>
 """
-import csv, json, subprocess, sys
+import json, subprocess, sys
 from pathlib import Path
 import numpy as np
 
@@ -56,18 +56,6 @@ def build(root, repos):
     out["pricing"] = pack(v, ok, dict(name="bonus-malus", unit="points", at=[middle(b) for b in s["bonusmalus"]]),
         dict(name="driver age", unit="years", at=[middle(a) for a in s["ages"]]), dict(name="claim frequency", unit="claims per policy-year"),
         "Each source cell is repeated to fill the grid.", "Cells the pricing study excludes, under 300 policy-years or under 15 claims with an amount, stay excluded here.")
-
-    lines = (repos / "pay-gap-signal-or-noise/results/simulation.csv").read_text(encoding="utf-8-sig").splitlines()
-    rows = list(csv.DictReader(l for l in lines if not l.startswith("#")))
-    sizes = sorted({int(r["n"]) for r in rows}); gaps = sorted({float(r["true_gap"]) for r in rows}); spreads = sorted({float(r["dispersion"]) for r in rows})
-    p = {(float(r["true_gap"]), float(r["dispersion"]), int(r["n"])): float(r["p_naive_alert"]) for r in rows}
-    v = np.array([[p[g, .1, n] for n in sizes] for g in gaps])
-    # The image shows all nine gap and dispersion pairs, interpolated between the simulated team sizes.
-    a = np.array([[p[g, d, n] for n in sizes] for g in gaps for d in spreads])
-    a = np.apply_along_axis(lambda r: np.interp(np.linspace(0, len(sizes) - 1, N), np.arange(len(sizes)), r), 1, a)[nearest(9)]
-    out["paygap"] = pack(v, np.ones_like(v, bool), dict(name="team size", unit="people", at=sizes), dict(name="true pay gap", unit="share", at=gaps),
-        dict(name="chance of a 5% gap", unit="probability"), "Interpolated between the simulated team sizes.", "Pay dispersion of 10%. Each cell is 200,000 simulated teams.", a)
-    out["paygap"]["curves"] = {f"{g:g}|{d:g}": [round(p[g, d, n], 5) for n in sizes] for g in gaps for d in spreads}
 
     js = """import {rng,draw,keep} from './src/lib/lasso.js';import {normTitle,similarity} from './src/lib/dedup.js';
 const r=rng(42),l=Array.from({length:32},()=>{const s=draw(r);return Array.from({length:32},(_,i)=>{let b=keep(s,60**(i/31)),n=0;while(b){n+=b&1;b>>=1}return n})});

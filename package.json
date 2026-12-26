@@ -8,6 +8,8 @@
     "build": "npm run figures && tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir .ssr && node tools/prerender.mjs",
     "build:cloudflare": "npm run build && node tools/companions.mjs",
     "preview": "vite preview",
+    "preview:studio": "node tools/studio-preview.mjs",
+    "evidence:studio": "node tools/studio-review.mjs",
     "benchmark:rules": "node tools/rule-benchmark.mjs",
     "evidence:rules": "node tools/rule-walkthrough.mjs",
     "test": "node tests/lasso.test.mjs && node --test tests/science.test.mjs tests/chat.test.mjs tests/train.test.mjs tests/rules.test.mjs",
@@ -15,7 +17,10 @@
     "test:browser": "node --test tests/browser.test.mjs"
   },
   "dependencies": {
+    "@fontsource/caveat": "^6.0.0",
     "@react-three/fiber": "^9.8.2",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.32",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"

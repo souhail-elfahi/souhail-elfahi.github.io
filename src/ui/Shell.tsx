@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { notes } from "../content/index.ts";
 import { contact, site } from "../site.ts";
+import { Studio, openStudio } from "./Studio.tsx";
 
 const main = [["/#experiments", "Work"], ["/lab/", "Lab"], ["/about/", "About"], ...(notes.length ? [["/notes/", "Notes"]] : []), ["#contact", "Contact"]];
 export function Shell({ path, children }: { path: string; children: ReactNode }) {
@@ -16,9 +17,12 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
     <a className="skip" href="#main">Skip to content</a>
     <header className="top">
       <a className="me" href="/" aria-current={path === "/" ? "page" : undefined}>{site.name}</a>
+      <Studio path={path}/>
       <nav aria-label="Main" className="wide">{main.map(link)}</nav>
       <nav aria-label="Main" className="narrow">{link(main[0])}{link(main.at(-1)!)}
-        <details ref={menu}><summary>Menu</summary><div>{main.slice(1, -1).map(link)}<a href={contact.github}>GitHub</a><a href={contact.linkedin}>LinkedIn</a></div></details></nav>
+        <details ref={menu}><summary>Menu</summary><div>{main.slice(1).map(link)}<a href={contact.github}>GitHub</a><a href={contact.linkedin}>LinkedIn</a>
+          <button className="link live" onClick={()=>{menu.current!.open=false; menu.current!.querySelector("summary")!.focus(); openStudio("commands");}}>Commands</button>
+        </div></details></nav>
     </header>
     <main id="main" tabIndex={-1}>{children}</main>
     <Contact />
