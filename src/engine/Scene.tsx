@@ -15,7 +15,7 @@ const tier = (gl: THREE.WebGLRenderer) => {
 };
 /** Where the camera stands for each view: azimuth, elevation, half-width, half-height and the height it looks at. */
 const views: Record<View | "home", { az: number; el: number; w: number; h: number; y: number }> = {
-  home: { az: .12, el: .5, w: 3.35, h: 2.95, y: -.1 }, transformer: { az: 0, el: .52, w: 3.85, h: 3.3, y: -.5 },
+  home: { az: .12, el: .5, w: 3.35, h: 2.95, y: -.1 }, transformer: { az: 0, el: .52, w: 3.85, h: 3.3, y: -.5 }, train: { az: 0, el: .52, w: 3.85, h: 3.3, y: -.5 },
   convolution: { az: -.62, el: .24, w: 3.9, h: 2.85, y: -.35 }, diffusion: { az: -.36, el: .2, w: 4.1, h: 3.1, y: -.05 }, regression: { az: .5, el: .4, w: 3.9, h: 3.15, y: -.62 },
 };
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -112,7 +112,7 @@ function Machine({ onSlow, onLit, onReady }: { onSlow(): void; onLit(): void; on
     s.focus += (scene.focus - s.focus) * ease(2.6); s.px += (scene.px - s.px) * ease(4); s.py += (scene.py - s.py) * ease(4);
     const key = mode + lab.view;
     if (key !== s.key) { s.from.set(s.now); s.tfrom.set(s.tnow); s.m = s.first || still ? 1 : 0; s.key = key; scene.wake(1600); }
-    update(mode, lab, s.focus, ease(7));
+    update(mode, lab, s.focus, ease(7), scene.yours);
     s.m = Math.min(1, s.m + dt / 1.05);
 
     const im = mesh.current, mat = im.instanceMatrix.array as Float32Array, col = im.instanceColor!.array as Float32Array, moving = s.m < 1, n = s.now, c = s.c;

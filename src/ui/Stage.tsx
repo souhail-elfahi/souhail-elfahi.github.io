@@ -58,7 +58,7 @@ export function Stage({ mode, lab, alt, still, children }: { mode: Mode; lab?: L
     </div>
     <div className="bar foot">
       <p className="read">{!live ? says[status] : mode === "home" ? next && <>{next.words.slice(-3).join(" ")} <span aria-hidden="true">→</span> <b>{next.word}</b> {(next.p * 100).toFixed(1)}%</> : calm ? "Camera moves are off, following your system setting." : ""}</p>
-      {mode === "home" && <p className="acts">{live && (calm ? <span className="calm">Motion is off, following your system setting.</span> : <button type="button" className="link" onClick={() => setPaused(p => !p)}>{paused ? "Resume motion" : "Pause motion"}</button>)}<a href="/lab/">Explore the live model</a></p>}
+      {mode === "home" && <p className="acts">{live && (calm ? <span className="calm">Motion is off, following your system setting.</span> : <button type="button" className="link" onClick={() => setPaused(p => !p)}>{paused ? "Resume motion" : "Pause motion"}</button>)}<a href="/lab/?view=train">Train one yourself</a></p>}
       {children}
     </div>
   </div>;

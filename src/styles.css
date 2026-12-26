@@ -196,6 +196,17 @@ pre { overflow-x: auto; background: var(--second); border: 1px solid var(--rule)
 .controls .pairs { min-height: 200px; }
 .aim { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 20px; align-items: start; } .aim canvas { width: 180px; aspect-ratio: 1; image-rendering: pixelated; border: 1px solid var(--edge); cursor: crosshair; touch-action: none; } .aim > div { display: grid; gap: 2px; }
 .choice { display: grid; gap: 6px; }
+.train { display: grid; gap: 12px; }
+.train label { display: grid; gap: 2px; font-size: 1.3125rem; }
+.train textarea { width: 100%; resize: vertical; padding: 10px 12px; background: var(--second); color: var(--ivory); border: 1px solid var(--edge); border-radius: 3px; font: inherit; line-height: 1.45; }
+.train .btn[aria-pressed=true] { border-color: var(--cyan); box-shadow: inset 0 -3px 0 var(--cyan); }
+.meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 14px; border-block: 1px solid var(--rule); }
+.meter div { padding: 10px 0; display: grid; gap: 4px; } .meter dt { font-size: .875rem; color: var(--muted); } .meter dd { font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.curve { width: 100%; height: 54px; } .curve polyline { fill: none; stroke: var(--cyan); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.wrote { min-height: 4.5em; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; } .wrote .ok { color: var(--ivory); }
+.heads p { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .heads p span { width: 5.5em; color: var(--muted); }
+.heads button { width: 44px; height: 44px; background: var(--surface); color: var(--ivory); border: 1px solid var(--cyan); border-radius: 3px; }
+.heads button[aria-pressed=false] { background: none; color: var(--muted); border: 1px dashed var(--edge); text-decoration: line-through; }
 .tally ol { display: grid; } .tally li { display: grid; grid-template-columns: minmax(0, 1fr) 6em 5.4em; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid var(--rule); color: var(--soft); line-height: 1.3; } .tally li > i { height: 10px; background: var(--surface); } .tally li i i { display: block; height: 100%; background: var(--gray); min-width: 1px; } .tally b { font: .875rem/1 var(--mono); text-align: right; } .tally .win { color: var(--ivory); } .tally .win i i { background: var(--cyan); } .tally .fine { margin-top: 10px; }
 .fit { font-size: 1rem; } .fit td { font-family: var(--mono); font-size: .875rem; } .fit .sum > * { border-top: 1px solid var(--edge); color: var(--ivory); }
 .wait { min-height: 2.4em; color: var(--muted); }

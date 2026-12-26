@@ -21,6 +21,7 @@ const about = {
   "lasso-ridge": ["What did you find about LASSO?", "Does LASSO pick the right variables?", "chno lqiti f LASSO?"],
   "pay-gap": ["Is a 5% pay gap in a small team meaningful?", "Tell me about the pay gap study.", "chno hiya l7kaya dyal far9 f lkhelsa?"],
   "stagehunt": ["What is StageHunt?", "How do you find duplicate job offers?", "chno howa StageHunt?"],
+  "train": ["Can I train a model?", "Can I teach it something?", "kifach n9erri chi modèle?"],
   "live-transformer": ["What is the live transformer?", "Can I see attention working?", "kifach khddam l'attention li f site?"],
 };
 

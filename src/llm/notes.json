@@ -29,6 +29,19 @@
     }
   },
   {
+    "id": "train",
+    "title": "Train your own",
+    "link": "/lab/?view=train",
+    "keys": "\\b(train|teach) (a|your|my|one|it|the)\\b|can i (train|teach)|n9erri",
+    "en": "Yes. In the Lab, give a tiny transformer a few sentences, press Train, and watch it learn them on your own device. It's a separate model from me: nothing you type there teaches me.",
+    "darija": "Iyeh. F le Lab, 3ti l wahd transformer sghir chi joumal, brek 3la Train, w chouf kifach kayt3elemhom f l'appareil dyalk. Howa modèle akhor machi ana: li katkteb temma ma kay3elemni walo.",
+    "chip": "Train a model",
+    "ask": {
+      "en": "Can I train a model?",
+      "darija": "kifach n9erri chi modèle?"
+    }
+  },
+  {
     "id": "about",
     "title": "Background",
     "link": "/about/",

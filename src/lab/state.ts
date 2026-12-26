@@ -2,15 +2,15 @@
 import { MAX_STRENGTH, SELECTED } from "../model/attention.ts";
 import type { Input } from "../model/inputs.ts";
 
-export type View = "transformer" | "convolution" | "diffusion" | "regression";
+export type View = "transformer" | "train" | "convolution" | "diffusion" | "regression";
 export type Lab = { view: View; token: number; strength: number; input: Input; row: number; col: number; light: number; noise: number; x: number; y: number; weight: number };
 export const views: { id: View; label: string }[] = [
-  { id: "transformer", label: "Transformer inference" }, { id: "convolution", label: "Convolution filters" },
+  { id: "transformer", label: "Transformer inference" }, { id: "train", label: "Train your own" }, { id: "convolution", label: "Convolution filters" },
   { id: "diffusion", label: "Forward diffusion" }, { id: "regression", label: "Weighted regression" },
 ];
 /** Inputs each view can honestly use, default first. The reasons for the others are shown in the lab. */
 export const allowed: Record<View, Input[]> = {
-  transformer: [], convolution: ["lasso", "paygap", "stagehunt", "model"],
+  transformer: [], train: [], convolution: ["lasso", "paygap", "stagehunt", "model"],
   diffusion: ["pricing", "paygap", "lasso", "stagehunt", "model"], regression: ["pricing", "paygap", "model"],
 };
 export const refused: Partial<Record<View, Partial<Record<Input, string>>>> = {
@@ -22,7 +22,7 @@ const ranges: Record<string, [number, number, number, number]> = { // min, max, 
   noise: [0, 1, .01, .3], x: [0, 100, 1, 100], y: [0, 100, 1, 100], weight: [0, 300, 5, 40],
 };
 export const range = (k: keyof typeof ranges) => ranges[k];
-const used: Record<View, (keyof Lab)[]> = { transformer: ["token", "strength"], convolution: ["input", "row", "col", "light"], diffusion: ["input", "noise"], regression: ["input", "x", "y", "weight"] };
+const used: Record<View, (keyof Lab)[]> = { transformer: ["token", "strength"], train: [], convolution: ["input", "row", "col", "light"], diffusion: ["input", "noise"], regression: ["input", "x", "y", "weight"] };
 export const initial = (view: View = "transformer"): Lab => ({ view, input: allowed[view][0] ?? "lasso", ...Object.fromEntries(Object.entries(ranges).map(([k, r]) => [k, r[3]])) } as Lab);
 
 const legacy: Record<string, View> = { transformer: "transformer", vision: "convolution", diffusion: "diffusion", econometrics: "regression" };

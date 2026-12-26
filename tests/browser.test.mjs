@@ -112,6 +112,13 @@ describe("pages", { concurrency: 3 }, () => { // without 3D, so they can share t
   }, flat);
 });
 describe("3D", () => { // one at a time: they need the graphics chip
+  it("a visitor's own model learns their sentences, and forgets when heads are switched off", async (p, go) => {
+    await go("/lab/?view=train"); assert.ok(await p.until("document.querySelector('.wrote span')&&!document.querySelector('.train .solid').disabled", 20000));
+    const right = "parseInt(document.querySelector('.meter dd').textContent)"; assert.ok(await p.js(right) < 30, "it starts knowing nothing");
+    await p.js("(()=>{const t=document.querySelector('#yours');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(t,'My cat likes warm milk. My dog likes long walks. I like both of them very much.');t.dispatchEvent(new Event('input',{bubbles:true}))})()"); await wait(1500);
+    await button(p, "Full speed"); await press(p, ".train .solid"); assert.ok(await p.until(`${right}===100`, 40000)); assert.ok(await p.until("document.querySelector('.wrote').textContent.startsWith('My cat likes warm milk. My dog')"));
+    for (let h = 1; h <= 4; h++) await p.js(`document.querySelector('[aria-label="Layer 1, head ${h}"]').click()`); assert.ok(await p.until(`${right}<100`)); assert.ok(await p.js("document.documentElement.scrollWidth<=innerWidth"));
+  });
   it("Elfy's chat shrinks the model, clears on New chat and never traps scrolling", async (p, go) => {
     const height = "Math.round(document.querySelector('.elfy .view').getBoundingClientRect().height)";
     const ask = q => p.js(`(()=>{const i=document.querySelector('.composer input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,${JSON.stringify(q)});i.dispatchEvent(new Event('input',{bubbles:true}))})()`).then(() => wait(50)).then(() => p.js("document.querySelector('.composer').requestSubmit()"));
