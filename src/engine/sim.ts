@@ -7,6 +7,7 @@ import { noised, POINTS, start, weightsOf } from "../model/diffusion.ts";
 import { fit } from "../model/regression.ts";
 import { cells as sources, fields, image, mask, net } from "../model/runtime.ts";
 import type { Seen } from "../model/train.types.ts";
+import { attention } from "../model/rules.js";
 import type { Mode, Next } from "./scene.ts";
 
 export const N = 2052, C = 9, E = 448, W = 12, PATH = 10;
@@ -16,7 +17,7 @@ export const blocks = new Float32Array(N * C);
 export const threads = new Float32Array(E * W);
 export type Label = { text: string; x: number; y: number; z: number; kind: "word" | "chosen" | "next" | "axis" };
 export let labels: Label[] = [];
-const T = net.CTX, D = net.D, H = net.H, STAGES = net.L + 1;
+const D = net.D, H = net.H, STAGES = net.L + 1;
 const sq = (v: number) => v * v;
 
 const block = (i: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, yaw: number, v: number, mark = 0) => {
@@ -51,25 +52,30 @@ export function update(mode: Mode, lab: Lab, focus: number, k: number, yours: (S
   if (view === "transformer") transformer(mode, lab, focus, k); else if (view === "convolution") convolution(lab); else if (view === "diffusion") diffusion(lab); else regression(lab);
 }
 
-/* ---- Transformer: the input and three block outputs, each a fan of 16 words by 32 activations ---- */
+/* ---- Transformer: one spoke per real context position, each with 32 activations ---- */
 let pass: Pick<ReturnType<typeof run>, "stages" | "att"> | null = null, ran = "", eased: Float32Array[] = [], order: number[][] = [], turn = 7.5, best: Label["text"] = "";
 /** For the visitor's model, one fixed scale per level, about what it reaches once trained: so it rises as it learns. */
 const GROWN = [.2, .95, 1.15, 1.25];
 const STEP = 20 / 180 * Math.PI, INNER = 1.02, PITCH = .061, GAP = 1.16;
 const level = (s: number) => (s - (STAGES - 1) / 2) * GAP;
-const angle = (t: number) => Math.PI / 2 - (t - turn) * STEP;
 function transformer(mode: Mode, lab: Lab, focus: number, k: number, yours: (Seen & { version: number }) | null = null) {
+  const T = yours?.words.length ?? net.CTX;
+  const short = T < net.CTX;
+  const angle = (t: number) => Math.PI / 2 - (short ? (t - (T - 1) / 2) * Math.PI * .91 / Math.max(1, T - 1) : (t - turn) * STEP);
+  const weights = short && yours ? attention(yours) : [];
+  const max = Math.max(0, ...weights);
+  const source = max ? weights.indexOf(max) : -1;
   const ids = mode === "home" ? writing : fixed, strength = mode === "home" || yours ? 0 : lab.strength, token = yours ? T - 1 : lab.token, key = yours ? `yours ${yours.version}` : `${ids}|${strength}|${token}`;
-  if (key !== ran || !pass) {
+  if (key !== ran || !pass || (yours && yours !== pass)) {
     ran = key; best = "";
     if (yours) { pass = yours; best = yours.next; }
     else { const p = run(net, ids, strength, token); pass = p; if (mode === "lab") best = top(net, p.probs, 1)[0].label; }
     order = pass.att.map(A => { const o: number[] = []; for (let i = 0; i < A.length; i++) if (A[i] > .12 && Math.floor(i / T) % T !== T - 1) o.push(i); return o.sort((p, q) => A[q] - A[p]); });
   }
-  if (!eased.length || k >= 1) eased = pass.stages.map(s => s.slice());
+  if (short || !eased.length || eased[0].length !== T * D || k >= 1) eased = pass.stages.map(s => s.slice());
   else pass.stages.forEach((s, i) => { const e = eased[i]; for (let j = 0; j < s.length; j++) e[j] += (s[j] - e[j]) * k; });
   turn += ((mode === "home" ? 7.5 : 7.5 + (token - 7.5) * (.35 + .55 * focus)) - turn) * k * .6;
-  const bias = biasFor(strength, token), pushed = (j: number) => mode === "home" || yours ? 0 : bias[j] / 3;
+  const bias = biasFor(strength, token), pushed = (j: number) => short ? Number(j === source) : mode === "home" || yours ? 0 : bias[j] / 3;
   for (let s = 0; s < STAGES; s++) {
     const x = eased[s];
     let rms = 0;
@@ -79,7 +85,7 @@ function transformer(mode: Mode, lab: Lab, focus: number, k: number, yours: (See
       const a = angle(t), c = Math.cos(a), n = Math.sin(a);
       for (let d = 0; d < D; d++) {
         const v = Math.tanh(x[t * D + d] / rms * .7), r = INNER + d * PITCH, h = .026 + v * v * .27;
-        block(s * 512 + t * D + d, c * r, level(s) + h / 2, n * r, PITCH * .8, h, .05 + r * .1, -a, v, pushed(t));
+        block(s * net.CTX * D + t * D + d, c * r, level(s) + h / 2, n * r, PITCH * .8, h, .05 + r * (short ? .15 : .1), -a, v, pushed(t));
       }
     }
   }
@@ -93,18 +99,22 @@ function transformer(mode: Mode, lab: Lab, focus: number, k: number, yours: (See
   for (let l = 0; l < net.L; l++) {
     const A = pass.att[l];
     for (let h = 0; h < H; h++) for (let j = 0; j < T; j++) { const w = A[(h * T + T - 1) * T + j]; if (w > .012) link(i++, l, h, T - 1, j, Math.sqrt(w)); }
-    for (const o of order[l].slice(0, 54)) link(i++, l, Math.floor(o / (T * T)), Math.floor(o / T) % T, o % T, A[o] * .34);
+    if (!short) for (const o of order[l].slice(0, 54)) link(i++, l, Math.floor(o / (T * T)), Math.floor(o / T) % T, o % T, A[o] * .34);
   }
   let to = T - 1; // the strongest link of each layer, followed backward from the prediction
-  for (let l = net.L - 1; l >= 0; l--) {
+  for (let l = net.L - 1; l >= 0 && !short; l--) {
     const A = pass.att[l];
     let w = 0, from = 0, head = 0;
     for (let h = 0; h < H; h++) for (let j = 0; j <= to; j++) if (A[(h * T + to) * T + j] > w) { w = A[(h * T + to) * T + j]; from = j; head = h; }
+    if (!w) break;
     link(l, l, head, to, from, 1, 1); to = from;
   }
   if (mode === "lab") {
     const out = INNER + D * PITCH + .3;
-    for (let t = 0; t < T; t++) { const a = angle(t); labels.push({ text: yours ? yours.words[t] : net.vocab[ids[t]], x: Math.cos(a) * out, y: level(0), z: Math.sin(a) * out, kind: t === token ? "chosen" : "word" }); }
+    for (let t = 0; t < T; t++) {
+      const a = angle(t);
+      labels.push({ text: yours ? yours.words[t] : net.vocab[ids[t]], x: Math.cos(a) * out, y: level(0), z: Math.sin(a) * out, kind: t === (short ? source : token) ? "chosen" : "word" });
+    }
     const a = angle(T - 1), r = INNER + D * PITCH * .5;
     labels.push({ text: `next: ${best}`, x: Math.cos(a) * r, y: level(3) + .62, z: Math.sin(a) * r, kind: "next" });
   }

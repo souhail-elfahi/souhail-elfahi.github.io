@@ -3,6 +3,8 @@
 // tests/train.test.mjs against numbers measured by nudging each weight.
 
 export const L = 3, H = 4, D = 32, CTX = 16, K = D / H, MAX_WORDS = 400, MAX_VOCAB = 200;
+export const MAX_STEPS = 600;
+export const passageDone = (step, right, loss) => step >= MAX_STEPS || (step > 0 && right === 1 && loss !== null && loss < .2);
 
 /** Words and punctuation marks, in order, as typed. */
 export const split = text => text.match(/[\p{L}\p{M}\p{N}']+|[^\s\p{L}\p{M}\p{N}']/gu) ?? [];
@@ -165,8 +167,24 @@ export function backward(net, ids, targets, grad, share = 1, off) {
 /** The text read as a loop, so any length fills the 16-word window. `end` is the window's last word. */
 export const around = (ids, end, n = CTX) => Array.from({ length: n }, (_, i) => ids[(((end - n + 1 + i) % ids.length) + ids.length) % ids.length]);
 
+/** Both experiments use the same Adam update and ten-step warm-up. Moments belong to one run. */
+export function adam(net, rate) {
+  const m = zeros(net), v = zeros(net);
+  return (grad, step) => {
+    const lr = rate * Math.min(1, step / 10), c1 = 1 - .9 ** step, c2 = 1 - .99 ** step;
+    for (const name in grad) {
+      const g = grad[name], a = m[name], b = v[name], t = net.w[name];
+      for (let i = 0; i < t.length; i++) {
+        a[i] = .9 * a[i] + .1 * g[i];
+        b[i] = .99 * b[i] + .01 * g[i] * g[i];
+        t[i] -= lr * (a[i] / c1) / (Math.sqrt(b[i] / c2) + 1e-8);
+      }
+    }
+  };
+}
+
 export function trainer(text, { seed = 1, batch = 8, rate = .006 } = {}) {
-  const { vocab, ids } = prepare(text), net = create(vocab, seed), r = random(seed + 1), m = zeros(net), v = zeros(net);
+  const { vocab, ids } = prepare(text), net = create(vocab, seed), r = random(seed + 1), update = adam(net, rate);
   let step = 0;
   return {
     net, ids,
@@ -176,12 +194,7 @@ export function trainer(text, { seed = 1, batch = 8, rate = .006 } = {}) {
       const grad = zeros(net);
       let loss = 0;
       for (let n = 0; n < batch; n++) { const end = Math.floor(r() * ids.length); loss += backward(net, around(ids, end), around(ids, end + 1), grad, 1 / batch, off) / batch; }
-      step++;
-      const lr = rate * Math.min(1, step / 10), c1 = 1 - .9 ** step, c2 = 1 - .99 ** step;
-      for (const name in grad) {
-        const g = grad[name], a = m[name], b = v[name], t = net.w[name];
-        for (let i = 0; i < t.length; i++) { a[i] = .9 * a[i] + .1 * g[i]; b[i] = .99 * b[i] + .01 * g[i] * g[i]; t[i] -= lr * (a[i] / c1) / (Math.sqrt(b[i] / c2) + 1e-8); }
-      }
+      update(grad, ++step);
       return loss;
     },
   };

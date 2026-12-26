@@ -22,7 +22,66 @@ const text = (p, s) => p.js(`document.querySelector(${JSON.stringify(s)})?.textC
 const button = (p, label) => p.js(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent===${JSON.stringify(label)});b.focus();b.click()})()`);
 
 const flat = { gpu: false };
+const challenge = "[...document.querySelectorAll('.slots input')].map(e=>e.value).join('')";
+const output = "document.querySelector('.predictions')?.textContent";
+const trained = "document.querySelector('.rule-score b')?.dataset.complete==='true'";
+const steps = "document.querySelector('.play progress')?.value";
+const ready = "document.querySelector('.teach .solid')?.disabled===false";
 describe("pages", { concurrency: 3 }, () => { // without 3D, so they can share the machine
+  it("rule and passage workers pause independently, preserve their inputs and cancel stale work on reset", async (p, go) => {
+    await go("/lab/?view=train");
+    assert.ok(await p.until(ready));
+    assert.equal(await p.js(challenge), "ABED");
+    assert.equal(await p.js(output), "|||B");
+    await p.js("document.querySelector('.slots input').focus()");
+    await p.send("Input.insertText", { text: "cafe" });
+    assert.ok(await p.until(challenge + "==='CAFE' && document.querySelector('.pool').textContent.includes('Training pool')"));
+    await button(p, "Another unseen");
+    assert.ok(await p.until(ready + " && document.querySelector('.pool').textContent.includes('Reserved')"));
+    const secret = await p.js(challenge);
+    await button(p, "Teach it"); assert.ok(await p.until(steps + ">5"));
+    await button(p, "Memorize text"); assert.ok(await p.until("document.querySelector('.train:not([hidden]) .wrote span')"));
+    assert.ok(await p.until("document.querySelector('.teach .solid').textContent==='Resume'"));
+    const stopped = await p.js(steps);
+    await p.js("document.querySelector('#yours').select()"); await p.send("Input.insertText", { text: "A separate passage to memorize." });
+    await wait(800);
+    assert.equal(await p.js(steps), stopped);
+    await button(p, "Learn a rule"); assert.ok(await p.until(ready));
+    assert.equal(await p.js(challenge), secret); assert.equal(await p.js(steps), stopped);
+    await button(p, "Resume"); assert.ok(await p.until(steps + ">" + stopped));
+    await button(p, "Pause"); assert.ok(await p.until("document.querySelector('.teach .solid').textContent==='Resume'"));
+    await button(p, "Start fresh"); assert.ok(await p.until(ready));
+    await wait(250);
+    assert.equal(await p.js(output), "|||B"); assert.equal(await p.js(steps), undefined);
+    await button(p, "Memorize text"); assert.equal(await p.js("document.querySelector('#yours').value"), "A separate passage to memorize.");
+    assert.equal(await text(p, ".meter div:nth-child(2) dd"), "0");
+  }, flat);
+  it("the compact 2D view, custom permutation and held-out results work by touch and keyboard with reduced motion", async (p, go) => {
+    await p.size(390, 844, true); await p.media({ "prefers-reduced-motion": "reduce" });
+    await go("/lab/?view=train"); assert.ok(await p.until(ready + " && " + status + "==='failed'"));
+    const key = await p.center(".alphabet button:nth-child(8)"); await p.tap(key.x, key.y);
+    assert.ok(await p.until(challenge + "==='HBED'"));
+    await p.js("document.querySelector('.rule-editor summary').focus()"); await p.key("Enter"); await p.key("Tab");
+    await p.key("Enter"); await p.key("Tab"); await p.key("Enter");
+    assert.equal(await text(p, ".permutation"), "3421");
+    await button(p, "Start fresh with this rule"); assert.ok(await p.until(ready));
+    assert.match(await text(p, ".examples"), /3 4 2 1/);
+    await p.js("document.querySelector('.teach .solid').focus()"); await p.key("Enter");
+    assert.ok(await p.until("document.querySelector('.rule-score b')", 60000));
+    assert.doesNotMatch(await p.js(output), /·/);
+    assert.ok(await p.until(trained, 30000));
+    const [hits, total] = (await text(p, ".rule-score b")).split(" / ").map(Number);
+    assert.ok(total > 0 && hits / total >= .95);
+    const input = await p.js(challenge);
+    assert.equal(await p.js(output), input[2] + input[3] + input[1] + input[0]);
+    for (const width of [390, 320]) {
+      await p.size(width, 844, true);
+      assert.ok(await p.js("document.documentElement.scrollWidth<=innerWidth && document.querySelector('.trace').offsetHeight>0"));
+    }
+    await button(p, "Switch attention off"); assert.ok(await p.until("document.querySelector('.rule-score b').dataset.complete==='false'"));
+    await button(p, "Start fresh"); assert.ok(await p.until(ready)); await wait(650);
+    assert.ok(await p.js("!document.querySelector('.rule-score') && !document.querySelector('.play progress')"));
+  }, flat);
   it("Work moves focus to a visible heading, and Tab enters the projects", async (p, go) => {
     for (const from of ["/about/", "/projects/pay-gap/", "/"]) {
       await go(from); await press(p, "header nav.wide a"); assert.ok(await p.until(`${path}==='/#experiments'&&document.activeElement?.id==='experiments'`), from); await wait(500);
@@ -112,8 +171,45 @@ describe("pages", { concurrency: 3 }, () => { // without 3D, so they can share t
   }, flat);
 });
 describe("3D", () => { // one at a time: they need the graphics chip
+  it("the same model shows all four variable prefixes, loses attention, restores it and handles new challenges", async (p, go) => {
+    await go("/lab/?view=train"); assert.ok(await p.until(ready + " && " + live));
+    await press(p, ".teach .solid");
+    assert.ok(await p.until("document.querySelector('.rule-score') && document.querySelectorAll('.predictions button:disabled').length>0", 60000));
+    assert.ok(await p.until(trained, 30000));
+    assert.equal(await p.js(output), "DEBA");
+    assert.equal(await text(p, ".rule-score b"), "851 / 851");
+    for (let n = 1; n <= 4; n++) {
+      await press(p, ".predictions button:nth-child(" + n + ")");
+      const prefix = [..."ABED|DEB"].slice(0, n + 4).join(" ");
+      assert.ok(await p.until("document.querySelector('.prefix').textContent===" + JSON.stringify(prefix)));
+      assert.equal(await p.js("document.querySelectorAll('.weights li').length"), n + 4);
+      assert.equal(await p.js("document.querySelectorAll('.distribution li').length"), 3);
+      assert.ok(await p.until("document.querySelector('.labels .next')?.textContent===" + JSON.stringify("next: " + "DEBA"[n - 1])));
+      assert.ok(await p.js("![...document.querySelectorAll('.labels span')].some(el=>el.style.transform.includes('NaN'))"));
+    }
+    await button(p, "Switch attention off"); assert.ok(await p.until(output + "==='||||'"));
+    assert.ok(await p.until(trained, 30000)); assert.equal(await text(p, ".rule-score b"), "0 / 851");
+    assert.match(await text(p, ".outcome-line"), /position 1/);
+    assert.ok(await p.js("[...document.querySelectorAll('.weight i')].every(i=>i.style.width==='0%')"));
+    await button(p, "Reveal answer"); assert.match(await text(p, ".expected"), /D E B A/);
+    await button(p, "Restore attention"); assert.ok(await p.until(output + "==='DEBA' && " + trained, 2000));
+    assert.equal(await text(p, ".rule-score b"), "851 / 851");
+    await p.js("document.querySelector('.more details summary').click()");
+    await press(p, ".rule-lab .heads button"); assert.ok(await p.until("document.querySelector('.rule-lab .heads button').getAttribute('aria-pressed')==='false'"));
+    await button(p, "Restore attention"); assert.ok(await p.until(trained));
+    for (const name of ["Try to fool it", "Palindrome", "Repeats", "Change one letter"]) {
+      const last = await p.js(challenge); await button(p, name);
+      assert.ok(await p.until(challenge + "!==" + JSON.stringify(last) + " && !document.querySelector('.predictions button:disabled')"));
+      const input = await p.js(challenge);
+      assert.equal(await p.js(output), [...input].reverse().join(""));
+      assert.match(await text(p, ".pool"), /Reserved/);
+      if (name === "Palindrome") assert.equal(input, [...input].reverse().join(""));
+      if (name === "Repeats") assert.ok(new Set(input).size < 4);
+      if (name === "Change one letter") assert.equal([...input].filter((c,i)=>last[i]!==c).length, 1);
+    }
+  });
   it("a visitor's own model learns their sentences, and forgets when heads are switched off", async (p, go) => {
-    await go("/lab/?view=train"); assert.ok(await p.until("document.querySelector('.wrote span')&&!document.querySelector('.train .solid').disabled", 20000));
+    await go("/lab/?view=train"); assert.ok(await p.until(ready)); await button(p, "Memorize text"); assert.ok(await p.until("document.querySelector('.wrote span')&&!document.querySelector('.train .solid').disabled", 20000));
     const right = "parseInt(document.querySelector('.meter dd').textContent)"; assert.ok(await p.js(right) < 30, "it starts knowing nothing");
     await p.js("(()=>{const t=document.querySelector('#yours');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(t,'My cat likes warm milk. My dog likes long walks. I like both of them very much.');t.dispatchEvent(new Event('input',{bubbles:true}))})()"); await wait(1500);
     await button(p, "Full speed"); await press(p, ".train .solid"); assert.ok(await p.until(`${right}===100`, 40000)); assert.ok(await p.until("document.querySelector('.wrote').textContent.startsWith('My cat likes warm milk. My dog')"));

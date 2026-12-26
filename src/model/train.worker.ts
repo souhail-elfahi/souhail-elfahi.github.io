@@ -1,9 +1,7 @@
 // Trains the visitor's model off the page's main thread, and reports what the 3D scene and the controls show.
-import { around, CTX, look, recite, score, trainer } from "./train.js";
+import { around, CTX, look, MAX_STEPS as MOST, passageDone, recite, score, trainer } from "./train.js";
 import type { Order, Report } from "./train.types.ts";
 
-/** Steps after which training stops even if a few words are still wrong. */
-const MOST = 600;
 let t: ReturnType<typeof trainer> | null = null, off = new Set<string>(), running = false, full = false, timer = 0, version = 0, loss: number | null = null, right = 0, spent = 0, ticks = 0, history: number[] = [];
 
 function report(check: boolean) {
@@ -15,7 +13,7 @@ function report(check: boolean) {
   const every = Math.max(1, Math.ceil(history.length / 80));
   const said = recite(net, ids, Math.min(ids.length, 60), off).map((id, i) => ({ word: net.vocab[id], ok: id === ids[i] }));
   const out: Report = {
-    version: ++version, step: t.step, loss, right, running, done: !running && t.step > 0 && (right === 1 || t.step >= MOST), said, seconds: spent / 1000,
+    version: ++version, step: t.step, loss, right, running, done: !running && passageDone(t.step, right, loss), said, seconds: spent / 1000,
     words: ids.length, different: net.vocab.length, params: net.params, history: history.filter((_, i) => i % every === 0 || i === history.length - 1),
     seen: { words: ctx.map(i => net.vocab[i]), next: net.vocab[best], stages: seen.stages, att: seen.att },
   };
@@ -31,7 +29,7 @@ function tick() {
   // Counting the right words costs a pass per word, so long texts are counted less often.
   const check = !full || ++ticks % 3 === 0 || t.step >= MOST;
   if (check) right = score(t.net, t.ids, off);
-  if (t.step >= MOST || (right === 1 && loss < .2)) { running = false; right = score(t.net, t.ids, off); }
+  if (check && passageDone(t.step, right, loss)) running = false;
   report(false);
   if (running) timer = self.setTimeout(tick, full ? 0 : 220);
 }

@@ -1,0 +1,14 @@
+import type { Small, Seen } from "./train.js";
+export const LETTERS: string, VOCAB: string[], HEADS: string[], SEP: number, REVERSE: string, STEPS: number, BATCH: number;
+export function display(ids: number[]): string;
+export function encode(word: string): number[];
+export function target(ids: number[], order: string): number[];
+export function partition(order?: string): { train: number[][]; test: number[][]; reserved(x: number[]): boolean };
+export type Lesson = { net: Small; split: ReturnType<typeof partition>; order: string; readonly step: number; learn(): void; samples(x: number[]): number };
+export function lesson(order?: string, seed?: number): Lesson;
+export type Pass = Seen & { words: string[]; next: string };
+export function attention(pass: Pick<Pass, "words" | "att">): number[];
+export function generate(net: Small, input: number[], off?: Set<string>, trace?: Pass[]): number[];
+export function correct(net: Small, x: number[], order: string, off?: Set<string>): boolean;
+export type Exact = { hits: number; checked: number; total: number; ms: number; miss?: string };
+export function evaluator(run: Lesson): (off: Set<string>, count?: number) => Exact;

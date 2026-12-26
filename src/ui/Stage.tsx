@@ -2,6 +2,9 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { scene, onNext, type Mode, type Next } from "../engine/scene.ts";
 import type { Lab } from "../lab/state.ts";
+import type { Reading } from "../model/rule.types.ts";
+import { attention, VOCAB } from "../model/rules.js";
+import { pct } from "../model/scores.ts";
 
 const Scene = lazy(() => import("../engine/Scene.tsx"));
 type Status = "still" | "loading" | "live" | "slow" | "failed" | "lost";
@@ -22,7 +25,26 @@ const says: Record<Status, string> = {
   slow: "Still image. This device draws the 3D view too slowly.", failed: "Still image. The 3D view isn't available in this browser.", lost: "The 3D view stopped. It restarts when the graphics driver is ready.",
 };
 
-export function Stage({ mode, lab, alt, still, children }: { mode: Mode; lab?: Lab; alt: string; still: string; children?: ReactNode }) {
+function Trace({ reading: { pass, index, active } }: { reading: Reading }) {
+  const weights = attention(pass), peak = Math.max(...weights);
+  const top = Array.from(pass.probs, (p, i) => ({ p, word: VOCAB[i] })).sort((a, b) => b.p - a.p).slice(0, 3);
+  return <section className="trace" aria-label={`How it made guess ${index + 1}`}>
+    <div className="trace-title"><h2>Guess {index + 1} of 4</h2>
+      <p>It saw <b className="prefix">{pass.words.join(" ")}</b></p></div>
+    <div className="distribution"><p>Top three guesses</p>
+      <ol>{top.map(({ p, word }) => <li key={word}><b>{word}</b> {pct(p)}</li>)}</ol>
+    </div>
+    <p className="fine">{active ? "Attention by position, averaged over active heads" : "All heads are off. No position receives attention."}</p>
+    <ol className="weights" aria-label="Attention for each position in the prefix">
+      {weights.map((w, i) => <li key={i} data-peak={!!peak && weights.indexOf(peak) === i || undefined}>
+        <span className="sr">Position {i + 1}, </span><b>{pass.words[i]}</b><span className="weight"><i style={{ width: w * 100 + "%" }} /></span>
+        <span>{w ? w < .01 ? "<1%" : Math.round(w * 100) + "%" : "0%"}</span>
+      </li>)}
+    </ol>
+  </section>;
+}
+
+export function Stage({ mode, lab, alt, still, children, reading }: { mode: Mode; lab?: Lab; alt: string; still: string; children?: ReactNode; reading?: Reading | null }) {
   const [status, setStatus] = useState<Status>("still"), [open, setOpen] = useState(false), [paused, setPaused] = useState(false), [next, setNext] = useState<Next | null>(null);
   const box = useRef<HTMLDivElement>(null), labels = useRef<HTMLDivElement>(null), calm = useMedia("(prefers-reduced-motion: reduce)");
   useEffect(() => { scene.still = calm; if (calm) scene.px = scene.py = 0; scene.wake(400); }, [calm]);
@@ -47,7 +69,7 @@ export function Stage({ mode, lab, alt, still, children }: { mode: Mode; lab?: L
     return () => { off(); removeEventListener("pointermove", move); scene.px = scene.py = 0; };
   }, [mode]);
   const live = status === "live";
-  return <div className={`stage in-${mode}`} data-status={status}>
+  return <div className={`stage in-${mode}`} data-status={status} data-tracing={reading !== undefined || undefined}>
     {mode === "home" && <div className="bar top-note"><p className="spec">Lab model · 35,264 parameters · not Elfy</p></div>}
     <div className="view" ref={box} role="img" aria-label={alt}>
       <div className="fit">
@@ -56,8 +78,9 @@ export function Stage({ mode, lab, alt, still, children }: { mode: Mode; lab?: L
       <div className="labels" ref={labels} aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <span key={i} />)}</div>
       </div>
     </div>
+    {reading && <Trace reading={reading} />}
     <div className="bar foot">
-      <p className="read">{!live ? says[status] : mode === "home" ? next && <>{next.words.slice(-3).join(" ")} <span aria-hidden="true">→</span> <b>{next.word}</b> {(next.p * 100).toFixed(1)}%</> : calm ? "Camera moves are off, following your system setting." : ""}</p>
+      <p className="read">{reading !== undefined ? !live && status !== "loading" && status !== "still" ? "Showing the live 2D view while 3D is unavailable." : "" : !live ? says[status] : mode === "home" ? next && <>{next.words.slice(-3).join(" ")} <span aria-hidden="true">→</span> <b>{next.word}</b> {(next.p * 100).toFixed(1)}%</> : calm ? "Camera moves are off, following your system setting." : ""}</p>
       {mode === "home" && <p className="acts">{live && (calm ? <span className="calm">Motion is off, following your system setting.</span> : <button type="button" className="link" onClick={() => setPaused(p => !p)}>{paused ? "Resume motion" : "Pause motion"}</button>)}<a href="/lab/?view=train">Train one yourself</a></p>}
       {children}
     </div>

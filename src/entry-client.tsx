@@ -1,5 +1,6 @@
 import { createRoot, hydrateRoot } from "react-dom/client";
 import "./styles.css";
+import "./rule.css";
 import { read, write } from "./lab/state.ts";
 import { find } from "./routes.ts";
 import App from "./ui/pages.tsx";

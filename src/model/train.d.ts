@@ -1,4 +1,6 @@
 export const L: number, H: number, D: number, CTX: number, MAX_WORDS: number, MAX_VOCAB: number;
+export const MAX_STEPS: number;
+export function passageDone(step: number, right: number, loss: number | null): boolean;
 export type Small = { L: number; H: number; D: number; CTX: number; vocab: string[]; w: Record<string, Float32Array>; params: number };
 export type Seen = { stages: Float32Array[]; att: Float32Array[]; probs: Float32Array };
 export function split(text: string): string[];
@@ -7,6 +9,7 @@ export function random(seed?: number): () => number;
 export function create(vocab: string[], seed?: number): Small;
 export function look(net: Small, ids: number[], off?: Set<string>): Seen;
 export function zeros(net: Small): Record<string, Float32Array>;
+export function adam(net: Small, rate: number): (grad: Record<string, Float32Array>, step: number) => void;
 export function backward(net: Small, ids: number[], targets: number[], grad: Record<string, Float32Array>, share?: number, off?: Set<string>): number;
 export function around(ids: number[], end: number, n?: number): number[];
 export function trainer(text: string, options?: { seed?: number; batch?: number; rate?: number }): { net: Small; ids: number[]; readonly step: number; learn(off?: Set<string>): number };

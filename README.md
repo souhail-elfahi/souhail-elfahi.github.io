@@ -16,6 +16,8 @@ Every push to `main` tests, builds and deploys the site.
 | In the lab | Where it comes from |
 |---|---|
 | Transformer | 3 layers, 4 heads, 35,264 parameters, trained by `model/train.py` on the 604 words of `model/corpus.txt`. It has memorised that text and was never tested on another. |
+| Learn a rule | A fresh 26,496-parameter model learns from independent four-letter examples in a local worker. The test holds out whole permutation orbits. [Walkthrough and measurements](docs/rule-lab.md) |
+| Memorize text | A separate local model learns circular windows from the visitor’s passage and is scored on that same passage. |
 | The push | A bias added to the attention scores before the softmax. The prediction is recomputed live. |
 | Ground | That model's training loss around its trained weights, along two random directions, on one training window in four |
 | Convolution | Fixed 3 × 3 filters, not trained. The scores are similarities, not accuracy. |
@@ -29,6 +31,9 @@ Light, camera and materials are decoration.
     npm test               # model against PyTorch, LASSO against R, masks, scores (run before every deploy)
     npm run test:site      # every page's HTML, links and metadata. Needs a build.
     npm run test:browser   # clicks, keyboard, history, 3D, failures. Needs a build and Edge or Chrome.
+    npm run benchmark:rules # three seeded reverse runs, including a frozen all-heads-off comparison
+    npm run benchmark:rules -- all # all 24 permutations on three seeds
+    npm run evidence:rules  # browser captures and measured times under qa/rule-lab/ after a build
 
 The browser model matches PyTorch within 0.0001 on 63 cases, or `npm test` fails.
 

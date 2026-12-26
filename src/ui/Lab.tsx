@@ -12,7 +12,9 @@ import { contact } from "../site.ts";
 import { Pairs, Plot } from "./charts.tsx";
 import { Part } from "./bits.tsx";
 import { Stage, useMedia } from "./Stage.tsx";
-import { Train } from "./Train.tsx";
+import { Passage } from "./Train.tsx";
+import { Rule } from "./Rule.tsx";
+import type { Reading } from "../model/rule.types.ts";
 
 type Runtime = typeof import("../model/runtime.ts");
 /** "push" adds a step to the browser's history, "replace" updates the current one, "none" leaves the address alone. */
@@ -21,13 +23,14 @@ type Props = { s: State; change: Change; rt: Runtime | null; failed: boolean; sa
 
 const text: Record<View, { h: string; p: string; alt: string }> = {
   transformer: { h: "Change attention, watch the prediction", p: "A small trained transformer reads 16 words and predicts the next one. Push its attention toward one of them and compare.", alt: "The transformer in 3D: input embeddings at the bottom, then the outputs of its three blocks. Each spoke is one of the 16 words. Threads show attention." },
-  train: { h: "Teach a transformer from nothing", p: "It starts knowing no words. Give it your own sentences, press Train, and watch it learn them on your device.", alt: "Your transformer in 3D: its activations change as it learns." },
+  train: { h: "Can it learn the rule?", p: "Type or tap four letters. Teach a tiny transformer with examples, then try to fool it.", alt: "Your transformer in 3D. Each spoke is one symbol in the current prediction." },
   convolution: { h: "Fixed filters on an image", p: "One project's data, treated as a 32 × 32 image, passes through three layers of edge, blur and contrast filters. Shine a light on it and see which project it still resembles.", alt: "An input image and three layers of smaller filtered images in 3D, ending in 128 outputs." },
   diffusion: { h: "Adding noise, step by step", p: "256 points drawn from one project's data are blurred with noise. Bayes' rule then guesses which project they came from.", alt: "The same 256 points in 3D at eight noise levels, from the data on the left to pure noise on the right." },
   regression: { h: "One heavy observation", p: "A plane is fitted through one project's results by least squares. Add an artificial point, give it weight, and watch the fit bend.", alt: "Data points in 3D with a fitted plane. Vertical threads are residuals." },
 };
 
 export function Lab() {
+  const [passage, setPassage] = useState(false), [reading, setReading] = useState<Reading | null>(null);
   const [s, setS] = useState<State>(initial), [rt, setRt] = useState<Runtime | null>(null), [failed, setFailed] = useState(false), [said, say] = useState("");
   const now = useRef(s), timer = useRef(0);
   now.current = s;
@@ -44,17 +47,31 @@ export function Lab() {
     if (how === "push") { if (write(next) !== location.search) history.pushState(null, "", url()); } else if (how === "replace") timer.current = window.setTimeout(() => history.replaceState(null, "", url()), 250);
   }, []);
   const open = (e: MouseEvent, view: View) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); scene.focus = 0; say(""); if (view !== now.current.view) change(initial(view)); };
-  const t = text[s.view], V = { transformer: Transformer, train: Train, convolution: Convolution, diffusion: Diffusion, regression: Regression }[s.view];
-  return <div className="lab" data-view={s.view}>
-    <header><div><h1>{t.h}</h1><p>{t.p}</p></div>
-      <nav aria-label="Lab views" className="views live">{views.map(v => <a key={v.id} href={`/lab/${write(initial(v.id))}`} aria-current={v.id === s.view ? "true" : undefined} onClick={e => open(e, v.id)}>{v.label}</a>)}</nav></header>
+  const train = s.view === "train";
+  const t = train && passage ? { h: "Teach a transformer from nothing", p: "Give it a few sentences and watch it learn them by heart on your device.", alt: "Your transformer reading a window of your text." } : text[s.view];
+  const V = { transformer: Transformer, train: null, convolution: Convolution, diffusion: Diffusion, regression: Regression }[s.view];
+  return <div className="lab" data-view={s.view} data-rule={train && !passage || undefined}>
+    <header><div className="lab-title"><div><h1>{t.h}</h1><p>{t.p}</p></div>
+      {train && <div role="group" aria-label="Training experiment" className="experiments live">
+        <button aria-pressed={!passage} onClick={() => setPassage(false)}>Learn a rule</button>
+        <button aria-pressed={passage} onClick={() => setPassage(true)}>Memorize text</button>
+      </div>}</div>
+      <nav aria-label="Lab views" className="views live">{views.map(v => <a key={v.id} href={`/lab/${write(initial(v.id))}`} aria-current={v.id === s.view ? "true" : undefined} onClick={e => open(e, v.id)}>{v.label}</a>)}</nav>
+      {train && <label className="small-views live">Lab view <select value={s.view} onChange={e => change(initial(e.target.value as View))}>{views.map(v => <option key={v.id} value={v.id}>{v.label}</option>)}</select></label>}</header>
     <div className="bench">
-      <Stage mode="lab" lab={s} still={s.view === "train" ? "transformer" : s.view} alt={t.alt} />
-      <div className="controls live"><V key={s.view} s={s} change={change} rt={rt} failed={failed} say={say} /></div>
+      <Stage mode="lab" lab={s} still={train ? "transformer" : s.view} alt={t.alt} reading={train && !passage ? reading : undefined} />
+      <div className="controls live">{V ? <V key={s.view} s={s} change={change} rt={rt} failed={failed} say={say} /> : <>
+        <Rule active={!passage} read={setReading} say={say} />
+        <Passage active={passage} say={say} />
+      </>}</div>
       <noscript><StaticExample /></noscript>
     </div>
     <p className="sr" role="status">{said}</p>
-    <Notes view={s.view} rt={rt} s={s} />
+    {train && !passage ? <div className="explain">
+      <Part h="How does it learn?"><p>Each training example starts with four letters, a divider (|) and the answer. The model guesses each next symbol. A small adjustment to its weights rewards better guesses. When you test it, it gets just the four letters and the divider. Each new guess becomes part of the next question.</p></Part>
+      <Part h="What does attention do?"><p>Attention lets each position read earlier symbols and itself. The bottom spokes show the input, the next three levels show the layers. Threads show how much weight each head gives a position when making the selected guess. Cyan marks the highest average across active heads. Attention weights alone don’t prove what caused a guess. Switching heads off lets you test their effect directly.</p></Part>
+      <Part h="What does a win mean?"><p>We group combinations that turn into one another under the rule and reserve entire groups for testing. All four guesses must match. A high score shows generalization to new combinations of familiar letters at this length. It tells us nothing about longer strings or natural language. This browser model is separate from my Elfy project.</p></Part>
+    </div> : <Notes view={s.view} rt={rt} s={s} />}
     <nav className="after" aria-label="Continue"><a href="/projects/live-model/">Read the case study</a><a href={`${contact.github}/souhail-elfahi.github.io/tree/main/src/model`}>View the code</a><a href="/projects/">Explore more projects</a></nav>
   </div>;
 }
@@ -195,7 +212,7 @@ function Notes({ view, rt, s }: { view: View; rt: Runtime | null; s: State }) {
     <Part h="What you see"><ul><li>Bottom level: the input embeddings. The three above it: the outputs of the three transformer blocks.</li><li>Each spoke is a word, and each block one of its 32 activations. Height is size, ivory is positive, gray is negative. Cyan marks the words you push.</li><li>Threads are attention weights from the model's 4 heads. The bright path follows the strongest link back from the prediction.</li><li>The ground is the training loss around the trained weights, on a log scale. Light and camera are decoration.</li></ul></Part>
     <Part h="What it can't tell you"><ul><li>The model has memorised its 604 training words and was never tested on held-out text. Its confidence says nothing about language in general.</li><li>A strong push takes it outside what it was trained on.</li><li>A bright path shows where the model looked. It doesn't prove what caused the prediction.</li></ul></Part></div>;
   if (view === "train") return <div className="explain">
-    <Part h="What happens"><p>Your text is split into words and punctuation marks. At each step the model reads a few windows of 16 words, guesses each next word, and every one of its numbers is nudged so the right word becomes more likely. That is backpropagation, written by hand for this page.</p></Part>
+    <Part h="What happens"><p>Your text is split into words and punctuation marks. The model reads it in a loop, using windows of 16 tokens that wrap from the end to the beginning. It learns to guess the next token. To recite, it starts with your first token and feeds back its guesses. The score tests each next token on that same passage, using its real context.</p></Part>
     <Part h="What you see"><ul><li>The 3D view is your model reading the first 16 words of your text. The bottom level is its input, the three above are its layers. Taller blocks mean stronger activity, on a fixed scale: watch it rise from nearly flat as it learns.</li><li>The threads are its attention: which earlier words it looks at. Switched-off heads lose their threads.</li></ul></Part>
     <Part h="What it can't tell you"><ul><li>It learns only your text, by heart. It can't answer questions, and it knows no word you didn't give it.</li><li>It is not Elfy. Elfy is a separate, far larger model that is still in training.</li></ul></Part></div>;
   if (view === "convolution") return <div className="explain">
