@@ -4,17 +4,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir .ssr && node tools/prerender.mjs",
+    "figures": "node tools/figures.mjs",
+    "build": "npm run figures && tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir .ssr && node tools/prerender.mjs",
     "preview": "vite preview",
-    "test": "node tests/lasso.test.mjs && node tests/model.test.mjs"
+    "test": "node tests/lasso.test.mjs && node --test tests/science.test.mjs",
+    "test:site": "node --test tests/site.test.mjs",
+    "test:browser": "node --test tests/browser.test.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/newsreader": "^6.0.0",
-    "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
-    "@react-three/postprocessing": "^3.2.2",
-    "gsap": "^3.15.1",
-    "postprocessing": "^6.39.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"

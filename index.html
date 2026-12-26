@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-mode="theory" data-arch="transformer" data-page="home">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,7 +8,11 @@
 <meta name="theme-color" content="#070706">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Inline, because a browser can show the next page before the stylesheet is read, and then skips the fade. -->
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <script>document.documentElement.classList.add("js")</script>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":["/","/lab/*","/about/","/projects/*"]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <div id="root"><!--app--></div>

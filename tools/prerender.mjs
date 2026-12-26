@@ -1,20 +1,23 @@
 // Writes one complete HTML page per address, so the text works without JavaScript and links preview properly.
+// The address comes from src/site.ts. Usage: node tools/prerender.mjs [dist] [ssr folder]
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { render, slugs } from "../.ssr/entry-server.js";
-const site = "https://souhail-elfahi.github.io", shell = readFileSync("dist/index.html", "utf8");
-const home = "I build data models and check what they can't tell you. Steer a live transformer with your cursor and read five experiments in statistics, data engineering and machine learning.";
-const about = "Souhail Elfahi will take no for an answer. Silence is another matter. Data scientist and machine learning enthusiast, Lille.";
-const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-const paths = ["/", "/projects/", "/about/", ...slugs.map(s => `/projects/${s}/`), "/404"];
-for (const p of paths) {
-  const r = render(p), d = esc(r.description ?? (p === "/about/" ? about : home)), t = esc(r.title);
-  const own = `share-${p.split("/")[2]}.png`, img = `${site}/img/${p.split("/")[2] && existsSync(`dist/img/${own}`) ? own : "share.png"}`, url = site + (p === "/projects/" ? "/" : p);
-  const head = `<title>${t}</title><meta name="description" content="${d}"><link rel="canonical" href="${url}"><meta property="og:title" content="${t}"><meta property="og:description" content="${d}"><meta property="og:type" content="website"><meta property="og:site_name" content="Souhail Elfahi"><meta property="og:url" content="${url}"><meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">${p === "/404" ? '<meta name="robots" content="noindex">' : ""}`;
-  const html = shell.replace("<!--head-->", () => head).replace("<!--app-->", () => r.html).replace('data-page="home"', `data-page="${slugs.includes(r.page) ? "case" : r.page}"`);
-  if (p === "/404") { writeFileSync("dist/404.html", html); continue; }
-  mkdirSync(`dist${p}`, { recursive: true }); writeFileSync(`dist${p}index.html`, html);
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+const [out = "dist", ssr = ".ssr"] = process.argv.slice(2);
+const { contact, missing, pages, render, schema, site } = await import(pathToFileURL(resolve(ssr, "entry-server.js")));
+const shell = readFileSync(`${out}/index.html`, "utf8"), esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+if (/\/$/.test(site.origin) || !/^https:\/\//.test(site.origin)) throw new Error("site.origin must start with https:// and have no trailing slash");
+for (const f of [...pages.map(p => p.share), ...contact.cv.map(c => c.file)]) if (!existsSync(out + f)) throw new Error(`Missing file: static${f}`);
+const italic = '<link rel="preload" href="/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>';
+for (const p of [...pages, missing]) {
+  const url = site.origin + p.path, t = esc(p.title), d = esc(p.description), data = schema(p);
+  const meta = p.index ? `<link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="${esc(site.name)}"><meta property="og:url" content="${url}"><meta property="og:title" content="${t}"><meta property="og:description" content="${d}"><meta property="og:image" content="${site.origin}${p.share}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${t}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${t}"><meta name="twitter:description" content="${d}"><meta name="twitter:image" content="${site.origin}${p.share}">` : '<meta name="robots" content="noindex">';
+  const head = `<title>${t}</title><meta name="description" content="${d}">${meta}${data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>` : ""}${p.kind === "home" ? italic : ""}`;
+  const html = shell.replace("<!--head-->", () => head).replace("<!--app-->", () => render(p.path));
+  if (p.kind === "missing") { writeFileSync(`${out}/404.html`, html); continue; }
+  mkdirSync(out + p.path, { recursive: true }); writeFileSync(`${out}${p.path}index.html`, html);
 }
-writeFileSync("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.filter(p => p !== "/404" && p !== "/projects/").map(p => `<url><loc>${site}${p}</loc></url>`).join("")}</urlset>`);
-writeFileSync("dist/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
-rmSync(".ssr", { recursive: true });
-console.log(paths.length, "pages");
+writeFileSync(`${out}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(p => `<url><loc>${site.origin}${p.path}</loc></url>`).join("")}</urlset>`);
+writeFileSync(`${out}/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${site.origin}/sitemap.xml\n`);
+rmSync(ssr, { recursive: true });
+console.log(pages.length + 1, "pages");

@@ -1,0 +1,152 @@
+// The built site in a real browser. Needs Edge or Chrome (or BROWSER_PATH). Run after `npm run build`: npm run test:browser
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { after, before, describe, test } from "node:test";
+import { launch, serve, wait } from "../tools/browser.mjs";
+const cases = ["live-model", "fremtpl2-insurance", "lasso-ridge", "pay-gap", "stagehunt"], routes = ["/", "/projects/", "/lab/", "/about/", ...cases.map(c => `/projects/${c}/`)];
+const status = "document.querySelector('.stage')?.dataset.status", live = `${status}==='live'`, path = "location.pathname+location.search+location.hash";
+const known = l => l.includes("THREE.Clock"); // comes from @react-three/fiber itself, see docs/qa-report.md
+let server;
+before(async () => { server = await serve("dist"); });
+after(() => server.close());
+const problems = p => [...p.log.filter(l => !known(l)), ...p.bad];
+/** A fresh browser for each test. Fails if the console shows anything unexpected. */
+const it = (name, run, { gpu, noise = false } = {}) => test(name, async () => {
+  const p = await launch({ gpu });
+  try { await p.size(1440, 900); await run(p, u => p.goto(server.url + u, 250)); if (!noise) assert.deepEqual(problems(p), []); } finally { await p.close(); }
+});
+const press = async (p, selector) => { const c = await p.center(selector); await p.click(c.x, c.y); };
+/** Moves a native slider with real key presses. */
+const slide = async (p, selector, key, times = 1) => { await p.js(`document.querySelector(${JSON.stringify(selector)}).focus()`); for (let i = 0; i < times; i++) await p.key(key); await wait(80); };
+const text = (p, s) => p.js(`document.querySelector(${JSON.stringify(s)})?.textContent`);
+const button = (p, label) => p.js(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent===${JSON.stringify(label)});b.focus();b.click()})()`);
+
+const flat = { gpu: false };
+describe("pages", { concurrency: 3 }, () => { // without 3D, so they can share the machine
+  it("Work moves focus to a visible heading, and Tab enters the projects", async (p, go) => {
+    for (const from of ["/about/", "/projects/pay-gap/", "/"]) {
+      await go(from); await press(p, "header nav.wide a"); assert.ok(await p.until(`${path}==='/#experiments'&&document.activeElement?.id==='experiments'`), from); await wait(500);
+      const [top, bar] = await p.js("[document.getElementById('experiments').getBoundingClientRect().top,document.querySelector('header.top').getBoundingClientRect().bottom]"); assert.ok(top >= Math.max(0, bar) && top < 500, `heading at ${top}, header ends at ${bar}`);
+      await p.key("Tab"); assert.equal(await p.js("document.activeElement.closest('ol.index')?document.activeElement.getAttribute('href'):null"), "/projects/live-model/");
+    }
+  }, flat);
+  it("a second click right after the first one wins", async (p, go) => {
+    for (const gap of [0, 40, 150]) {
+      await go("/projects/"); await p.js(`document.querySelector('ol.index a[href="/projects/live-model/"]').click()`); await wait(gap);
+      await p.js(`document.querySelector('header nav.wide a[href="/about/"]').click()`); assert.ok(await p.until("location.pathname==='/about/'&&document.readyState==='complete'"), `gap ${gap}`); await wait(400); assert.equal(await p.js("location.pathname"), "/about/");
+    }
+  }, flat);
+  it("Back and Forward restore the page, its scroll position and its metadata", async (p, go) => {
+    await go("/projects/"); await p.js("scrollTo({top:1500,behavior:'instant'})"); await wait(200);
+    await p.js(`document.querySelector('ol.index a[href="/projects/pay-gap/"]').click()`); assert.ok(await p.until("location.pathname==='/projects/pay-gap/'&&document.readyState==='complete'")); await wait(300);
+    assert.deepEqual(await p.js("[document.title,document.querySelector('link[rel=canonical]').href,scrollY]"), ["Pay gap: signal or noise? | Souhail Elfahi", "https://souhail-elfahi.github.io/projects/pay-gap/", 0]);
+    await p.js("history.back()"); assert.ok(await p.until("location.pathname==='/projects/'&&Math.abs(scrollY-1500)<40")); assert.match(await p.js("document.querySelector('link[rel=canonical]').href"), /\/projects\/$/);
+    await p.js("history.forward()"); assert.ok(await p.until("location.pathname==='/projects/pay-gap/'"));
+  }, flat);
+  it("deep links open at their section and unknown addresses get the 404 page", async (p, go) => {
+    await go("/about/#contact"); assert.ok(await p.js("document.getElementById('contact').getBoundingClientRect().top<innerHeight"));
+    await go("/projects/nothing-here/"); assert.equal(await text(p, "h1"), "Page not found"); assert.ok(await p.js("document.querySelector('main a[href=\"/projects/\"]')!==null"));
+  }, { ...flat, noise: true });
+  it("the phone menu works by touch and keyboard", async (p, go) => {
+    await p.size(390, 844, true); await go("/about/"); const menu = "document.querySelector('header details').open", c = await p.center("header summary");
+    await p.tap(c.x, c.y); assert.ok(await p.until(menu)); await p.key("Escape"); assert.ok(!await p.js(menu)); assert.equal(await p.js("document.activeElement.tagName"), "SUMMARY");
+    await p.key("Enter"); assert.ok(await p.until(menu)); await p.key("Tab"); assert.equal(await p.js("document.activeElement.textContent"), "Lab"); await p.tap(195, 700); assert.ok(await p.until(`!${menu}`));
+    await p.key("Enter"); await p.js("document.querySelector('header summary').click()"); const lab = await p.center("header details a[href='/lab/']"); if (await p.js(menu)) { await p.tap(lab.x, lab.y); assert.ok(await p.until("location.pathname==='/lab/'")); }
+    assert.ok(await p.js("[...document.querySelectorAll('header nav.narrow>a')].every(a=>a.getBoundingClientRect().height>=44)"));
+  }, flat);
+  it("the skip link is first and leads to the content", async (p, go) => {
+    await go("/projects/lasso-ridge/"); await p.key("Tab"); assert.equal(await p.js("document.activeElement.textContent"), "Skip to content"); assert.ok(await p.js("document.activeElement.getBoundingClientRect().top>=0")); await p.key("Enter"); await wait(150); assert.equal(await p.js("document.activeElement.id"), "main");
+  }, flat);
+  it("the same experiment works with the keyboard alone, and can be stopped", async (p, go) => {
+    await go("/lab/"); assert.ok(await p.until("!document.querySelector('.controls .solid').disabled"));
+    await slide(p, "[name=strength]", "End"); assert.equal(await p.js("document.querySelectorAll('.answer b')[1].textContent"), "ridge"); await slide(p, "[name=strength]", "Home"); await slide(p, "[name=strength]", "ArrowRight", 20); assert.equal(await p.js("document.querySelectorAll('.answer i')[1].textContent"), "99.660%");
+    await p.js("document.querySelectorAll('.tokens button')[1].focus()"); await p.key("Enter"); await wait(80); assert.equal(await p.js("document.querySelector('.tokens [aria-pressed=true]').textContent"), "the"); assert.match(await p.js("location.search"), /token=1/);
+    await p.js("document.querySelector('.controls .solid').focus()"); await p.key("Enter"); await wait(1500); await p.key("Enter"); await wait(150); const v = await p.js("document.querySelector('[name=strength]').value"); await wait(500); assert.equal(await p.js("document.querySelector('[name=strength]').value"), v); assert.ok(+v < 3);
+  }, flat);
+  it("lab choices follow the address, Back, Forward and old links", async (p, go) => {
+    await go("/lab/"); await p.js("[...document.querySelectorAll('.views a')].find(a=>a.textContent==='Forward diffusion').click()"); await wait(100); assert.equal(await p.js("location.search"), "?view=diffusion");
+    await p.js("(()=>{const s=document.querySelector('.controls select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,'paygap');s.dispatchEvent(new Event('change',{bubbles:true}))})()"); await wait(100); assert.equal(await p.js("location.search"), "?view=diffusion&input=paygap");
+    await p.js("history.back()"); assert.ok(await p.until("location.search==='?view=diffusion'&&document.querySelector('.controls select').value==='pricing'")); await p.js("history.back()"); assert.ok(await p.until("location.search===''&&document.querySelector('.tokens')")); await p.js("history.go(2)"); assert.ok(await p.until("document.querySelector('.controls select')?.value==='paygap'"));
+    for (const [old, now] of [["/?arch=vision&mode=deep", "/lab/?view=convolution"], ["/?arch=econometrics", "/lab/?view=regression"], ["/?arch=transformer&mode=x", "/lab/"], ["/?arch=diffusion", "/lab/?view=diffusion"]]) { await go(old); assert.ok(await p.until(`${path}===${JSON.stringify(now)}`), old); }
+  }, flat);
+  it("phones see the three best scores, with the rest one tap away", async (p, go) => {
+    await p.size(390, 844, true); await go("/lab/?view=diffusion"); assert.ok(await p.until("document.querySelectorAll('.tally li').length===3")); const c = await p.center(".tally .link"); await p.tap(c.x, c.y); assert.ok(await p.until("document.querySelectorAll('.tally li').length===5"));
+    const t = await p.js("(()=>{document.querySelector('.slider').scrollIntoView({block:'center',behavior:'instant'});const b=document.querySelector('[name=noise]').getBoundingClientRect();return[b.x+b.width*.8,b.y+b.height/2]})()"); await p.tap(...t); await wait(200); assert.ok(await p.js("+document.querySelector('[name=noise]').value>.6"), "the slider answers to touch");
+    await go("/lab/"); assert.ok(await p.until("!document.querySelector('.controls .solid').disabled")); const b = await p.center(".controls .solid"); await p.tap(b.x, b.y); assert.ok(await p.until("document.querySelectorAll('.answer b')[1].textContent==='ridge'&&document.querySelector('.controls .solid').textContent!=='Stop'"));
+  }, flat);
+  it("the case demos react and validate", async (p, go) => {
+    await go("/projects/fremtpl2-insurance/"); const v = "[...document.querySelectorAll('.scores dd')].map(d=>d.textContent)"; assert.deepEqual(await p.js(v), ["167", "173"]); await slide(p, ".demo input[type=range]", "End"); assert.deepEqual(await p.js(v), ["228", "761"]); await slide(p, ".demo input[type=range]", "Home"); await slide(p, ".demo input[type=range]", "ArrowRight", 50); assert.deepEqual(await p.js(v), ["198", "467"]);
+    await go("/projects/lasso-ridge/"); assert.deepEqual(await p.js(v), ["2 of 48", "46 of 48", "0 of 48"]); await wait(1200); assert.deepEqual(await p.js(v), ["2 of 48", "46 of 48", "0 of 48"], "the first live draw equals the prerendered one"); await slide(p, ".demo input[type=range]", "End"); const strong = await p.js(v); assert.notEqual(strong[1], "46 of 48"); await button(p, "Reset"); await wait(1200); assert.deepEqual(await p.js(v), ["2 of 48", "46 of 48", "0 of 48"]); await button(p, "New data"); assert.ok(await p.until("/^New data, draw 1/.test(document.querySelector('.demo .sr').textContent)"));
+    await go("/projects/pay-gap/"); await p.js("document.querySelectorAll('[name=gap]')[0].click()"); await p.js("document.querySelectorAll('[name=spread]')[2].click()"); await wait(100); await p.js("document.querySelector('details.data summary').click()"); assert.match(await p.js("document.querySelectorAll('details.data tbody tr')[1].textContent"), /^631\.8%/);
+    await go("/projects/stagehunt/"); const verdict = ".verdict", set = (i, value) => p.js(`(()=>{const e=document.querySelectorAll('.dedup input')[${i}];Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}))})()`).then(() => wait(60));
+    const seen = []; for (let i = 0; i < 4; i++) { await p.js(`document.querySelectorAll('.tries button')[${i}].click()`); await wait(60); seen.push(await text(p, verdict)); } assert.deepEqual(seen, ["Same offer", "Possible repost", "Same offer", "Two offers"]);
+    for (const day of ["", "-1", "1.5", "61", "abc", "1e1"]) { await set(6, day); assert.equal(await text(p, verdict), "No verdict yet", `days ${day}`); assert.ok(await p.js("(()=>{const e=document.querySelectorAll('.dedup input')[6];return e.getAttribute('aria-invalid')==='true'&&document.getElementById(e.getAttribute('aria-describedby')).textContent.length>5})()")); }
+    for (const day of ["0", "60"]) { await set(6, day); assert.notEqual(await text(p, verdict), "No verdict yet"); } for (const i of [0, 1, 2, 3, 4, 5]) { await p.js("document.querySelectorAll('.tries button')[0].click()"); await wait(40); await set(i, "  "); assert.equal(await text(p, verdict), "No verdict yet"); }
+  }, flat);
+  // The build with invented contact details comes from tests/site.test.mjs. The real site shows none of this yet.
+  test("copying the address says whether it worked", { skip: !existsSync(".qa-dist/index.html") && "run npm run test:site first" }, async () => {
+    const other = await serve(".qa-dist"), p = await launch(flat);
+    try {
+      await p.send("Browser.grantPermissions", { origin: other.url, permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"] }); await p.goto(`${other.url}/about/`, 300);
+      await p.js("window.copied=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{copied.push(t)}}})"); await button(p, "Copy address"); assert.ok(await p.until("document.querySelector('.email [role=status]').textContent==='Address copied.'")); assert.deepEqual(await p.js("copied"), ["hello@example.com"]);
+      await p.js("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('no'))}})"); await button(p, "Copy address"); assert.ok(await p.until("/by hand/.test(document.querySelector('.email [role=status]').textContent)"));
+      assert.equal(await p.js("document.querySelector('a[download]').getAttribute('download')"), "example-cv.pdf"); assert.deepEqual(problems(p), []);
+      await p.size(390, 844, true); await p.js("document.getElementById('contact').scrollIntoView({behavior:'instant'})"); if (process.env.SHOT) await p.shot(process.env.SHOT);
+    } finally { await p.close(); other.close(); }
+  });
+  it("without WebGL the still image stays and the experiment still computes", async (p, go) => {
+    await go("/"); assert.ok(await p.until(`${status}==='failed'`)); assert.match(await text(p, ".read"), /isn't available/); assert.ok(await p.js("document.querySelector('.poster img').naturalWidth>0")); assert.ok(!await p.js("[...document.querySelectorAll('button')].some(b=>/motion/.test(b.textContent))"));
+    await go("/lab/"); assert.ok(await p.until("!document.querySelector('.controls .solid').disabled")); await slide(p, "[name=strength]", "End"); assert.equal(await p.js("document.querySelectorAll('.answer b')[1].textContent"), "ridge");
+  }, { gpu: false, noise: true });
+  it("without JavaScript every page keeps its text, links and figures", async (p, go) => {
+    await p.send("Emulation.setScriptExecutionDisabled", { value: true });
+    for (const r of routes) { await p.send("Page.navigate", { url: server.url + r }); await wait(500); const { root } = await p.send("DOM.getDocument"); const visible = async s => { const { nodeIds } = await p.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: s }); let n = 0; for (const nodeId of nodeIds) { try { await p.send("DOM.getBoxModel", { nodeId }); n++; } catch { /* not displayed */ } } return n; };
+      assert.equal(await visible("h1"), 1, r); assert.equal(await visible("button, input, select"), 0, `${r} shows a control that can't work`); if (r !== "/about/") assert.ok(await visible("figure, .poster img, noscript .pairs") > 0, r); }
+  }, flat);
+});
+describe("3D", () => { // one at a time: they need the graphics chip
+  it("every page loads cleanly at desktop and phone size, without sideways scrolling", async (p, go) => {
+    for (const [w, h, m] of [[1440, 900, false], [390, 844, true], [320, 568, true]]) { await p.size(w, h, m); for (const r of routes) {
+      await go(r); assert.ok(await p.js("document.documentElement.scrollWidth<=innerWidth"), `${r} scrolls sideways at ${w}`);
+      assert.equal(await p.js("document.querySelectorAll('h1').length"), 1);
+    } }
+  });
+  it("the attention experiment runs from no push to the strongest one", async (p, go) => {
+    await go("/lab/"); assert.ok(await p.until(live)); assert.ok(await p.until("!document.querySelector('.controls .solid').disabled"));
+    const read = "[...document.querySelectorAll('.answer p')].map(e=>[e.querySelector('b').textContent,e.querySelector('i').textContent])";
+    assert.deepEqual(await p.js(read), [["it", "99.945%"], ["it", "99.945%"]]);
+    await press(p, ".controls .solid"); assert.ok(await p.until("+document.querySelector('[name=strength]').value>.5")); assert.equal(await text(p, ".controls .solid"), "Stop"); assert.equal(await p.js("location.search"), "");
+    assert.ok(await p.until("document.querySelector('.controls .solid').textContent==='Show the intervention'")); assert.deepEqual(await p.js(read), [["it", "99.945%"], ["ridge", "73.2%"]]);
+    assert.equal(await p.js("location.search"), "?strength=3"); assert.match(await text(p, ".lab>.sr"), /^Strength 3\.00 toward “model”\. Most likely next word: “ridge”, 73\.2%/);
+    assert.equal(await text(p, ".pairs li:first-child span, .pairs [class*=word]") === undefined, false);
+    await button(p, "Reset"); await wait(100); assert.deepEqual(await p.js(read), [["it", "99.945%"], ["it", "99.945%"]]); assert.equal(await p.js("location.search"), "");
+    await p.js("history.back()"); assert.ok(await p.until("location.search==='?strength=3'&&document.querySelector('[name=strength]').value==='3'")); assert.equal((await p.js(read))[1][0], "ridge");
+  });
+  it("every lab view works with every input it allows, and keeps the winner first", async (p, go) => {
+    for (const [view, list] of Object.entries({ convolution: ["lasso", "paygap", "stagehunt", "model"], diffusion: ["pricing", "paygap", "lasso", "stagehunt", "model"], regression: ["pricing", "paygap", "model"] })) for (const input of list) {
+      await go(`/lab/?view=${view}&input=${input}${view === "convolution" ? "&light=1&row=9" : ""}`); assert.ok(await p.until(view === "regression" ? "document.querySelector('table.fit')" : "document.querySelector('.tally li')"), `${view} ${input}`); assert.ok(await p.until(live), `${view} ${input} never drew`);
+      assert.equal(await p.js("document.querySelector('.controls select').value"), input); assert.ok(!/NaN|Infinity|undefined/.test(await text(p, ".controls")));
+      if (view === "regression") assert.deepEqual(await p.js("[...document.querySelectorAll('.fit tbody th')].map(t=>t.textContent.split(',')[0])"), ["low", "middle", "high", "R² on the data"]);
+      else { const v = await p.js("[...document.querySelectorAll('.tally li>i>i')].map(e=>parseFloat(e.style.width))"); assert.deepEqual(v, [...v].sort((a, b) => b - a)); if (view === "convolution") assert.ok(v[0] > 0); }
+    }
+    for (const [u, value] of [["/lab/?view=convolution&input=pricing", "lasso"], ["/lab/?view=regression&input=lasso", "pricing"], ["/lab/?view=diffusion&input=zzz&noise=9", "pricing"]]) { await go(u); assert.ok(await p.until("document.querySelector('.controls select')")); assert.equal(await p.js("document.querySelector('.controls select').value"), value, u); }
+  });
+  it("Pause stops the model, and Resume restarts it", async (p, go) => {
+    await go("/"); assert.ok(await p.until(live)); assert.ok(await p.until("document.querySelector('.read b')")); const now = "document.querySelector('.read').textContent", a = await p.js(now); assert.ok(await p.until(`${now}!==${JSON.stringify(a)}`), "the readout moves by itself");
+    await button(p, "Pause motion"); await wait(500); const b = await p.js(now); await wait(4000); assert.equal(await p.js(now), b); await button(p, "Resume motion"); assert.ok(await p.until(`${now}!==${JSON.stringify(b)}`));
+  });
+  it("reduced motion is followed live, without a reload", async (p, go) => {
+    await go("/"); assert.ok(await p.until(live)); await p.media({ "prefers-reduced-motion": "reduce" }); assert.ok(await p.until("document.querySelector('.stage .calm')")); await wait(300); const now = "document.querySelector('.read').textContent", a = await p.js(now); await wait(3500); assert.equal(await p.js(now), a);
+    await go("/lab/"); assert.ok(await p.until("!document.querySelector('.controls .solid').disabled")); await p.js("document.querySelector('.controls .solid').click()"); await wait(200); assert.equal(await p.js("document.querySelector('[name=strength]').value"), "3"); assert.equal(await p.js("document.querySelectorAll('.answer b')[1].textContent"), "ridge");
+    await p.media({ "prefers-reduced-motion": "no-preference" }); await wait(200); await p.js("document.querySelector('.controls .solid').click()"); await wait(300); assert.notEqual(await p.js("document.querySelector('[name=strength]').value"), "3");
+  });
+  it("a lost graphics context comes back", async (p, go) => {
+    await go("/lab/"); assert.ok(await p.until(live)); await p.js("window.lose=document.querySelector('.stage canvas').getContext('webgl2').getExtension('WEBGL_lose_context');lose.loseContext();0"); assert.ok(await p.until(`${status}==='lost'`)); assert.match(await text(p, ".read"), /restarts/); await wait(200); await p.js("lose.restoreContext();0"); assert.ok(await p.until(live));
+  }, { noise: true });
+  it("a device that draws too slowly gets the still image", async (p, go) => {
+    await p.send("Page.addScriptToEvaluateOnNewDocument", { source: "window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),220);window.cancelAnimationFrame=clearTimeout" }); await go("/"); assert.ok(await p.until(`${status}==='slow'`, 14000)); assert.ok(!await p.js("document.querySelector('.stage canvas')")); assert.match(await text(p, ".read"), /too slowly/);
+  });
+  it("a failed scene download leaves a working page", async (p, go) => {
+    await p.send("Network.setBlockedURLs", { urls: ["*Scene-*"] }); await go("/"); assert.ok(await p.until(`${status}==='failed'`)); await press(p, "header nav.wide a[href='/about/']"); assert.ok(await p.until("location.pathname==='/about/'"));
+  }, { noise: true });
+});

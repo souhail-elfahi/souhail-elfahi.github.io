@@ -1,329 +1,177 @@
-// The machine. 2,048 cells and 448 threads, laid out four ways. Everything drawn is computed here
-// from real values: network activations, filter responses, noised samples, regression residuals.
-import { bySlug, modeById, type Arch, type Mode, type Slug } from "../content";
-import fieldsJson from "../data/fields.json";
-import modelJson from "../data/model.json";
-import { forward, load, softmax } from "./net.js";
+// Lays out the machine: 2,052 blocks and 448 threads, in four arrangements. Sizes, colours and links come from
+// the network's activations, filter responses, noised points or regression residuals. Nothing here is decorative.
+import type { Lab } from "../lab/state.ts";
+import { biasFor, CONTEXT, encode, run, top } from "../model/attention.ts";
+import { features, lightUp } from "../model/convolution.ts";
+import { noised, POINTS, start, weightsOf } from "../model/diffusion.ts";
+import { fit } from "../model/regression.ts";
+import { cells as sources, fields, image, mask, net } from "../model/runtime.ts";
+import type { Mode, Next } from "./scene.ts";
 
-export const N = 2048, E = 448, G = 32, PATH = 10;
-export const net = load(modelJson);
+export const N = 2052, C = 9, E = 448, W = 12, PATH = 10;
+/** Per block: x y z, sx sy sz, yaw, value -1..1, intervention 0..1. */
+export const blocks = new Float32Array(N * C);
+/** Per thread: start, middle, end, weight, 1 on the main path, intervention 0..1. */
+export const threads = new Float32Array(E * W);
+export type Label = { text: string; x: number; y: number; z: number; kind: "word" | "chosen" | "next" | "axis" };
+export let labels: Label[] = [];
 const T = net.CTX, D = net.D, H = net.H, STAGES = net.L + 1;
-type Field = { min: number; max: number; v: number[] };
-const fields = fieldsJson as Record<string, Field>;
-const fieldNames = ["lasso", "stagehunt", "pricing", "paygap", "model"] as const;
-const short: Record<string, string> = { lasso: "001 LASSO", stagehunt: "002 StageHunt", pricing: "003 pricing", paygap: "004 pay gap", model: "005 this model" };
-const unit = Object.fromEntries(fieldNames.map(f => [f, Float32Array.from(fields[f].v, v => v / 255)]));
-
-// Fixed random numbers, so the same state always draws the same picture.
-let seed = 7;
-const rand = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const gauss = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
-export const noise = Float32Array.from({ length: N * 3 }, gauss);
-const eps = Float32Array.from({ length: 512 }, gauss), pick = Float32Array.from({ length: 256 }, (_, i) => (i + rand()) / 256);
-
-export type Readout = {
-  metrics: [string, string][]; bars: { label: string; value: number; text: string }[]; barTitle: string;
-  words: { text: string; weight: number }[] | null; coords: string;
-};
-/** Per cell: x y z, sx sy sz, yaw, value in -1..1. Per thread: a, mid, b, weight, 1 if on the main path. */
-export const cells = new Float32Array(N * 8);
-export const threads = new Float32Array(E * 11);
-export let readout: Readout = { metrics: [], bars: [], barTitle: "", words: null, coords: "" };
-
-/** How each mode wires the machine. */
-export const wiring: Record<Mode, { gap: number; radius: number; twist: number; fat: number; keep: number; lift: number }> = {
-  theory: { gap: 1.12, radius: 1, twist: 0, fat: 1, keep: 1, lift: 1 },
-  deep: { gap: .8, radius: 1.18, twist: .35, fat: 1.35, keep: 1, lift: 1.5 },
-  experimental: { gap: 1.35, radius: 1.06, twist: 1.15, fat: 1.9, keep: 1, lift: 2.1 },
-  academic: { gap: 1.62, radius: .84, twist: 0, fat: .55, keep: .45, lift: .7 },
-};
-
-const field = Float32Array.from(unit.model); // eases toward the injected experiment
-let ids: number[] = [], prompt = "", spin = 0;
-const wordId = (w: string) => net.vocab.indexOf(w);
-
-export function setPrompt(slug: Slug) {
-  if (prompt === bySlug[slug].prompt) return;
-  prompt = bySlug[slug].prompt;
-  ids = prompt.split(" ").slice(-T).map(wordId);
-  if (ids.length !== T || ids.includes(-1)) throw new Error(`Prompt of ${slug} does not fit the model`);
-}
-/** Writes the next word: the model reads its own output, the way a language model does. */
-export function step(random = Math.random()) {
-  if (!lastProbs) return;
-  let u = random, i = 0;
-  while (i < lastProbs.length - 1 && (u -= lastProbs[i]) > 0) i++;
-  ids = [...ids.slice(1), i];
-}
-let lastProbs: Float32Array | null = null;
-// The network runs every third frame; its activations ease in between.
-let pass: ReturnType<typeof forward> | null = null, eased: Float32Array[] = [], tickN = 0, ran = "", order: number[][] = [], top: [number, number][] = [];
-
-const cell = (i: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, yaw: number, v: number) => {
-  const o = i * 8;
-  cells[o] = x; cells[o + 1] = y; cells[o + 2] = z; cells[o + 3] = sx; cells[o + 4] = sy; cells[o + 5] = sz; cells[o + 6] = yaw; cells[o + 7] = v;
-};
-const thread = (i: number, a: number[], m: number[], b: number[], w: number, main = 0) => {
-  const o = i * 11;
-  for (let k = 0; k < 3; k++) { threads[o + k] = a[k]; threads[o + 3 + k] = m[k]; threads[o + 6 + k] = b[k]; }
-  threads[o + 9] = w; threads[o + 10] = main;
-};
 const sq = (v: number) => v * v;
-const pct = (v: number) => v < .0005 ? "0%" : v > .995 ? "100%" : `${(v * 100).toFixed(1)}%`;
-const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
-export function update(arch: Arch, mode: Mode, slug: Slug, cx: number, cy: number, dt: number, still: boolean) {
-  const target = unit[bySlug[slug].field], k = still ? 1 : 1 - Math.exp(-dt * 5);
-  for (let i = 0; i < field.length; i++) field[i] += (target[i] - field[i]) * k;
-  if (!ids.length) setPrompt(slug);
-  threads.fill(0);
-  ({ transformer, vision, diffusion, econometrics })[arch](mode, slug, cx, cy, k);
-  readout.coords = `x ${cx >= 0 ? "+" : "−"}${Math.abs(cx).toFixed(3)}  y ${cy >= 0 ? "+" : "−"}${Math.abs(cy).toFixed(3)}`;
+const block = (i: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, yaw: number, v: number, mark = 0) => {
+  const o = i * C;
+  blocks[o] = x; blocks[o + 1] = y; blocks[o + 2] = z; blocks[o + 3] = sx; blocks[o + 4] = sy; blocks[o + 5] = sz; blocks[o + 6] = yaw; blocks[o + 7] = v; blocks[o + 8] = mark;
+};
+const thread = (i: number, a: number[], m: number[], b: number[], w: number, main = 0, mark = 0) => {
+  if (i >= E) return;
+  const o = i * W;
+  for (let k = 0; k < 3; k++) { threads[o + k] = a[k]; threads[o + 3 + k] = m[k]; threads[o + 6 + k] = b[k]; }
+  threads[o + 9] = w; threads[o + 10] = main; threads[o + 11] = mark;
+};
+
+/* ---- The home page writes: the model reads its own output, one word at a time ---- */
+const fixed = encode(net, CONTEXT);
+let writing = [...fixed];
+export function write(): Next {
+  const p = run(net, writing, 0, 0).probs;
+  let u = Math.random(), i = 0;
+  while (i < p.length - 1 && (u -= p[i]) > 0) i++;
+  writing = [...writing.slice(1), i];
+  return next();
+}
+export function next(): Next { const [n] = top(net, run(net, writing, 0, 0).probs, 1); return { words: writing.map(i => net.vocab[i]), word: n.label, p: n.value }; }
+
+const field = Float32Array.from(image.lasso); // eases from one dataset to the next, for the picture only
+export function update(mode: Mode, lab: Lab, focus: number, k: number) {
+  threads.fill(0); blocks.fill(0); labels = [];
+  const view = mode === "home" ? "transformer" : lab.view;
+  if (view !== "transformer") { const to = image[lab.input]; for (let i = 0; i < 1024; i++) field[i] += (to[i] - field[i]) * k; }
+  if (view === "transformer") transformer(mode, lab, focus, k); else if (view === "convolution") convolution(lab); else if (view === "diffusion") diffusion(lab); else regression(lab);
 }
 
-/* ---- Transformer: four discs of 16 words by 32 activations, attention woven through the hollow core ---- */
-function transformer(mode: Mode, _slug: Slug, cx: number, cy: number, k: number) {
-  const w = wiring[mode], tau = modeById[mode].tau;
-  const at = (cx * .5 + .5) * (T - 1), force = 1.5 + cy * 1.5; // 0 at the bottom of the screen, 3 at the top
-  const bias = Float32Array.from({ length: T }, (_, j) => force * Math.exp(-sq(j - at) / 3));
-  const key = `${mode} ${ids}`;
-  if (!pass || key !== ran || k === 1 || tickN++ % 3 === 0) {
-    pass = forward(net, ids, bias, tau); ran = key;
-    order = pass.att.map(A => { const o: number[] = []; for (let i = 0; i < A.length; i++) if (A[i] > .03) o.push(i); return o.sort((p, q) => A[q] - A[p]); });
-    top = [];
-    pass.probs.forEach((p, i) => { if (top.length < 5 || p > top[4][0]) { top.push([p, i]); top.sort((a, b) => b[0] - a[0]); top.length = Math.min(5, top.length); } });
+/* ---- Transformer: the input and three block outputs, each a fan of 16 words by 32 activations ---- */
+let pass: ReturnType<typeof run> | null = null, ran = "", eased: Float32Array[] = [], order: number[][] = [], turn = 7.5, best: Label["text"] = "";
+const STEP = 20 / 180 * Math.PI, INNER = 1.02, PITCH = .061, GAP = 1.16;
+const level = (s: number) => (s - (STAGES - 1) / 2) * GAP;
+const angle = (t: number) => Math.PI / 2 - (t - turn) * STEP;
+function transformer(mode: Mode, lab: Lab, focus: number, k: number) {
+  const ids = mode === "home" ? writing : fixed, strength = mode === "home" ? 0 : lab.strength, token = lab.token, key = `${ids}|${strength}|${token}`;
+  if (key !== ran || !pass) {
+    pass = run(net, ids, strength, token); ran = key; best = "";
+    if (mode === "lab") { const [n] = top(net, pass.probs, 1); best = n.label; }
+    order = pass.att.map(A => { const o: number[] = []; for (let i = 0; i < A.length; i++) if (A[i] > .12 && Math.floor(i / T) % T !== T - 1) o.push(i); return o.sort((p, q) => A[q] - A[p]); });
   }
-  if (!eased.length || k === 1) eased = pass.stages.map(s => s.slice());
-  else pass.stages.forEach((s, i) => { const e = eased[i]; for (let j = 0; j < s.length; j++) e[j] += (s[j] - e[j]) * .28; });
-  lastProbs = pass.probs;
-  // Discs turn until the word under the cursor faces the viewer.
-  spin += wrap(Math.PI / 2 - at / T * Math.PI * 2 - spin) * Math.min(1, k * .7);
-  const angle = (s: number, t: number) => spin * (s % 2 && mode === "experimental" ? -1 : 1) + t / T * Math.PI * 2 + s * w.twist * .35;
-  const inner = 1.12 * w.radius, stepR = .058 * w.radius;
-  const Y = (s: number) => (s - (STAGES - 1) / 2) * w.gap;
+  if (!eased.length || k >= 1) eased = pass.stages.map(s => s.slice());
+  else pass.stages.forEach((s, i) => { const e = eased[i]; for (let j = 0; j < s.length; j++) e[j] += (s[j] - e[j]) * k; });
+  turn += ((mode === "home" ? 7.5 : 7.5 + (token - 7.5) * (.35 + .55 * focus)) - turn) * k * .6;
+  const bias = biasFor(strength, token), pushed = (j: number) => mode === "home" ? 0 : bias[j] / 3;
   for (let s = 0; s < STAGES; s++) {
     const x = eased[s];
     let rms = 0;
     for (const v of x) rms += v * v;
     rms = Math.sqrt(rms / x.length);
     for (let t = 0; t < T; t++) {
-      const a = angle(s, t), c = Math.cos(a), n = Math.sin(a), near = Math.exp(-sq(t - at) / 2.5);
+      const a = angle(t), c = Math.cos(a), n = Math.sin(a);
       for (let d = 0; d < D; d++) {
-        const v = Math.tanh(x[t * D + d] / rms * .7), r = inner + d * stepR, m = Math.abs(v);
-        const h = .022 + m * m * .2 * w.lift * (.7 + near * 1.1);
-        cell(s * 512 + t * D + d, c * r, Y(s) + h / 2 + near * sq(d / D) * .55 * (.4 + force / 3), n * r, stepR * .74, h, .04 * w.fat + r * .085, -a, v);
+        const v = Math.tanh(x[t * D + d] / rms * .7), r = INNER + d * PITCH, h = .026 + v * v * .27;
+        block(s * 512 + t * D + d, c * r, level(s) + h / 2, n * r, PITCH * .8, h, .05 + r * .1, -a, v, pushed(t));
       }
     }
   }
-  // Threads: strongest attention links of each layer, heads kept apart.
-  const per = Math.floor((E - PATH) / net.L);
-  let used = PATH;
-  const spot = (s: number, t: number, h: number): [number, number, number] => {
-    const a = angle(s, t) + (h - 1.5) * .05, r = inner - .04;
-    return [Math.cos(a) * r, Y(s) + .04, Math.sin(a) * r];
-  };
-  const link = (i: number, l: number, h: number, to: number, from: number, weight: number, main = 0) => {
+  // What the last position reads, layer by layer and head by head, plus the strongest of the other links.
+  const spot = (s: number, t: number, h: number) => { const a = angle(t) + (h - 1.5) * .045, r = INNER - .05; return [Math.cos(a) * r, level(s) + .03, Math.sin(a) * r]; };
+  const link = (i: number, l: number, h: number, to: number, from: number, w: number, main = 0) => {
     const a = spot(l, from, h), b = spot(l + 1, to, h);
-    thread(i, a, [(a[0] + b[0]) * .12, (a[1] + b[1]) / 2, (a[2] + b[2]) * .12], b, weight, main);
+    thread(i, a, [(a[0] + b[0]) * .16, (a[1] + b[1]) / 2, (a[2] + b[2]) * .16], b, w, main, pushed(from) * (main ? 1 : Math.min(1, w * 3)));
   };
+  let i = PATH;
   for (let l = 0; l < net.L; l++) {
     const A = pass.att[l];
-    for (const i of order[l].slice(0, Math.floor(per * w.keep))) link(used++, l, Math.floor(i / (T * T)), Math.floor(i / T) % T, i % T, A[i]);
+    for (let h = 0; h < H; h++) for (let j = 0; j < T; j++) { const w = A[(h * T + T - 1) * T + j]; if (w > .012) link(i++, l, h, T - 1, j, Math.sqrt(w)); }
+    for (const o of order[l].slice(0, 54)) link(i++, l, Math.floor(o / (T * T)), Math.floor(o / T) % T, o % T, A[o] * .34);
   }
-  // Main path: from the word being predicted, back through the strongest link of each layer.
-  let to = T - 1, entropy = 0;
-  const seen = new Float32Array(T);
+  let to = T - 1; // the strongest link of each layer, followed backward from the prediction
   for (let l = net.L - 1; l >= 0; l--) {
     const A = pass.att[l];
-    let best = 0, from = 0, head = 0;
-    for (let h = 0; h < H; h++) for (let j = 0; j <= to; j++) if (A[(h * T + to) * T + j] > best) { best = A[(h * T + to) * T + j]; from = j; head = h; }
-    link(l * 2, l, head, to, from, 1, 1);
-    to = from;
-    for (let h = 0; h < H; h++) for (let j = 0; j < T; j++) {
-      const p = A[(h * T + T - 1) * T + j];
-      seen[j] += p / (H * net.L);
-      if (p > 0) entropy -= p * Math.log2(p) / (H * net.L);
-    }
+    let w = 0, from = 0, head = 0;
+    for (let h = 0; h < H; h++) for (let j = 0; j <= to; j++) if (A[(h * T + to) * T + j] > w) { w = A[(h * T + to) * T + j]; from = j; head = h; }
+    link(l, l, head, to, from, 1, 1); to = from;
   }
-  readout = {
-    ...readout, barTitle: "Next word",
-    bars: top.map(([p, i]) => ({ label: net.vocab[i], value: p, text: pct(p) })),
-    words: ids.map((i, j) => ({ text: net.vocab[i], weight: seen[j] })),
-    metrics: [["parameters", net.params.toLocaleString("en-US")], ["temperature τ", tau.toFixed(1)], ["attention entropy", `${entropy.toFixed(2)} bits`], ["cursor bias", `+${force.toFixed(2)}`]],
-  };
+  if (mode === "lab") {
+    const out = INNER + D * PITCH + .3;
+    for (let t = 0; t < T; t++) { const a = angle(t); labels.push({ text: net.vocab[ids[t]], x: Math.cos(a) * out, y: level(0), z: Math.sin(a) * out, kind: t === token ? "chosen" : "word" }); }
+    const a = angle(T - 1), r = INNER + D * PITCH * .5;
+    labels.push({ text: `next: ${best}`, x: Math.cos(a) * r, y: level(3) + .62, z: Math.sin(a) * r, kind: "next" });
+  }
 }
 
-/* ---- Vision: the data as an image, through three layers of fixed filters ---- */
-const sobel = [[-1, 0, 1, -2, 0, 2, -1, 0, 1], [-1, -2, -1, 0, 0, 0, 1, 2, 1]];
-const blurEdge = [[1, 2, 1, 2, 4, 2, 1, 2, 1].map(v => v / 16), [0, -1, 0, -1, 4, -1, 0, -1, 0]];
-function conv(src: Float32Array, size: number, kern: number[]) {
-  const half = size / 2, y = new Float32Array(half * half);
-  for (let r = 0; r < half; r++) for (let c = 0; c < half; c++) {
-    let s = 0;
-    for (let i = 0; i < 9; i++) {
-      const rr = Math.min(size - 1, Math.max(0, r * 2 + Math.floor(i / 3) - 1)), cc = Math.min(size - 1, Math.max(0, c * 2 + i % 3 - 1));
-      s += src[rr * size + cc] * kern[i];
-    }
-    y[r * half + c] = Math.abs(s);
-  }
-  return y;
-}
-function features(img: Float32Array) {
-  const a = sobel.map(q => conv(img, 32, q));
-  const b = a.flatMap(m => blurEdge.map(q => conv(m, 16, q)));
-  const c = b.flatMap(m => blurEdge.map(q => conv(m, 8, q)));
-  const out = new Float32Array(128);
-  c.forEach((m, i) => out.set(m, i * 16));
-  return { a, b, c, out };
-}
-const prototypes = fieldNames.map(f => features(unit[f]).out);
-const lit = new Float32Array(G * G);
-function vision(mode: Mode, _slug: Slug, cx: number, cy: number) {
-  const w = wiring[mode], u = (cx * .5 + .5) * 31, v = (cy * .5 + .5) * 31;
-  for (let r = 0; r < G; r++) for (let c = 0; c < G; c++)
-    lit[r * G + c] = Math.min(1.4, field[r * G + c] + .9 * Math.exp(-(sq(c - u) + sq(r - v)) / 14));
-  const f = features(lit);
-  const X = [-3, -1.15, .75, 2.05, 3].map(x => x * (.6 + w.gap * .38));
-  const layer = (offset: number, maps: Float32Array[], size: number, x: number, cols: number, pitch: number, depth: number) => {
+/* ---- Convolution: the data as an image, through three layers of fixed filters ---- */
+function convolution(lab: Lab) {
+  const l = { row: lab.row, col: lab.col, amount: lab.light }, lit = lightUp(field, l), f = features(lit), X = [-3.1, -1.2, .75, 2.1, 3.05];
+  const glow = (r: number, c: number) => Math.min(1, l.amount) * Math.exp(-(sq(c - l.col) + sq(r - l.row)) / 14);
+  const layer = (offset: number, maps: Float32Array[], size: number, x: number, cols: number, pitch: number) => {
     let max = 1e-6;
     for (const m of maps) for (const q of m) if (q > max) max = q;
-    const rows = Math.ceil(maps.length / cols), span = size * pitch * 1.12;
+    const rows = Math.ceil(maps.length / cols), span = size * pitch * 1.14, zr = (r: number) => (size / 2 - r - .5) * pitch;
     maps.forEach((m, k) => {
-      const oz = (k % cols - (cols - 1) / 2) * span, oy = (Math.floor(k / cols) - (rows - 1) / 2) * span;
+      const oz = (k % cols - (cols - 1) / 2) * span, oy = ((rows - 1) / 2 - Math.floor(k / cols)) * span;
       for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
-        const q = m[r * size + c] / max, deep = .03 + q * depth * w.lift;
-        cell(offset + k * size * size + r * size + c, x + deep / 2, oy + (r - size / 2 + .5) * pitch, oz + (c - size / 2 + .5) * pitch, deep, pitch * .84, pitch * .84, 0, k % 2 ? -q : q);
+        const q = m[r * size + c] / max, deep = .03 + q * .34, s = 32 / size;
+        block(offset + k * size * size + r * size + c, x + deep / 2, oy + zr(r), oz + zr(c), deep, pitch * .84, pitch * .84, 0, k % 2 ? -q : q, glow(r * s + s / 2, c * s + s / 2));
       }
     });
-    return (k: number, r: number, c: number): [number, number, number] =>
-      [x, (Math.floor(k / cols) - (rows - 1) / 2) * span + (r - size / 2 + .5) * pitch, (k % cols - (cols - 1) / 2) * span + (c - size / 2 + .5) * pitch];
+    return (k: number, r: number, c: number) => [x, ((rows - 1) / 2 - Math.floor(k / cols)) * span + zr(r), (k % cols - (cols - 1) / 2) * span + zr(c)];
   };
-  const s0 = layer(0, [lit], 32, X[0], 1, .088 * w.radius, .3);
-  const s1 = layer(1024, f.a, 16, X[1], w.twist > 0 ? 1 : 2, .1 * w.radius, .3);
-  const s2 = layer(1536, f.b, 8, X[2], 2, .13 * w.radius, .28);
-  const s3 = layer(1792, f.c, 4, X[3], 2, .15 * w.radius, .26);
+  const s0 = layer(0, [lit], 32, X[0], 1, .092), s1 = layer(1024, f.a, 16, X[1], 2, .1), s2 = layer(1536, f.b, 8, X[2], 2, .13), s3 = layer(1792, f.c, 4, X[3], 2, .15);
   let max = 1e-6;
   for (const q of f.out) if (q > max) max = q;
-  const last = (i: number): [number, number, number] => [X[4], (i % 64 - 31.5) * .05, (i < 64 ? -1 : 1) * .12];
-  for (let i = 0; i < 128; i++) { const q = f.out[i] / max, p = last(i); cell(1920 + i, p[0] + q * .25, p[1], p[2], .04 + q * .5 * w.lift, .036, .12 * w.fat, 0, q); }
-  // Receptive field of the cursor, then every link feeding the last two layers, by strength.
+  const last = (i: number) => [X[4], (31.5 - i % 64) * .05, (i < 64 ? -1 : 1) * .12];
+  for (let i = 0; i < 128; i++) { const q = f.out[i] / max, p = last(i); block(1920 + i, p[0] + q * .25, p[1], p[2], .04 + q * .5, .036, .12, 0, q); }
   let e = PATH;
-  const mid = (a: number[], b: number[]) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + .12, (a[2] + b[2]) / 2];
-  const join = (a: number[], b: number[], q: number, main = 0, at = e++) => { if (at < E) thread(at, a, mid(a, b), b, q, main); };
-  const r1 = Math.min(13, Math.max(2, Math.round(v / 2))), c1 = Math.min(13, Math.max(2, Math.round(u / 2)));
-  for (let k = 0; k < 2; k++) for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) join(s0(0, (r1 + r) * 2, (c1 + c) * 2), s1(k, r1 + r, c1 + c), .55);
-  const mx = (m: Float32Array[]) => Math.max(1e-6, ...m.map(q => Math.max(...q)));
-  const m2 = mx(f.b), m3 = mx(f.c);
-  for (let k = 0; k < 4; k++) for (let i = 0; i < 64; i += w.keep < 1 ? 2 : 1) join(s1(k >> 1, (i >> 3) * 2, (i & 7) * 2), s2(k, i >> 3, i & 7), f.b[k][i] / m2 * .7);
-  for (let k = 0; k < 8; k++) for (let i = 0; i < 16; i++) join(s2(k >> 1, (i >> 2) * 2, (i & 3) * 2), s3(k, i >> 2, i & 3), f.c[k][i] / m3 * .8);
-  const r2 = Math.round(r1 / 2), c2 = Math.round(c1 / 2), r3 = Math.min(3, r2 >> 1), c3 = Math.min(3, c2 >> 1);
-  let k3 = 0;
-  for (let k = 1; k < 8; k++) if (f.c[k][r3 * 4 + c3] > f.c[k3][r3 * 4 + c3]) k3 = k;
-  join(s0(0, r1 * 2, c1 * 2), s1(k3 >> 2, r1, c1), 1, 1, 0);
-  join(s1(k3 >> 2, r1, c1), s2(k3 >> 1, r2, c2), 1, 1, 1);
-  join(s2(k3 >> 1, r2, c2), s3(k3, r3, c3), 1, 1, 2);
-  join(s3(k3, r3, c3), last(k3 * 16 + r3 * 4 + c3), 1, 1, 3);
-  const dist = prototypes.map(p => { let s = 0; for (let i = 0; i < 128; i++) s += sq(p[i] - f.out[i]); return -s / (.35 * modeById[mode].tau); });
-  bars("Closest experiment", softmax(dist));
-  readout.words = null;
-  readout.metrics = [["input", "32 × 32"], ["filters", "3 × 3, stride 2"], ["feature maps", "2, 4, 8"], ["light at", `${Math.round(u)}, ${Math.round(v)}`]];
-}
-const bars = (title: string, p: ArrayLike<number>) => {
-  readout = { ...readout, barTitle: title, bars: fieldNames.map((f, i) => ({ label: short[f], value: p[i], text: pct(p[i]) })) };
-};
-
-/* ---- Diffusion: 256 samples of the data at eight noise levels ---- */
-const SL = 8, S = 256;
-const abar = (t: number) => sq(Math.cos((t + .008) / 1.008 * Math.PI / 2)); // cosine schedule
-function sampler(f: Float32Array) {
-  const cdf = new Float32Array(f.length);
-  let s = 0;
-  for (let i = 0; i < f.length; i++) { s += f[i] ** 3 + .0005; cdf[i] = s; }
-  return (u: number) => { let lo = 0, hi = cdf.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (cdf[m] < u * s) lo = m + 1; else hi = m; } return lo; };
-}
-const coarse = fieldNames.map(f => { // 16 by 16 densities used for the posterior
-  const y = new Float32Array(256);
-  let s = 0;
-  for (let i = 0; i < 1024; i++) { const v = unit[f][i] ** 3 + .0005; y[(i >> 6) * 16 + ((i & 31) >> 1)] += v; s += v; }
-  return y.map(v => v / s);
-});
-function diffusion(mode: Mode, _slug: Slug, cx: number, cy: number) {
-  const w = wiring[mode], draw = sampler(field), len = 5.9 * (.6 + w.gap * .35), size = 1.35 * w.radius;
-  const t = .5 - cx * .5, sel = t * (SL - 1);
-  const x0 = new Float32Array(S * 2);
-  for (let i = 0; i < S; i++) { const c = draw(pick[i]); x0[i * 2] = ((c & 31) + .5) / 16 - 1; x0[i * 2 + 1] = ((c >> 5) + .5) / 16 - 1; }
-  const place = (s: number, i: number): [number, number, number] => {
-    const tt = s / (SL - 1), a = Math.sqrt(abar(tt)), b = Math.sqrt(1 - abar(tt)), pull = Math.exp(-sq(s - sel) / 1.2) * .25 * tt;
-    const z = a * x0[i * 2] + b * eps[i * 2] * .8, y = a * x0[i * 2 + 1] + b * eps[i * 2 + 1] * .8;
-    return [len * (.5 - tt), (y + (cy - y) * pull) * size, (z - z * pull) * size];
-  };
-  for (let s = 0; s < SL; s++) {
-    const near = Math.exp(-sq(s - sel) / .7);
-    for (let i = 0; i < S; i++) {
-      const p = place(s, i), q = .045 * w.fat * (1 + near * .7);
-      cell(s * S + i, p[0], p[1], p[2], q + near * .06, q, q, 0, (i & 1 ? 1 : -1) * (.22 + near * .78));
-    }
+  const join = (a: number[], b: number[], q: number, main = 0, at = e++) => thread(at, a, a.map((v, i) => (v + b[i]) / 2 + (i === 1 ? .12 : 0)), b, q, main, main);
+  const r1 = Math.min(13, Math.max(2, Math.round(l.row / 2))), c1 = Math.min(13, Math.max(2, Math.round(l.col / 2)));
+  for (let k = 0; k < 2; k++) for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) join(s0(0, (r1 + r) * 2, (c1 + c) * 2), s1(k, r1 + r, c1 + c), .5);
+  const mx = (m: Float32Array[]) => Math.max(1e-6, ...m.map(q => Math.max(...q))), m2 = mx(f.b), m3 = mx(f.c);
+  for (let k = 0; k < 4; k++) for (let i = 0; i < 64; i++) join(s1(k >> 1, (i >> 3) * 2, (i & 7) * 2), s2(k, i >> 3, i & 7), f.b[k][i] / m2 * .6);
+  for (let k = 0; k < 8; k++) for (let i = 0; i < 16; i++) join(s2(k >> 1, (i >> 2) * 2, (i & 3) * 2), s3(k, i >> 2, i & 3), f.c[k][i] / m3 * .7);
+  if (l.amount) { // the lit patch, followed forward through the filter that answers most
+    const r2 = Math.round(r1 / 2), c2 = Math.round(c1 / 2), r3 = Math.min(3, r2 >> 1), c3 = Math.min(3, c2 >> 1);
+    let k3 = 0;
+    for (let k = 1; k < 8; k++) if (f.c[k][r3 * 4 + c3] > f.c[k3][r3 * 4 + c3]) k3 = k;
+    join(s0(0, r1 * 2, c1 * 2), s1(k3 >> 2, r1, c1), 1, 1, 0); join(s1(k3 >> 2, r1, c1), s2(k3 >> 1, r2, c2), 1, 1, 1);
+    join(s2(k3 >> 1, r2, c2), s3(k3, r3, c3), 1, 1, 2); join(s3(k3, r3, c3), last(k3 * 16 + r3 * 4 + c3), 1, 1, 3);
   }
-  let e = PATH;
-  const every = w.keep < 1 ? 8 : 4;
-  for (let i = 0; i < S && e + SL <= E; i += every) for (let s = 0; s < SL - 1; s++) {
-    const a = place(s, i), b = place(s + 1, i);
-    thread(e++, a, [(a[0] + b[0]) / 2, (a[1] * .7 + b[1] * .3), (a[2] * .7 + b[2] * .3)], b, .3 + .5 * Math.exp(-sq(s + .5 - sel) / 2));
-  }
-  for (let s = 0; s < SL - 1; s++) { const a = place(s, 37), b = place(s + 1, 37); thread(s, a, [(a[0] + b[0]) / 2, a[1] * .7 + b[1] * .3, a[2] * .7 + b[2] * .3], b, 1, 1); }
-  // Which experiment is under this noise? Bayes' rule on 24 of the noisy samples, all five equally likely at first.
-  const A = abar(t), a = Math.sqrt(A), vr = (1 - A) * .64 + .006, post = coarse.map(() => 0);
-  for (let i = 0; i < 24; i++) {
-    const j = i * 10, z = a * x0[j * 2] + Math.sqrt(1 - A) * eps[j * 2] * .8, y = a * x0[j * 2 + 1] + Math.sqrt(1 - A) * eps[j * 2 + 1] * .8;
-    const like = new Float32Array(256);
-    for (let c = 0; c < 256; c++) like[c] = Math.exp(-(sq(z - a * (((c & 15) + .5) / 8 - 1)) + sq(y - a * (((c >> 4) + .5) / 8 - 1))) / (2 * vr));
-    coarse.forEach((q, f) => { let s = 1e-12; for (let c = 0; c < 256; c++) s += q[c] * like[c]; post[f] += Math.log(s); });
-  }
-  bars("Hidden experiment", softmax(post.map(v => v / modeById[mode].tau)));
-  readout.words = null;
-  readout.metrics = [["noise level t", t.toFixed(2)], ["signal kept ᾱ", A.toFixed(3)], ["signal to noise", A > .999 ? "> 999" : (A / (1 - A)).toFixed(2)], ["schedule", "cosine"]];
+  ["input, 32 × 32", "2 edge maps", "4 maps", "8 maps", "128 outputs"].forEach((text, i) => labels.push({ text, x: X[i], y: i < 4 ? -2.05 : 1.95, z: 0, kind: "axis" })); // the last one goes on top, clear of "8 maps"
 }
 
-/* ---- Econometrics: 1,024 observations, one plane, and a cursor with too much leverage ---- */
-function econometrics(mode: Mode, slug: Slug, cx: number, cy: number) {
-  const w = wiring[mode], W = 260, side = 4.4 * w.radius, tall = 2.1 * (.6 + w.lift * .3);
-  // Weighted normal equations for y = b0 + b1 x1 + b2 x2, coordinates in -1..1.
-  const px = cx, pz = 0, py = cy * .75 + .5;
-  let n = 0, s1 = 0, s2 = 0, s11 = 0, s22 = 0, s12 = 0, sy = 0, s1y = 0, s2y = 0;
-  const add = (q: number, a: number, b: number, y: number) => { n += q; s1 += q * a; s2 += q * b; s11 += q * a * a; s22 += q * b * b; s12 += q * a * b; sy += q * y; s1y += q * a * y; s2y += q * b * y; };
-  const X = (i: number) => ((i & 31) + .5) / 16 - 1, Z = (i: number) => ((i >> 5) + .5) / 16 - 1;
-  for (let i = 0; i < 1024; i++) add(1, X(i), Z(i), field[i]);
-  const mean = sy / n;
-  add(W, px, pz, py);
-  const m = [[n, s1, s2, sy], [s1, s11, s12, s1y], [s2, s12, s22, s2y]];
-  for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) if (r !== c) { const q = m[r][c] / m[c][c]; for (let k = c; k < 4; k++) m[r][k] -= q * m[c][k]; }
-  const [b0, b1, b2] = m.map((r, i) => r[3] / r[i]), fit = (a: number, b: number) => b0 + b1 * a + b2 * b;
-  let sse = 0, sst = 0;
-  const Y = (v: number) => (v - .5) * tall, res = new Float32Array(1024);
-  for (let i = 0; i < 1024; i++) {
-    const a = X(i), b = Z(i), y = field[i], r = y - fit(a, b);
-    res[i] = r; sse += r * r; sst += sq(y - mean);
-    const q = .05 * w.fat + .02;
-    cell(i, a * side / 2, Y(y), b * side / 2, q, q, q, 0, Math.max(-1, Math.min(1, r * 2.4)));
-    cell(1024 + i, a * side / 2, Y(fit(a, b)), b * side / 2, side / 32 * (w.keep < 1 ? .3 : .9), .018, side / 32 * (w.keep < 1 ? .3 : .9), 0, .07);
-  }
-  const order = Array.from(res.keys()).filter(i => (i * 7) % 3 !== 0 || w.keep === 1).sort((a, b) => Math.abs(res[b]) - Math.abs(res[a]));
-  const count = Math.floor((E - PATH) * w.keep), stride = Math.max(1, Math.floor(order.length / count));
-  for (let e = 0; e < count; e++) {
-    const i = order[e * stride], a = X(i) * side / 2, b = Z(i) * side / 2, y0 = Y(field[i]), y1 = Y(fit(X(i), Z(i)));
-    thread(PATH + e, [a, y0, b], [a, (y0 + y1) / 2, b], [a, y1, b], .25 + Math.min(.75, Math.abs(res[i]) * 1.6));
-  }
-  const p = [px * side / 2, Y(py), 0], q = [p[0], Y(fit(px, pz)), 0];
-  thread(0, p, [p[0], (p[1] + q[1]) / 2, 0], q, 1, 1);
-  for (let j = 0; j < 4; j++) { const a = j * Math.PI / 2 + .78, r = .16; thread(1 + j, p, [p[0] + Math.cos(a) * r / 2, p[1], Math.sin(a) * r / 2], [p[0] + Math.cos(a) * r, p[1], Math.sin(a) * r], 1, 1); }
-  const f = fields[bySlug[slug].field], real = (v: number) => f.min + v * (f.max - f.min), axis = bySlug[slug].axes;
-  const small = f.max < 2, show = (v: number) => small ? pct2(real(v)) : real(v).toFixed(1);
-  readout = {
-    ...readout, words: null, barTitle: `Fitted ${axis[2]}`,
-    bars: [-1, -.5, 0, .5, 1].map((a, i) => ({ label: ["lowest x₁", "", "middle", "", "highest x₁"][i], value: Math.max(0, Math.min(1, fit(a, 0))), text: show(fit(a, 0)) })),
-    metrics: [["observations", "1,024 + you"], ["your weight", String(W)], ["β₁, β₂", `${sign(b1)}, ${sign(b2)}`], ["R² on the data", (1 - sse / sst).toFixed(3)]],
-  };
+/* ---- Diffusion: 256 points drawn from the data, at eight noise levels ---- */
+let drawn = "", x0: Float32Array = new Float32Array(POINTS * 2);
+function diffusion(lab: Lab) {
+  if (drawn !== lab.input) { x0 = start(weightsOf(image[lab.input], mask[lab.input])); drawn = lab.input; }
+  const S = 8, len = 6.2, size = 1.4, sel = lab.noise * (S - 1), at = Array.from({ length: S }, (_, s) => noised(x0, s / (S - 1)));
+  const place = (s: number, i: number) => [len * (s / (S - 1) - .5), -at[s][i * 2 + 1] * size, -at[s][i * 2] * size];
+  for (let s = 0; s < S; s++) { const near = Math.exp(-sq(s - sel) / .5); for (let i = 0; i < POINTS; i++) { const p = place(s, i), q = .05 * (1 + near * .5); block(s * POINTS + i, p[0], p[1], p[2], q, q, q, 0, (i & 1 ? 1 : -1) * (.3 + near * .7), near * .8); } }
+  let e = PATH;
+  for (let i = 0; i < POINTS; i += 4) for (let s = 0; s < S - 1 && e < E; s++) { const a = place(s, i), b = place(s + 1, i); thread(e++, a, a.map((v, j) => (v + b[j]) / 2), b, .3 + .4 * Math.exp(-sq(s + .5 - sel) / 2)); }
+  labels.push({ text: "data", x: -len / 2, y: -2.35, z: 0, kind: "axis" }, { text: "pure noise", x: len / 2, y: -2.35, z: 0, kind: "axis" }, { text: `t = ${lab.noise.toFixed(2)}`, x: len * (lab.noise - .5), y: 2.3, z: 0, kind: "chosen" });
 }
-const pct2 = (v: number) => v.toFixed(2);
-const sign = (v: number) => `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(2)}`;
-export const axesOf = (slug: Slug) => bySlug[slug].axes;
+
+/* ---- Regression: source cells, the plane fitted through the valid ones, and one artificial observation ---- */
+function regression(lab: Lab) {
+  const f = fields[lab.input], c = sources[lab.input], lo = f.min, hi = f.max, hx = lab.x / 50 - 1, hy = lo + lab.y / 100 * (hi - lo), r = fit(c, { x1: hx, x2: 0, y: hy, weight: lab.weight });
+  const side = 4.6, tall = 2.5, Y = (v: number) => ((v - lo) / (hi - lo) - .5) * tall, n = c.y.length, size = n > 500 ? .06 : .13, at = (a: number, b: number) => r.ok ? r.at(a, b) : lo;
+  const clamp = (v: number) => Math.max(-tall * 1.1, Math.min(tall * 1.1, v)), res: [number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    const x = c.x1[i] * side / 2, z = -c.x2[i] * side / 2;
+    if (!c.valid[i]) { block(i, x, -tall / 2 - .3, z, size * .7, .008, size * .7, 0, -.12); continue; } // excluded: a mark on the ground, no observation
+    const d = c.y[i] - at(c.x1[i], c.x2[i]); res.push([i, d]);
+    block(i, x, Y(c.y[i]), z, size, size, size, 0, Math.max(-1, Math.min(1, .35 * Math.sign(d) + d / (hi - lo) * 2)));
+  }
+  for (let i = 0; i < 1024; i++) { const a = ((i & 31) + .5) / 16 - 1, b = ((i >> 5) + .5) / 16 - 1; block(1024 + i, a * side / 2, clamp(Y(at(a, b))), -b * side / 2, side / 32 * .86, .014, side / 32 * .86, 0, .13); }
+  const stride = Math.max(1, Math.ceil(res.length / (E - PATH)));
+  res.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).forEach(([i, d], j) => { if (j % stride) return; const x = c.x1[i] * side / 2, z = -c.x2[i] * side / 2, y0 = Y(c.y[i]), y1 = clamp(Y(at(c.x1[i], c.x2[i]))); thread(PATH + j / stride, [x, y0, z], [x, (y0 + y1) / 2, z], [x, y1, z], .25 + Math.min(.6, Math.abs(d) / (hi - lo) * 1.6)); });
+  if (lab.weight) { const x = hx * side / 2, y = Y(hy), q = .14 + lab.weight / 300 * .22, y1 = clamp(Y(at(hx, 0))); block(2048, x, y, 0, q, q, q, .78, 1, 1); thread(0, [x, y, 0], [x, (y + y1) / 2, 0], [x, y1, 0], 1, 1, 1); labels.push({ text: "artificial point", x, y: y + .4, z: 0, kind: "chosen" }); }
+  const g = -tall / 2 - .5, s = side / 2, n2 = (v: number) => String(+v.toPrecision(3));
+  labels.push({ text: n2(f.x.at[0]), x: -s, y: g, z: s + .35, kind: "axis" }, { text: f.x.name, x: 0, y: g, z: s + .55, kind: "axis" }, { text: n2(f.x.at.at(-1)!), x: s, y: g, z: s + .35, kind: "axis" },
+    { text: n2(f.y.at[0]), x: s + .4, y: g, z: s - .3, kind: "axis" }, { text: f.y.name, x: s + .6, y: g, z: 0, kind: "axis" }, { text: n2(f.y.at.at(-1)!), x: s + .4, y: g, z: -s, kind: "axis" });
+}

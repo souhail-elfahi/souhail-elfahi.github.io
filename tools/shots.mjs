@@ -1,38 +1,36 @@
-// Captures the still frames shown without WebGL and the images used when a link is shared.
-// Needs `npm run build`, `npm run preview`, and Microsoft Edge or Chrome: node tools/shots.mjs [browser path]
-import { spawn } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-const exe = process.argv[2] ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", base = "http://localhost:4174", port = 9333;
-const shots = [
-  ...["transformer", "vision", "diffusion", "econometrics"].map(a => [`/?shot=poster&arch=${a}`, `poster-${a}.webp`, 1600, 1000]),
-  ["/?shot=share&mode=deep", "share.png", 1200, 630],
-  ["/projects/live-model/?shot=share&mode=deep", "share-live-model.png", 1200, 630],
-  ["/projects/lasso-ridge/?shot=share&mode=theory&arch=vision", "share-lasso-ridge.png", 1200, 630],
-  ["/projects/stagehunt/?shot=share&mode=experimental&arch=vision", "share-stagehunt.png", 1200, 630],
-  ["/projects/fremtpl2-insurance/?shot=share&mode=experimental&arch=econometrics", "share-fremtpl2-insurance.png", 1200, 630],
-  ["/projects/pay-gap/?shot=share&mode=academic&arch=econometrics", "share-pay-gap.png", 1200, 630],
-];
-const browser = spawn(exe, ["--headless=new", "--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(tmpdir() + "/shots-")}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
-const wait = ms => new Promise(r => setTimeout(r, ms));
+// Captures the still images shown before the 3D scene loads (or without it) and the link previews.
+// Run after a build, then build again: npm run build && node tools/shots.mjs && npm run build
+// Options: --stills or --share for one of the two. Needs Edge or Chrome (BROWSER_PATH to choose).
+import { launch, serve, wait } from "./browser.mjs";
+const only = process.argv[2], server = await serve("dist"), page = await launch();
+const css = `.share{position:fixed;inset:0;z-index:99;background:#070706;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding:52px 60px 46px;font-size:24px}
+.share>div{display:flex;flex-direction:column;height:100%;justify-content:space-between}.share h1{font-size:58px;line-height:1.02;letter-spacing:-.025em}.share .by{font-size:30px}.share .by em{font-size:38px;letter-spacing:-.02em}.share .tx{color:#c4beb1;font-size:27px;line-height:1.3}
+.share figcaption{display:none}.share figure{zoom:1.22}.share.home{padding:0 0 0 60px;gap:0;grid-template-columns:500px 1fr}.share.home>div{padding:56px 0 50px}.share.home h1{font-size:150px;line-height:.82;font-style:italic;font-weight:400;letter-spacing:-.035em}.share.home img{width:100%;height:630px;object-fit:cover}`;
 try {
-  let tab;
-  for (let i = 0; i < 40 && !tab; i++) { await wait(250); tab = await fetch(`http://127.0.0.1:${port}/json`).then(r => r.json()).then(l => l.find(t => t.type === "page")).catch(() => null); }
-  const ws = new WebSocket(tab.webSocketDebuggerUrl), open = new Map();
-  await new Promise(r => { ws.onopen = r; });
-  let id = 0;
-  ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { open.get(m.id)?.(m.result); open.delete(m.id); } };
-  const send = (method, params = {}) => new Promise(r => { open.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
-  for (const [path, file, width, height] of shots) {
-    await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
-    await send("Page.navigate", { url: `${base}${path}&dpr=1&aa=4&shadow=2048` });
-    const js = expression => send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }).then(r => r.result.value);
-    await wait(600);
-    for (let i = 0; i < 60 && !await js("document.documentElement.classList.contains('lit')"); i++) await wait(150);
-    const frames = await js("new Promise(r=>{let n=0;const t0=performance.now(),f=()=>{n++;performance.now()-t0>4200?r(n):requestAnimationFrame(f)};f()})");
-    const png = file.endsWith("png"), r = await send("Page.captureScreenshot", { format: png ? "png" : "webp", ...(png ? {} : { quality: 78 }) });
-    writeFileSync(new URL(`../static/img/${file}`, import.meta.url), Buffer.from(r.data, "base64"));
-    console.log(file, frames, "frames", Math.round(r.data.length * .75 / 1024), "KB");
+  // One browser per shape. The window is tall enough for the frame to be on screen, or the scene wouldn't start.
+  if (only !== "--share") await Promise.all([["tall", 1440, 900, 1.25], ["wide", 844, 1500, 1.5]].map(async ([shape, w, h, scale]) => {
+    const tab = await launch();
+    try {
+      await tab.size(w, h, false, scale);
+      for (const view of ["home", "transformer", "convolution", "diffusion", "regression"]) {
+        await tab.goto(`${server.url}${view === "home" ? "/" : `/lab/${view === "transformer" ? "" : `?view=${view}`}`}`);
+        if (!await tab.until("document.querySelector('.stage').dataset.status==='live'", 15000)) throw new Error(`${view} ${shape} never became live`);
+        await wait(2400);
+        const box = await tab.js("(()=>{document.querySelector('.labels').style.display='none';const b=document.querySelector('.view').getBoundingClientRect();return{x:b.x,y:b.y,width:b.width,height:b.height}})()");
+        console.log(`still-${view}-${shape}`, Math.round(box.width), "x", Math.round(box.height), await tab.shot(`static/img/still-${view}-${shape}.webp`, { format: "webp", quality: 80, clip: box }), "KB");
+      }
+    } finally { await tab.close(); }
+  }));
+  if (only !== "--stills") {
+    await page.size(1200, 630); await page.goto(`${server.url}/projects/`);
+    const items = await page.js("[...document.querySelectorAll('.index>li')].map(l=>l.querySelector('h2 a').getAttribute('href').split('/')[2])");
+    const save = async (html, file) => { await page.js(`(async()=>{let s=document.querySelector('.share');s?.remove();document.head.insertAdjacentHTML('beforeend',${JSON.stringify(`<style>${css}</style>`)});document.body.insertAdjacentHTML('beforeend',${JSON.stringify(html)});await document.fonts.ready;await Promise.all([...document.querySelectorAll('.share img')].map(i=>i.decode()))})()`); await wait(200); console.log(file, await page.shot(`static/img/${file}`), "KB"); };
+    const text = { "live-model": "Push its attention toward one word and the prediction changes.", "fremtpl2-insurance": "26.8% of claims have no recorded amount. The price depends on what you assume.", "lasso-ridge": "It found exactly the right variables in only 3% to 9% of samples.", "pay-gap": "With no real gap, 28% of simulated 6-person teams still show 5% or more.", stagehunt: "It merges matching offers and flags possible reposts. A person sends every application." };
+    for (const [i, slug] of items.entries()) {
+      const [title, fig] = await page.js(`(()=>{const l=document.querySelectorAll('.index>li')[${i}];return[l.querySelector('h2').textContent,l.querySelector('figure').outerHTML]})()`);
+      await save(`<div class="share"><div><p class="by"><em>Souhail Elfahi</em></p><h1>${title}</h1><p class="tx">${text[slug]}</p></div>${fig}</div>`, `share-${slug}.png`);
+    }
+    await save(`<div class="share home"><div><h1>Souhail<br>Elfahi</h1><p class="tx" style="font-size:33px;color:#f1ede2">I build data models and check what they can't tell you.</p><p class="tx">Machine learning, deep learning and econometrics</p></div><img src="/img/still-home-tall.webp"></div>`, "share.png");
   }
-  await send("Browser.close");
-} finally { browser.kill(); }
+  if (page.log.length) console.log(page.log.slice(0, 5).join("\n"));
+} finally { await page.close(); server.close(); }

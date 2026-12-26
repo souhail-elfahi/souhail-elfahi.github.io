@@ -1,241 +1,182 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { PerformanceMonitor } from "@react-three/drei";
-import { gsap } from "gsap";
 import * as THREE from "three";
-import { modeById } from "../content";
-import { get, live, set, subscribe, useStore } from "../store";
-import { E, N, cells, net, noise, setPrompt, step, threads, update } from "./sim";
-import { looks, views } from "./looks";
-import { Print, type PrintHandle } from "./Print";
+import type { View } from "../lab/state.ts";
+import { net } from "../model/runtime.ts";
+import { scene, tellNext } from "./scene.ts";
+import { blocks, C, E, labels, N, next, threads, update, W, write } from "./sim.ts";
 
-const SEG = 22;
-/** Integrated graphics start lighter. Measured on an Intel UHD laptop. */
-const tier = (() => {
-  if (typeof document === "undefined") return { dpr: 1, samples: 0, shadow: 1024 };
-  const g = document.createElement("canvas").getContext("webgl2"), x = g?.getExtension("WEBGL_debug_renderer_info"), name = g && x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : "";
-  g?.getExtension("WEBGL_lose_context")?.loseContext();
-  const q = new URLSearchParams(location.search), light = /Intel|UHD|Iris|Mali|PowerVR|SwiftShader|llvmpipe/i.test(name) && !/Arc/i.test(name);
-  const phone = Math.min(innerWidth, innerHeight) < 600;
-  const t = phone ? { dpr: light ? 1.3 : 1.75, samples: 0, shadow: 1024 } : light ? { dpr: .85, samples: 0, shadow: 1024 } : { dpr: 1.6, samples: 4, shadow: 2048 };
-  return { dpr: +(q.get("dpr") ?? t.dpr), samples: +(q.get("aa") ?? t.samples), shadow: +(q.get("shadow") ?? t.shadow) };
-})();
-const ease = (t: number) => t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2;
-const damp = (a: number, b: number, l: number, dt: number) => live.still ? b : THREE.MathUtils.damp(a, b, l, dt);
+export const BACKGROUND = "#0b0b0a";
+const SEG = 20, IVORY = new THREE.Color("#f1ede2"), GRAY = new THREE.Color("#6d6860"), CYAN = new THREE.Color("#58dff2"), REST = new THREE.Color("#24221f");
+/** Integrated graphics start at a lower resolution. Measured on an Intel UHD laptop. */
+const tier = (gl: THREE.WebGLRenderer) => {
+  const g = gl.getContext(), x = g.getExtension("WEBGL_debug_renderer_info"), name = x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : "";
+  return /Intel|UHD|Iris|Mali|PowerVR|Adreno|SwiftShader|llvmpipe/i.test(name) && !/Arc/i.test(name) ? 1.15 : 1.75;
+};
+/** Where the camera stands for each view: azimuth, elevation, half-width, half-height and the height it looks at. */
+const views: Record<View | "home", { az: number; el: number; w: number; h: number; y: number }> = {
+  home: { az: .12, el: .5, w: 3.35, h: 2.95, y: -.1 }, transformer: { az: 0, el: .52, w: 3.85, h: 3.3, y: -.5 },
+  convolution: { az: -.62, el: .24, w: 3.9, h: 2.85, y: -.35 }, diffusion: { az: -.36, el: .2, w: 4.1, h: 3.1, y: -.05 }, regression: { az: .5, el: .4, w: 3.9, h: 3.15, y: -.62 },
+};
+const smooth = (t: number) => t * t * (3 - 2 * t);
 
-function Machine({ print }: { print: React.RefObject<PrintHandle | null> }) {
-  const mesh = useRef<THREE.InstancedMesh>(null!), key = useRef<THREE.DirectionalLight>(null!), rim = useRef<THREE.PointLight>(null!), rim2 = useRef<THREE.PointLight>(null!), fill = useRef<THREE.HemisphereLight>(null!);
-  const { camera, size, invalidate, gl } = useThree();
-  const frame = useRef(0);
-  const s = useRef({ now: new Float32Array(N * 8), from: new Float32Array(N * 8), tnow: new Float32Array(E * 11), tfrom: new Float32Array(E * 11), m: 0, first: true, x: 0, y: 0, tick: 0, write: 0, burst: 0,
-    az: 1.6, el: .5, dist: 16, fov: 30, ox: 0, oy: 0, glow: .1, hot: new THREE.Color("#f4efe3"), cold: new THREE.Color("#4a4843"), c: new THREE.Color(), time: 0 }).current;
+/** Three soft lamps for the blocks to reflect, computed in the shader. A reflection texture looks the same, but
+    preparing one makes the page wait for the graphics driver: about 300 ms on a slow phone. */
+const lamps: [color: string, power: number, from: [number, number, number], solidAngle: number][] = [["#fff8ea", 7, [-3, 6, 4], .25], ["#dfe6ee", 6, [6, 1, -5], .34], ["#b9b9b5", 1.6, [-7, 0, -3], .31]];
+const vec = (v: number[]) => `vec3(${v.map(n => n.toFixed(4)).join(",")})`;
+const reflections = lamps.map(([color, power, from, sr]) => {
+  const half = Math.sqrt(sr / Math.PI), light = vec(new THREE.Color(color).multiplyScalar(power).toArray()), to = vec(new THREE.Vector3(...from).normalize().toArray());
+  return `radiance += ${light} * smoothstep(${Math.cos(half + .16).toFixed(4)}, ${Math.cos(Math.max(0, half - .12)).toFixed(4)}, dot(mirror, ${to})); iblIrradiance += ${light} * ${sr.toFixed(2)} * max(0., dot(facing, ${to}));`;
+}).join("\n");
+
+function Machine({ onSlow, onLit, onReady }: { onSlow(): void; onLit(): void; onReady(): void }) {
+  const mesh = useRef<THREE.InstancedMesh>(null!), { camera, size, invalidate, gl, scene: world, setDpr, frameloop } = useThree();
+  const s = useRef({ now: new Float32Array(N * C), from: new Float32Array(N * C), tnow: new Float32Array(E * W), tfrom: new Float32Array(E * W), m: 1, first: true, key: "", time: 0, clock: 0, awake: 0,
+    az: 0, el: 0, dist: 0, y: 0, x: 0, focus: 0, px: 0, py: 0, n: 0, spent: 0, dpr: 0, frames: 0, span: 0, v: new THREE.Vector3(), c: new THREE.Color() }).current;
 
   const body = useMemo(() => {
-    const m = new THREE.MeshStandardMaterial({ roughness: .42, metalness: .25 });
-    m.onBeforeCompile = sh => {
-      sh.uniforms.uGlow = { value: .1 }; m.userData.sh = sh;
-      sh.fragmentShader = "uniform float uGlow;\n" + sh.fragmentShader.replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * uGlow * 3.;");
-    };
+    const m = new THREE.MeshStandardMaterial({ roughness: .34, metalness: .08 }), sky = vec(new THREE.Color("#12110f").toArray());
+    m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace("#include <lights_fragment_maps>", `#include <lights_fragment_maps>
+      { vec3 mirror = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix), facing = inverseTransformDirection(geometryNormal, viewMatrix);
+        radiance += ${sky}; iblIrradiance += ${sky} * PI;\n${reflections}\nradiance *= .9; iblIrradiance *= .9; }`); };
     return m;
   }, []);
-
   const wire = useMemo(() => {
     const g = new THREE.InstancedBufferGeometry(), v: number[] = [], ix: number[] = [];
     for (let i = 0; i <= SEG; i++) v.push(i / SEG, -1, 0, i / SEG, 1, 0);
     for (let i = 0; i < SEG; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
     g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix);
-    const buf = new THREE.InstancedInterleavedBuffer(new Float32Array(E * 11), 11).setUsage(THREE.DynamicDrawUsage);
-    (["a", "m", "b"] as const).forEach((n, i) => g.setAttribute(n, new THREE.InterleavedBufferAttribute(buf, 3, i * 3)));
-    g.setAttribute("w", new THREE.InterleavedBufferAttribute(buf, 2, 9));
+    const buf = new THREE.InstancedInterleavedBuffer(new Float32Array(E * W), W).setUsage(THREE.DynamicDrawUsage);
+    (["a", "m", "b", "w"] as const).forEach((n, i) => g.setAttribute(n, new THREE.InterleavedBufferAttribute(buf, 3, i * 3)));
     g.instanceCount = E;
     const mat = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      uniforms: { uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uHot: { value: new THREE.Color() }, uLine: { value: new THREE.Color("#efe9dc") }, uBurst: { value: 0 }, uPx: { value: 1 } },
-      vertexShader: `attribute vec3 a,m,b; attribute vec2 w; uniform vec2 uRes; uniform float uPx; varying float t; varying vec2 vw; varying float side; varying float id;
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+      uniforms: { uRes: { value: new THREE.Vector2(1, 1) }, uLine: { value: new THREE.Color("#a49e91") }, uMain: { value: IVORY }, uMark: { value: CYAN } },
+      vertexShader: `attribute vec3 a,m,b,w; uniform vec2 uRes; varying vec3 vw; varying float side;
         vec3 q(float t){ vec3 c = 2.*m - .5*(a+b); return mix(mix(a,c,t), mix(c,b,t), t); }
-        void main(){ t = position.x; vw = w; side = position.y; id = float(gl_InstanceID);
+        void main(){ vw = w; side = position.y; float t = position.x;
           vec4 p = projectionMatrix * modelViewMatrix * vec4(q(t),1.), n = projectionMatrix * modelViewMatrix * vec4(q(t+.02),1.);
           vec2 d = (n.xy/n.w - p.xy/p.w)*uRes; d = length(d) > 1e-5 ? normalize(d) : vec2(1.,0.);
-          float px = (w.y > .5 ? 3.4 : .7 + w.x*1.3) * uPx * step(.001, w.x);
-          p.xy += vec2(-d.y,d.x) * position.y * px / uRes * p.w; if (w.y > .5) p.z = -.98*p.w; gl_Position = p; }`,
-      fragmentShader: `uniform float uTime,uBurst; uniform vec3 uHot,uLine; varying float t,side,id; varying vec2 vw;
-        void main(){ float pulse = pow(fract(t*.5 - uTime*.32 + fract(id*.618)), 14.);
-          float run = pow(fract(t - uTime*.7), 5.);
-          float wave = exp(-pow((t - fract(uBurst)) * 5., 2.)) * step(.001,uBurst) * (1.-uBurst);
-          float edge = 1. - smoothstep(.55, 1., abs(side));
-          vec3 c = vw.y > .5 ? mix(uHot, vec3(1.), .25)*(.9 + run*1.8) : mix(uLine, uHot, .35)*(vw.x*vw.x*.42 + .035 + pulse*vw.x*.9);
-          gl_FragColor = vec4((c + uHot*wave*.9)*edge, 1.); }`,
+          float px = (w.y > .5 ? 3.4 : .9 + w.x*1.9 + w.z*1.1) * step(.001, w.x);
+          p.xy += vec2(-d.y,d.x) * position.y * px / uRes * p.w; gl_Position = p; }`,
+      fragmentShader: `uniform vec3 uLine,uMain,uMark; varying vec3 vw; varying float side;
+        void main(){ float edge = 1. - smoothstep(.45, 1., abs(side)); vec3 c = mix(mix(uLine, uMain, vw.y), uMark, clamp(vw.z*1.3, 0., 1.));
+          gl_FragColor = vec4(c * edge * (vw.y > .5 ? .95 : .05 + vw.x*vw.x*.62 + vw.z*vw.x*.3), 1.); }`,
     });
-    const line = new THREE.Mesh(g, mat); line.frustumCulled = false;
+    const line = new THREE.Mesh(g, mat); line.frustumCulled = false; line.renderOrder = 2;
     return { line, buf, mat };
   }, []);
 
+  // The ground: the model's own training loss around its trained weights, on a log scale, with contour lines.
   const floor = useMemo(() => {
-    const R = 128, W = 17, g = new THREE.PlaneGeometry(W, W, R, R).rotateX(-Math.PI / 2), p = g.attributes.position, land = net.land;
-    let lo = Infinity, hi = -Infinity;
-    for (const r of land) for (const v of r) { lo = Math.min(lo, Math.log(v)); hi = Math.max(hi, Math.log(v)); }
-    const at = (r: number, c: number) => (Math.log(land[Math.min(31, Math.max(0, r))][Math.min(31, Math.max(0, c))]) - lo) / (hi - lo);
+    const R = 112, size = 17, g = new THREE.PlaneGeometry(size, size, R, R).rotateX(-Math.PI / 2), p = g.attributes.position, land = net.land;
+    const logs = land.map(r => r.map(Math.log)), lo = Math.min(...logs.flat()), hi = Math.max(...logs.flat()), n = R + 1, half = new Float32Array(32 * n);
     const w4 = (t: number) => [(1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6];
-    for (let i = 0; i < p.count; i++) { // cubic B-spline through the 32 x 32 losses
-      const u = (p.getX(i) / W + .5) * 31, v = (p.getZ(i) / W + .5) * 31, c = Math.floor(u), r = Math.floor(v), wu = w4(u - c), wv = w4(v - r);
-      let h = 0;
-      for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) h += wv[a] * wu[b] * at(r + a - 1, c + b - 1);
-      p.setY(i, h * 3.1);
-    }
+    // Cubic B-spline through the 32 x 32 losses, along the rows and then along the columns.
+    const knots = Array.from({ length: n }, (_, i) => { const u = i / R * 31, c = Math.floor(u); return { w: w4(u - c), at: [-1, 0, 1, 2].map(k => Math.min(31, Math.max(0, c + k))) }; });
+    knots.forEach((q, i) => { for (let r = 0; r < 32; r++) { let h = 0; for (let k = 0; k < 4; k++) h += q.w[k] * logs[r][q.at[k]]; half[r * n + i] = h; } });
+    knots.forEach((q, j) => { for (let i = 0; i < n; i++) { let h = 0; for (let k = 0; k < 4; k++) h += q.w[k] * half[q.at[k] * n + i]; p.setY(j * n + i, (h - lo) / (hi - lo) * 3); } });
     g.computeVertexNormals();
-    const m = new THREE.MeshLambertMaterial({ color: "#0b0b0a" });
-    const u = { uP: { value: new THREE.Vector2() }, uTime: { value: 0 }, uAmp: { value: 0 }, uInk: { value: new THREE.Color() } };
+    const m = new THREE.MeshLambertMaterial({ color: "#141311", emissive: "#0a0a09", transparent: true }), u = { uFlat: { value: 0 } };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, u);
-      sh.vertexShader = "uniform vec2 uP; uniform float uTime,uAmp; varying vec3 vL;\n" + sh.vertexShader.replace("#include <begin_vertex>", `vec3 transformed = position;
-        float d = distance(position.xz, uP); transformed.y += sin(d*3.4 - uTime*3.2)*exp(-d*.62)*uAmp; vL = transformed;`);
-      sh.fragmentShader = "uniform vec3 uInk; varying vec3 vL;\n" + sh.fragmentShader.replace("#include <emissivemap_fragment>", `
+      sh.vertexShader = "uniform float uFlat; varying vec3 vL;\n" + sh.vertexShader.replace("#include <begin_vertex>", "vec3 transformed = position; transformed.y *= 1.-uFlat; transformed.y += uFlat*.75; vL = transformed;");
+      sh.fragmentShader = "uniform float uFlat; varying vec3 vL;\n" + sh.fragmentShader.replace("#include <emissivemap_fragment>", `
         float h = vL.y*7.; float l = abs(fract(h-.5)-.5)/fwidth(h); float major = step(abs(fract(h/5.+.5)-.5), .11);
-        float fade = 1. - smoothstep(3.5, 8.3, length(vL.xz));
-        totalEmissiveRadiance += uInk * (1.-min(l,1.)) * fade * mix(.16,.5,major);
-        `).replace("#include <opaque_fragment>", "float gone = 1. - smoothstep(3., 8., length(vL.xz)); outgoingLight = min(outgoingLight, vec3(.34)) * gone * gone;\n#include <opaque_fragment>");
+        totalEmissiveRadiance += vec3(.47,.45,.41) * (1.-min(l,1.)) * (1.-uFlat) * mix(.22,.62,major);`)
+        .replace("#include <opaque_fragment>", `diffuseColor.a = 1. - smoothstep(2.8, 7.2, length(vL.xz));\n#include <opaque_fragment>`);
     };
     return { g, m, u };
   }, []);
 
-  useEffect(() => () => { body.dispose(); floor.g.dispose(); floor.m.dispose(); wire.line.geometry.dispose(); wire.mat.dispose(); }, [body, floor, wire]);
-
-  // A new architecture or mode: remember where every cell is, then travel to the new wiring.
   useEffect(() => {
-    let a = get();
-    const morph = (d: number) => {
-      s.from.set(s.now); s.tfrom.set(s.tnow); gsap.killTweensOf(s, "m"); s.m = live.still ? 1 : 0;
-      if (!live.still) gsap.to(s, { m: 1, duration: d, ease: "none" });
-    };
-    const kick = () => { if (live.still) for (let i = 0; i < 3; i++) setTimeout(invalidate, i * 40); };
-    const inject = () => { gsap.killTweensOf(live, "burst"); live.burst = .001; if (live.still) live.burst = 0; else gsap.to(live, { burst: 1, duration: 1.3, ease: "power2.out", onComplete: () => { live.burst = 0; } }); };
-    setPrompt(a.inject); morph(2.6); kick();
-    const off = subscribe(() => {
-      const b = get();
-      if (a.arch !== b.arch || a.mode !== b.mode) morph(a.arch !== b.arch ? 1.9 : 1.4);
-      if (a.inject !== b.inject) { setPrompt(b.inject); s.write = -2.5; inject(); }
-      a = b; kick();
-    });
-    const scroll = () => kick();
-    addEventListener("scroll", scroll, { passive: true });
-    return () => { off(); removeEventListener("scroll", scroll); gsap.killTweensOf(s); };
-  }, [invalidate, s]);
+    // The driver builds the shaders on its own thread. Nothing is drawn, and the page isn't held up, until they're ready.
+    let gone = false;
+    const step = setTimeout(() => gl.compileAsync(world, camera).then(() => { if (!gone) onReady(); }));
+    s.dpr = gl.getPixelRatio();
+    scene.wake = (ms = 1400) => { s.awake = Math.max(s.awake, performance.now() + (scene.still ? 0 : ms)); invalidate(); };
+    const seen = () => { if (!document.hidden) scene.wake(200); };
+    document.addEventListener("visibilitychange", seen);
+    return () => { gone = true; clearTimeout(step); document.removeEventListener("visibilitychange", seen); scene.wake = () => {}; body.dispose(); floor.g.dispose(); floor.m.dispose(); wire.line.geometry.dispose(); wire.mat.dispose(); };
+  }, [gl, world, camera, invalidate, body, floor, wire, s]);
+  useEffect(() => { if (frameloop === "demand") { tellNext(next()); scene.wake(2400); } }, [frameloop]);
 
-  const clear = useRef({ n: 0, top: 0, h: 0 });
-  const slow = useRef({ n: 0, t: 0 });
   useFrame((_, raw) => {
-    // Under 9 frames a second after the first moments, a still picture is the better page.
-    if (!live.still && !document.hidden && raw < 1 && slow.current.n < 70) { const q = slow.current; if (++q.n > 20) q.t += raw; if (q.n === 70 && q.t / 50 > .11) { document.documentElement.classList.remove("lit"); set({ webgl: false }); return; } }
-    const dt = Math.min(raw, .05), { arch, mode, inject, page } = get(), L = looks[mode], V = views[arch], low = size.height <= 500 && size.width > size.height, mob = !low && (size.width < 820 || size.width <= 1100 && size.height >= size.width);
-    s.time += live.still ? 0 : dt;
-    // Pointer, or a slow drift when nobody is touching anything.
-    const idle = performance.now() - live.touched > 5000 && !live.still;
-    const tx = idle ? Math.sin(s.time * .31) * .72 : live.x, ty = idle ? Math.sin(s.time * .47 + 1) * .5 : live.y;
-    s.x = damp(s.x, tx, 5, dt); s.y = damp(s.y, ty, 5, dt);
-    s.write += dt;
-    if (arch === "transformer" && s.write > 2.1 && !live.still) { s.write = 0; step(); }
-    update(arch, mode, inject, s.x, s.y, dt, live.still);
+    const { still, mode, lab } = scene, self = mode === "home" && !scene.paused && !still, dt = Math.min(raw, .05), ease = (k: number) => still || s.first ? 1 : 1 - Math.exp(-dt * k);
+    // Too slow to be useful (under 7 frames a second): the still picture is the better page.
+    if (!still && s.n < 16 && raw < 2) { s.n++; if (s.n > 4) s.spent += raw; if (s.spent > 1.8) { s.n = 99; onSlow(); return; } }
+    // Otherwise trade sharpness for speed, never the other way round.
+    if (!still && s.n >= 16 && raw < .2) { s.span += raw; if (++s.frames === 40) { const t = s.span / 40, top = Math.min(devicePixelRatio, tier(gl)); s.frames = s.span = 0; const d = t > .024 ? Math.max(.7, s.dpr * .85) : t < .0125 ? Math.min(top, s.dpr * 1.1) : s.dpr; if (Math.abs(d - s.dpr) > .03) { s.dpr = d; setDpr(d); } } }
 
-    if (s.first) for (let i = 0; i < N; i++) { // the first frame is a cloud of every block, never an empty stage
-      for (let k = 0; k < 8; k++) s.from[i * 8 + k] = cells[i * 8 + k];
-      for (let k = 0; k < 3; k++) s.from[i * 8 + k] = cells[i * 8 + k] * .6 + noise[i * 3 + k] * .95;
-    }
-    const im = mesh.current, mat = im.instanceMatrix.array as Float32Array, col = im.instanceColor!.array as Float32Array;
-    const hot = s.hot.lerp(s.c.set(L.hot), live.still ? 1 : 1 - Math.exp(-dt * 4)), cold = s.cold.lerp(s.c.set(L.cold), live.still ? 1 : 1 - Math.exp(-dt * 4));
-    const moving = s.m < 1, wave = live.burst;
+    if (self) { s.time += dt; s.clock += dt; if (s.clock > 2.6) { s.clock = 0; tellNext(write()); } }
+    s.focus += (scene.focus - s.focus) * ease(2.6); s.px += (scene.px - s.px) * ease(4); s.py += (scene.py - s.py) * ease(4);
+    const key = mode + lab.view;
+    if (key !== s.key) { s.from.set(s.now); s.tfrom.set(s.tnow); s.m = s.first || still ? 1 : 0; s.key = key; scene.wake(1600); }
+    update(mode, lab, s.focus, ease(7));
+    s.m = Math.min(1, s.m + dt / 1.05);
+
+    const im = mesh.current, mat = im.instanceMatrix.array as Float32Array, col = im.instanceColor!.array as Float32Array, moving = s.m < 1, n = s.now, c = s.c;
     for (let i = 0; i < N; i++) {
-      const o = i * 8, q = i * 16;
-      let t = 1, air = 0;
-      if (moving) { t = ease(Math.min(1, Math.max(0, s.m * 1.55 - (i * .618034 % 1) * .55))); air = Math.sin(t * Math.PI) * .55; }
-      for (let k = 0; k < 8; k++) s.now[o + k] = s.from[o + k] + (cells[o + k] - s.from[o + k]) * t;
-      const n = s.now, x = n[o] + noise[i * 3] * air, y = n[o + 1] + noise[i * 3 + 1] * air, z = n[o + 2] + noise[i * 3 + 2] * air;
-      const c = Math.cos(n[o + 6]), d = Math.sin(n[o + 6]);
-      const hit = wave > 0 ? Math.exp(-((((i / N) - wave * 1.2 + .1) * 7) ** 2)) * (1 - wave) : 0, g = 1 + hit * .8;
-      mat[q] = c * n[o + 3] * g; mat[q + 1] = 0; mat[q + 2] = -d * n[o + 3] * g; mat[q + 3] = 0;
-      mat[q + 4] = 0; mat[q + 5] = n[o + 4] * g; mat[q + 6] = 0; mat[q + 7] = 0;
-      mat[q + 8] = d * n[o + 5] * g; mat[q + 9] = 0; mat[q + 10] = c * n[o + 5] * g; mat[q + 11] = 0;
-      mat[q + 12] = x; mat[q + 13] = y; mat[q + 14] = z; mat[q + 15] = 1;
-      const v = n[o + 7], a = Math.min(1, Math.abs(v)), p = a * a * .95 + .025, r = v >= 0 ? hot : cold;
-      col[i * 3] = r.r * p + hot.r * hit * 1.5 + .008; col[i * 3 + 1] = r.g * p + hot.g * hit * 1.5 + .008; col[i * 3 + 2] = r.b * p + hot.b * hit * 1.5 + .008;
+      const o = i * C, q = i * 16, t = moving ? smooth(Math.min(1, Math.max(0, s.m * 1.4 - (i * .618034 % 1) * .4))) : 1;
+      for (let k = 0; k < C; k++) n[o + k] = t === 1 ? blocks[o + k] : s.from[o + k] + (blocks[o + k] - s.from[o + k]) * t;
+      const cos = Math.cos(n[o + 6]), sin = Math.sin(n[o + 6]);
+      mat[q] = cos * n[o + 3]; mat[q + 1] = 0; mat[q + 2] = -sin * n[o + 3]; mat[q + 3] = 0; mat[q + 4] = 0; mat[q + 5] = n[o + 4]; mat[q + 6] = 0; mat[q + 7] = 0;
+      mat[q + 8] = sin * n[o + 5]; mat[q + 9] = 0; mat[q + 10] = cos * n[o + 5]; mat[q + 11] = 0; mat[q + 12] = n[o]; mat[q + 13] = n[o + 1]; mat[q + 14] = n[o + 2]; mat[q + 15] = 1;
+      const v = n[o + 7], a = Math.min(1, Math.abs(v));
+      c.copy(REST).lerp(v >= 0 ? IVORY : GRAY, a ** 1.35).lerp(CYAN, Math.min(.9, n[o + 8] * (.25 + a * .75)));
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     }
     im.instanceMatrix.needsUpdate = true; im.instanceColor!.needsUpdate = true;
-    const et = moving ? ease(s.m) : 1, dip = moving ? 1 - Math.sin(et * Math.PI) * .85 : 1;
-    for (let i = 0; i < s.tnow.length; i++) s.tnow[i] = s.tfrom[i] + (threads[i] - s.tfrom[i]) * et;
-    const wb = wire.buf.array as Float32Array; wb.set(s.tnow);
-    if (dip < 1) for (let i = 0; i < E; i++) wb[i * 11 + 9] *= dip;
-    wire.buf.needsUpdate = true;
-    const wu = wire.mat.uniforms;
-    wu.uRes.value.set(size.width, size.height); wu.uTime.value = s.time; wu.uHot.value.copy(hot); wu.uBurst.value = wave;
-    s.glow = damp(s.glow, L.glow, 4, dt);
-    if (body.userData.sh) body.userData.sh.uniforms.uGlow.value = s.glow;
+    const e = moving ? smooth(s.m) : 1, wb = wire.buf.array as Float32Array;
+    for (let i = 0; i < wb.length; i++) wb[i] = s.tnow[i] = moving ? s.tfrom[i] + (threads[i] - s.tfrom[i]) * e : threads[i];
+    if (moving) { const dip = 1 - Math.sin(e * Math.PI) * .9; for (let i = 0; i < E; i++) { wb[i * W + 9] *= dip; if (dip < .6) wb[i * W + 10] = 0; } }
+    wire.buf.needsUpdate = true; wire.mat.uniforms.uRes.value.set(size.width, size.height);
+    const flat = mode === "home" || lab.view === "transformer" ? 0 : 1; floor.u.uFlat.value += (flat - floor.u.uFlat.value) * ease(4);
 
-    // Light
-    const kl = key.current, dl = live.still ? 1 : 1 - Math.exp(-dt * 3);
-    kl.position.lerp(new THREE.Vector3(...L.key), dl); kl.color.lerp(s.c.set(L.keyC), dl); kl.intensity += (L.keyI - kl.intensity) * dl;
-    for (const r of [rim.current, rim2.current]) { r.color.lerp(s.c.set(L.rim), dl); r.intensity += (L.rimI * 6 - r.intensity) * dl; }
-    fill.current.intensity += (L.fill * 2.4 - fill.current.intensity) * dl;
-    floor.u.uP.value.set(s.x * 4, -s.y * 3 + .5); floor.u.uTime.value = s.time; floor.u.uAmp.value = live.still ? 0 : .2; floor.u.uInk.value.copy(hot).lerp(s.c.set("#efe9dc"), .35);
+    // One fixed lens. Moving in brings the chosen word to the front, moving back returns to the reading position.
+    const V = views[mode === "home" ? "home" : lab.view], cam = camera as THREE.PerspectiveCamera, f = lab.view === "transformer" && mode === "lab" ? s.focus : 0;
+    const tan = Math.tan(cam.fov * Math.PI / 360), far = Math.max(V.h / tan, V.w / (tan * size.width / size.height)) * (1 - f * .3) * 1.06;
+    const az = V.az + Math.sin(s.time * .16) * .16 * (mode === "home" ? 1 : 0) + s.px * .14, el = V.el + s.py * .07 - f * .06, k = ease(3);
+    s.az += (az - s.az) * k; s.el += (el - s.el) * k; s.dist += (far - s.dist) * k; s.y += (V.y - f * .8 - s.y) * k;
+    cam.position.set(Math.sin(s.az) * Math.cos(s.el) * s.dist, Math.sin(s.el) * s.dist + s.y, Math.cos(s.az) * Math.cos(s.el) * s.dist); cam.lookAt(0, s.y, f * .5); cam.updateMatrixWorld();
+    gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = true;
 
-    // Camera
-    const cam = camera as THREE.PerspectiveCamera, p = page === "home" ? live.scroll : 0, dive = live.dive;
-    const aspect = size.width / size.height;
-    const band = mob && page === "home" ? p : 0;
-    // On small screens the machine fits the space between the menu and the name, whatever its shape.
-    const c = clear.current;
-    if (page === "home" && c.n++ % 15 === 0) { const t = document.querySelector<HTMLElement>(".title"); if (t) { c.top = t.offsetTop; c.h = t.offsetHeight; } }
-    const end = c.top + (low ? c.h * .45 : 0), snug = page === "home" && (mob || low) && end > 90;
-    const tall = snug ? Math.max(1, .6 * size.height / (end - 50)) : mob ? 1.45 : page === "home" ? 1 + Math.max(0, 1.5 - size.width / size.height) * 2.8 : 1, mid = .5 - (50 + end) / 2 / size.height;
-    const room = mob ? 1.2 : 1.36, fit = V.size * room / Math.tan(L.fov * Math.PI / 360) * Math.max(!mob ? THREE.MathUtils.lerp(tall, 1, p) : tall, (mob ? .92 : 1.25) / aspect) * (1 + (mob ? band * 1.1 : p * .42));
-    s.fov = damp(s.fov, L.fov + dive * 40, 4, dt); s.dist = damp(s.dist, fit, 3.2, dt);
-    s.az = damp(s.az, L.az * V.turn + V.az + s.x * .16 + p * .5 + Math.sin(s.time * .1) * .06, 2.6, dt); s.el = damp(s.el, L.el + V.el + s.y * .1 + p * .1, 2.6, dt);
-    const r = s.dist * (1 - dive * .97), look = -.25 - dive * .1;
-    cam.position.set(Math.sin(s.az) * Math.cos(s.el) * r, Math.sin(s.el) * r + look, Math.cos(s.az) * Math.cos(s.el) * r); cam.lookAt(0, look, 0);
-    // Where the machine sits in the frame, without changing its perspective.
-    const wantX = mob ? 0 : page === "home" ? THREE.MathUtils.lerp(.012, -.295, p) : -.2, wantY = mob ? THREE.MathUtils.lerp(snug ? mid : page === "home" ? .292 : .2, .335, band) : THREE.MathUtils.lerp(snug ? mid : .07, 0, p);
-    s.ox = damp(s.ox, wantX * (1 - dive), 4, dt); s.oy = damp(s.oy, wantY * (1 - dive), 5, dt);
-    cam.fov = s.fov; cam.near = .05; cam.far = 90;
-    cam.setViewOffset(size.width, size.height, s.ox * size.width, s.oy * size.height, size.width, size.height);
-    print.current?.set(L.bloom + dive * 1.5, L.dots, s.time, dive);
-    wu.uPx.value = Math.max(1, gl.getPixelRatio() * .8) / gl.getPixelRatio() * (mob ? .95 : 1.6);
-    gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = live.still || frame.current++ % 2 === 0;
-    if (s.first) { s.first = false; document.documentElement.classList.add("lit"); }
+    // Labels are HTML, placed over the picture, so they stay sharp and use the page's type.
+    const box = scene.labels;
+    if (box) for (let i = 0; i < box.children.length; i++) {
+      const el = box.children[i] as HTMLElement, l = moving && s.m < .7 ? undefined : labels[i];
+      if (!l) { el.style.opacity = "0"; continue; }
+      const depth = s.v.set(l.x, l.y, l.z).distanceTo(cam.position) - s.dist; s.v.project(cam);
+      if (el.textContent !== l.text) el.textContent = l.text;
+      if (el.className !== l.kind) el.className = l.kind;
+      const x = (s.v.x + 1) / 2 * size.width, y = Math.min(size.height - 13, Math.max(13, (1 - s.v.y) / 2 * size.height)); // never cut by the frame
+      el.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+      el.style.opacity = l.kind === "word" ? depth > .9 || x < 24 || x > size.width - 24 ? "0" : String(Math.min(1, .95 - depth * .3)) : "1";
+    }
+    if (s.first) { s.first = false; requestAnimationFrame(onLit); }
+    if (scene.visible && !document.hidden && (self || moving || performance.now() < s.awake)) invalidate();
   });
 
   return <>
-    <color attach="background" args={["#070706"]} />
-    <fog attach="fog" args={["#070706", 18, 60]} />
-    <hemisphereLight ref={fill} args={["#ffffff", "#1a1815", .3]} />
-    <directionalLight ref={key} castShadow position={[2.5, 8, 3.5]} intensity={0} shadow-mapSize={[tier.shadow, tier.shadow]} shadow-bias={-.0004} shadow-normalBias={.02} shadow-radius={5}
-      shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={6} shadow-camera-bottom={-6} shadow-camera-far={24} />
-    <pointLight ref={rim} position={[-5, 1.5, -5]} intensity={0} decay={1.6} />
-    <pointLight ref={rim2} position={[4.5, -1.2, 3.5]} intensity={0} decay={2} />
-    <instancedMesh ref={m => { if (m) { mesh.current = m; if (!m.instanceColor) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); } }} args={[undefined, undefined, N]} material={body} castShadow receiveShadow frustumCulled={false}>
-      <boxGeometry />
-    </instancedMesh>
+    <color attach="background" args={[BACKGROUND]} />
+    <directionalLight castShadow color="#fff8ea" position={[-3.5, 7.5, 5]} intensity={2.5} shadow-mapSize={[1024, 1024]} shadow-bias={-.0005} shadow-normalBias={.02} shadow-radius={4}
+      shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={5} shadow-camera-bottom={-5} shadow-camera-far={20} />
+    <directionalLight color="#dfe6ee" position={[5, 1.5, -6]} intensity={2.6} />
+    <instancedMesh ref={m => { if (m) { mesh.current = m; if (!m.instanceColor) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); } }} args={[undefined, undefined, N]} material={body} castShadow receiveShadow frustumCulled={false}><boxGeometry /></instancedMesh>
     <primitive object={wire.line} />
-    <mesh geometry={floor.g} material={floor.m} position={[0, -3.7, 0]} receiveShadow />
+    <mesh geometry={floor.g} material={floor.m} position={[0, -3.45, 0]} renderOrder={-1} receiveShadow />
   </>;
 }
 
-export default function Scene() {
-  const print = useRef<PrintHandle | null>(null), page = useStore(s => s.page), mode = useStore(s => s.mode);
-  const top = Math.min(devicePixelRatio, tier.dpr);
-  return (
-    <Canvas shadows="percentage" dpr={top} frameloop={live.still ? "demand" : "always"} gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
-      camera={{ fov: 30, position: [0, 3, 14] }} aria-hidden="true" data-mode={modeById[mode].id} data-page={page}
-      onCreated={({ gl, setDpr }) => {
-        gl.toneMapping = THREE.NoToneMapping; void setDpr;
-        gl.domElement.addEventListener("webglcontextlost", e => { e.preventDefault(); document.documentElement.classList.remove("lit"); });
-        gl.domElement.addEventListener("webglcontextrestored", () => document.documentElement.classList.add("lit"));
-      }}>
-      <Quality top={top} />
-      <Machine print={print} />
-      <Print ref={print} samples={tier.samples} />
-    </Canvas>
-  );
-}
-/** Trades sharpness for frame rate, never the other way round. */
-function Quality({ top }: { top: number }) {
-  const setDpr = useThree(s => s.setDpr);
-  return <PerformanceMonitor flipflops={4} onChange={({ factor }) => { if (!live.still) setDpr(Math.round((top * (.7 + .3 * factor)) * 20) / 20); }} factor={1} onFallback={() => setDpr(Math.min(1, top))} />;
+export default function Scene({ onLit, onSlow, onLost, onBack }: { onLit(): void; onSlow(): void; onLost(): void; onBack(): void }) {
+  const [ready, setReady] = useState(false), begin = useCallback(() => setReady(true), []);
+  return <Canvas shadows="percentage" dpr={1} frameloop={ready ? "demand" : "never"} gl={{ antialias: true, powerPreference: "high-performance", stencil: false }} camera={{ fov: 26, near: .5, far: 60, position: [0, 6, 14] }}
+    onCreated={({ gl, setDpr }) => {
+      gl.debug.checkShaderErrors = import.meta.env.DEV; // reading the logs would wait for the driver
+      gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; setDpr(Math.min(devicePixelRatio, tier(gl)));
+      gl.domElement.addEventListener("webglcontextlost", e => { e.preventDefault(); onLost(); });
+      gl.domElement.addEventListener("webglcontextrestored", () => { onBack(); scene.wake(400); });
+    }}>
+    <Machine onSlow={onSlow} onLit={onLit} onReady={begin} />
+  </Canvas>;
 }

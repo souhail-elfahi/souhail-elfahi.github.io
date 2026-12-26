@@ -4,3 +4,5 @@ dist/
 public/
 resources/
 .hugo_build.lock
+qa/
+.qa-dist/

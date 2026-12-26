@@ -1,37 +1,50 @@
 # souhail-elfahi.github.io
 
-My portfolio: one 3D machine, four architectures, four modes, five experiments. Live at https://souhail-elfahi.github.io/
+My portfolio: five projects, and a small transformer you can push around in your browser. Live at https://souhail-elfahi.github.io/
 
-Built with React, Vite, TypeScript, Three.js, React Three Fiber, drei and GSAP.
+React, TypeScript, Vite and Three.js. Every page is complete HTML before any script runs.
 
     npm install
-    npm run dev        # http://localhost:5174
-    npm test           # browser LASSO against the thesis, browser transformer against PyTorch
-    npm run build      # one complete HTML page per address, in dist/
+    npm run dev            # development server, drafts included
+    npm run build          # the site, in dist/
+    npm run preview        # http://localhost:4174
 
 Every push to `main` tests, builds and deploys the site.
 
 ## What is real
 
-| In the machine | Where it comes from |
+| In the lab | Where it comes from |
 |---|---|
-| Transformer | 3 layers, 4 heads, 35,264 parameters, trained by `model/train.py` on `model/corpus.txt`. It has memorised that text. |
-| Ground | That model's training loss around its trained weights, along two random directions |
-| Vision | Fixed 3 × 3 filters, not trained, applied to an experiment's data |
-| Diffusion | Forward noising of an experiment's data, and Bayes' rule to guess which experiment it was |
-| Econometrics | Weighted least squares, solved every frame, with the cursor as one heavy observation |
-| Data fields | `tools/fields.py`, from the result files of each project |
+| Transformer | 3 layers, 4 heads, 35,264 parameters, trained by `model/train.py` on the 604 words of `model/corpus.txt`. It has memorised that text and was never tested on another. |
+| The push | A bias added to the attention scores before the softmax. The prediction is recomputed live. |
+| Ground | That model's training loss around its trained weights, along two random directions, on one training window in four |
+| Convolution | Fixed 3 × 3 filters, not trained. The scores are similarities, not accuracy. |
+| Diffusion | Noise added to a project's data, and Bayes' rule to guess which project it was. Nothing is generated. |
+| Regression | Weighted least squares on the cells each project published, plus one artificial point |
 
-The ripples and the pulses along the threads are decoration.
+Light, camera and materials are decoration.
 
-## Changing things
+## Tests
 
-- **Projects and modes:** `src/content.ts`. A project's prompt needs at least 16 words the model knows. `npm test` checks it.
-- **Case studies:** `src/ui/cases.tsx`
-- **Light, lens and geometry of each mode:** `src/engine/looks.ts` and `wiring` in `src/engine/sim.ts`
-- **Share images and still frames:** `npm run build`, `npm run preview`, then `node tools/shots.mjs`
-- **Matching rules:** `python tests/dedup_check.py ../stagehunt` compares `src/lib/dedup.js` with StageHunt's own code
+    npm test               # model against PyTorch, LASSO against R, masks, scores (run before every deploy)
+    npm run test:site      # every page's HTML, links and metadata. Needs a build.
+    npm run test:browser   # clicks, keyboard, history, 3D, failures. Needs a build and Edge or Chrome.
 
-`?arch=vision&mode=deep` opens the site in a given state.
+The browser model matches PyTorch within 0.0001 on 63 cases, or `npm test` fails.
 
-Fonts: Newsreader and Commit Mono, both under the SIL Open Font License.
+## Where things are
+
+| | |
+|---|---|
+| `src/site.ts` | Address, profiles, email, CV, location |
+| `src/content/` | One file per project or article |
+| `src/model/` | The numbers: inference, filters, diffusion, regression |
+| `src/engine/` | The 3D scene, which only draws them |
+| `src/ui/` | Pages, charts, demos, lab |
+| `tools/` | Data, still images, screenshots |
+
+- [Add a project, an article or a CV](docs/adding-content.md)
+- [Move to a personal domain](docs/custom-domain.md)
+- [Test report, fallbacks and screenshots](docs/qa-report.md)
+
+Fonts: Newsreader and Commit Mono, both under the SIL Open Font License. This site and its model were built with Claude Code.

@@ -6,13 +6,13 @@ site, and nothing else. It memorises: there is no held-out set and no claim of g
     pip install torch numpy
     python model/train.py            # writes src/data/model.json
 """
-import base64, json, math
+import base64, json
 from pathlib import Path
 import numpy as np, torch
 import torch.nn as nn, torch.nn.functional as F
+from net import CTX, D, H, L, Net
 
 ROOT = Path(__file__).resolve().parent.parent
-L, H, D, CTX = 3, 4, 32, 16
 torch.manual_seed(42); torch.set_num_threads(4)
 
 words = (ROOT / "model/corpus.txt").read_text(encoding="utf8").split()
@@ -20,38 +20,7 @@ vocab = sorted(set(words))
 ids = torch.tensor([vocab.index(w) for w in words])
 V = len(vocab)
 
-
-class Block(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.n1, self.n2 = nn.LayerNorm(D), nn.LayerNorm(D)
-        self.qkv, self.out = nn.Linear(D, 3 * D), nn.Linear(D, D)
-        self.up, self.down = nn.Linear(D, 2 * D), nn.Linear(2 * D, D)
-
-    def forward(self, x):
-        B, T, _ = x.shape
-        q, k, v = (t.view(B, T, H, D // H).transpose(1, 2) for t in self.qkv(self.n1(x)).chunk(3, -1))
-        score = q @ k.transpose(-1, -2) / math.sqrt(D // H)
-        score = score.masked_fill(torch.ones(T, T, dtype=torch.bool).triu(1), -math.inf)
-        x = x + self.out((score.softmax(-1) @ v).transpose(1, 2).reshape(B, T, D))
-        return x + self.down(F.relu(self.up(self.n2(x))))
-
-
-class Net(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.tok, self.pos = nn.Embedding(V, D), nn.Embedding(CTX, D)
-        self.blocks, self.norm = nn.ModuleList(Block() for _ in range(L)), nn.LayerNorm(D)
-        nn.init.normal_(self.tok.weight, std=.05); nn.init.normal_(self.pos.weight, std=.05)
-
-    def forward(self, i):
-        x = self.tok(i) + self.pos.weight[: i.shape[1]]
-        for b in self.blocks:
-            x = b(x)
-        return self.norm(x) @ self.tok.weight.T  # input and output embeddings are shared
-
-
-net = Net()
+net = Net(V)
 windows = ids.unfold(0, CTX + 1, 1)
 loss_of = lambda w: F.cross_entropy(net(w[:, :-1]).reshape(-1, V), w[:, 1:].reshape(-1))
 STEPS = 2500
