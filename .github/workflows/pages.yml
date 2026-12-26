@@ -1,4 +1,4 @@
-name: Deploy
+name: Forward the old address
 on:
   push:
     branches: [main]
@@ -25,6 +25,8 @@ jobs:
       - name: Check the live LASSO against the thesis and the transformer against PyTorch
         run: npm test
       - run: npm run build
+      # The site is served by Cloudflare at souhailelfahi.com. GitHub Pages only forwards the old address to it.
+      - run: node tools/forward.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
