@@ -93,14 +93,18 @@
     "title": "Contact",
     "link": "",
     "keys": "\\bcontact\\b|\\breach\\b|\\bhire\\b|linkedin|github|\\bcv\\b|\\bresume\\b|e-?mail|get in touch|tt?tasl|ntt?asl|ntwasel",
-    "en": "Message him on LinkedIn. His code is on GitHub. This site doesn't list an email address or a CV.",
-    "darija": "Sifet lih message f LinkedIn. L code dyalo kayn f GitHub. Had site ma fihch l'email wla CV.",
+    "en": "Email him from the Contact section or message him on LinkedIn. His code is on GitHub. This site doesn't list a CV.",
+    "darija": "L'email dyalo kayn f Contact, w t9der tsifet lih message f LinkedIn. L code dyalo kayn f GitHub. Had site ma fihch CV.",
     "chip": "Contact",
     "ask": {
       "en": "How can I contact him?",
       "darija": "kifach nttasl bih?"
     },
     "links": [
+      {
+        "label": "Contact",
+        "url": "#contact"
+      },
       {
         "label": "LinkedIn",
         "url": "https://www.linkedin.com/in/souhail-elfahi"

@@ -10,7 +10,7 @@ export type Contact = {
 export const contact: Contact = {
   linkedin: "https://www.linkedin.com/in/souhail-elfahi",
   github: "https://github.com/souhail-elfahi",
-  email: null,
+  email: "souhailelfahi@gmail.com",
   cv: [],
   location: "Lille, France",
 };

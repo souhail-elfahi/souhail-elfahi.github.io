@@ -212,7 +212,7 @@ describe("pages", { concurrency: 3 }, () => { // without 3D, so they can share t
     for (const day of ["", "-1", "1.5", "61", "abc", "1e1"]) { await set(6, day); assert.equal(await text(p, verdict), "No verdict yet", `days ${day}`); assert.ok(await p.js("(()=>{const e=document.querySelectorAll('.dedup input')[6];return e.getAttribute('aria-invalid')==='true'&&document.getElementById(e.getAttribute('aria-describedby')).textContent.length>5})()")); }
     for (const day of ["0", "60"]) { await set(6, day); assert.notEqual(await text(p, verdict), "No verdict yet"); } for (const i of [0, 1, 2, 3, 4, 5]) { await p.js("document.querySelectorAll('.tries button')[0].click()"); await wait(40); await set(i, "  "); assert.equal(await text(p, verdict), "No verdict yet"); }
   }, flat);
-  // The build with invented contact details comes from tests/site.test.mjs. The real site shows none of this yet.
+  // The build with invented contact and CV details comes from tests/site.test.mjs.
   test("copying the address says whether it worked", { skip: !existsSync(".qa-dist/index.html") && "run npm run test:site first" }, async () => {
     const other = await serve(".qa-dist"), p = await launch(flat);
     try {

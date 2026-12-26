@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { classify } from "../src/lib/dedup.js";
 const origin = "https://souhailelfahi.com", order = [["live-model", "Inside a transformer running in your browser", "005"], ["fremtpl2-insurance", "Pricing 678,013 car insurance policies", "003"], ["lasso-ridge", "Why cross-validated LASSO misses the true model", "001"], ["stagehunt", "StageHunt, an internship search pipeline", "002"]];
 const paths = ["/", "/projects/", "/lab/", "/about/", ...order.map(o => `/projects/${o[0]}/`)], html = p => readFileSync(`dist${p === "/404" ? "/404.html" : `${p}index.html`}`, "utf8");
+const approvedEmail = "souhailelfahi@gmail.com";
 const text = h => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<!--.*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ");
 const get = (h, re) => h.match(re)?.[1], walk = d => readdirSync(d).flatMap(f => statSync(`${d}/${f}`).isDirectory() ? walk(`${d}/${f}`) : [`${d}/${f}`]);
 
@@ -42,18 +43,28 @@ test("nothing private, outdated or unapproved is published", () => {
     assert.equal(existsSync("dist/"+path),false,path);
   const files = walk("dist").filter(f => /\.(html|js|css|xml|txt|svg)$/.test(f)).map(f => [f, readFileSync(f, "utf8")]);
   for (const [f,s] of files) assert.doesNotMatch(s,/pay[-_ ]?gap|gender pay|lkhelsa/i,f);
-  for (const [f, s] of files) { assert.doesNotMatch(s, /mailto:[a-z0-9]|@gmail|Surprise me|refusal is an answer|Following up once|In the other modes/i, f); }
+  for (const [f, s] of files) {
+    const remaining = s.replace(/(?:mailto:)?(?<![\w.+%@-])souhailelfahi@gmail\.com(?![\w.+%@-])/g, "");
+    assert.doesNotMatch(remaining, /mailto:[a-z0-9]|@gmail|Surprise me|refusal is an answer|Following up once|In the other modes/i, f);
+  }
   const css = files.filter(([f]) => f.endsWith(".css")).map(f => f[1]).join() + walk("src").filter(f => /\.(tsx?|css)$/.test(f)).map(f => readFileSync(f, "utf8")).join();
   for (const [, h] of css.matchAll(/#([0-9a-f]{6})\b/gi)) { const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); assert.ok(!(r > 120 && r > g * 1.6 && r > b * 1.6), `red: #${h}`); }
   assert.ok(!existsSync("dist/CNAME")); assert.ok(!existsSync("static/CNAME"));
 });
 test("contact details and the address come from one file", () => {
-  assert.doesNotMatch(html("/"), /Copy address|View CV|download=/); assert.match(html("/"), /Contact me/);
+  for (const p of [...paths, "/404"]) {
+    const h = html(p);
+    assert.ok(h.includes(`<a href="mailto:${approvedEmail}">${approvedEmail}</a>`), p);
+    assert.match(h, /Copy address/);
+    assert.doesNotMatch(h, /View CV|download=/);
+  }
+  assert.match(html("/"), /Contact me/);
   const o = { stdio: "pipe" };
   execSync("npx vite build -c tests/fixtures/vite.config.ts", o); execSync("npx vite build -c tests/fixtures/vite.config.ts --ssr src/entry-server.tsx --outDir .qa-dist/ssr --emptyOutDir false", o);
   writeFileSync(".qa-dist/robots.txt", ""); execSync("node tools/prerender.mjs .qa-dist .qa-dist/ssr", o);
   const h = readFileSync(".qa-dist/index.html", "utf8"), all = walk(".qa-dist").filter(f => /\.(html|xml|txt)$/.test(f)).map(f => readFileSync(f, "utf8")).join();
   assert.match(h, /mailto:hello@example\.com/); assert.match(h, /Copy address/); assert.match(h, /View CV/); assert.match(h, /download="example-cv\.pdf"/); assert.doesNotMatch(h, /Lille, France/);
+  assert.ok(!all.includes(approvedEmail));
   assert.match(h, /rel="canonical" href="https:\/\/www\.example\.com\/"/); assert.equal((all.match(/souhailelfahi\.com(?!<|"|\/tree|\/blob)/g) ?? []).length, 0);
 });
 test("StageHunt presets keep their verdicts", async () => {
