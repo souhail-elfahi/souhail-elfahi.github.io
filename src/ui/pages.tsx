@@ -19,9 +19,9 @@ function Home() {
     <section className="hero" aria-labelledby="name">
       <div className="id">
         <h1 id="name"><span>Souhail</span> <span>Elfahi</span></h1>
-        <p className="role">Master's student in Data Science for Economics at Université de Lille.</p>
-        <p className="line">I build data models and check what they can't tell you.</p>
-        <p className="span">My work spans machine learning, deep learning and econometrics.</p>
+        <p className="role">Data scientist and econometrician.</p>
+        <p className="line">I’m fluent in “hear me out.”</p>
+        <p className="span">My favorite conversations start with “quick question” and end with someone drawing on a napkin.</p>
         <p className="acts"><a className="btn solid" href="#experiments">Explore my work</a>{cv ? <a className="btn" href={cv.file}>View CV</a> : <a className="btn" href="#contact">Contact me</a>}</p>
         <p className="out"><a href={contact.github}>GitHub</a><a href={contact.linkedin}>LinkedIn</a></p>
       </div>
