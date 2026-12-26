@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type MouseEve
 import figures from "../data/figures.json";
 import { scene } from "../engine/scene.ts";
 import { allowed, initial, range, read, refused, views, write, type Lab as State, type View } from "../lab/state.ts";
-import { biasFor, compare, CONTEXT, encode, MAX_STRENGTH } from "../model/attention.ts";
+import { biasFor, compare, CONTEXT, encode, MAX_STRENGTH, run, SELECTED, top } from "../model/attention.ts";
 import { features, lightUp, similarityTo } from "../model/convolution.ts";
 import { kept, noised, posterior, POINTS, SEEN, start } from "../model/diffusion.ts";
 import { inputs, type Input } from "../model/inputs.ts";
@@ -104,10 +104,16 @@ function Transformer({ s, change, rt, failed, say }: Props) {
     };
     frame.current = requestAnimationFrame(step);
   };
-  const pick = (token: number) => { stop(); change({ token }); speak({ ...s, token }); };
+  /** From rest, choosing a word pushes it fully: at strength 0 nothing would move. A strength set by hand is kept. */
+  const pick = (token: number) => { stop(); const strength = playing || !s.strength ? MAX_STRENGTH : s.strength; change({ token, strength }); speak({ ...s, token, strength }); };
+  const flips = useMemo(() => !!rt && top(rt.net, run(rt.net, encode(rt.net, CONTEXT), MAX_STRENGTH, s.token).probs, 1)[0].id !== was.id, [rt, s.token, was.id]);
+  const note = !s.strength ? "At strength 0 there is no push, so both sides match. Choose a word to push toward it."
+    : !is ? "" : is.id !== was.id ? `The push changed the prediction from “${was.label}” to “${is.label}”.`
+    : flips ? `Still “${was.label}”. A stronger push toward “${word}” changes it.` : `Still “${was.label}”. Pushing toward “${word}” doesn't change the prediction. Try “${CONTEXT[SELECTED]}”.`;
   return <>
     <div className="tokens" role="group" aria-label="Input words. Choose the one to push attention toward.">{CONTEXT.map((w, i) => <button type="button" key={i} aria-pressed={i === s.token} aria-label={`${w === "." ? "full stop" : w}, word ${i + 1} of 16`} onClick={() => pick(i)}>{w}</button>)}<span className="blank" aria-hidden="true">?</span></div>
     <div className="answer"><p><span>Next word, no push</span><b>{was.label}</b><i>{pct(was.value)}</i></p><p className={is && is.id !== was.id ? "changed" : ""}><span>Next word, pushed toward “{word}”</span>{is ? <><b>{is.label}</b><i>{pct(is.value)}</i></> : <Wait failed={failed} />}</p></div>
+    <p className="outcome">{note}</p>
     <Slider k="strength" label="Strength of the push" value={s.strength} show={s.strength.toFixed(2)} ends={["0, untouched", "3"]} change={v => { stop(); change({ strength: v }, "replace"); }} say={() => speak(s)} />
     <Acts reset={() => { stop(); change(initial("transformer")); speak(initial("transformer")); }} random={() => { stop(); const n = { ...s, token: other(CONTEXT.map((_, i) => i), s.token), strength: 1.5 + some(7) * .25 }; change(n); speak(n); }}>
       <button type="button" className="btn solid" onClick={playing ? stop : show} disabled={!rt}>{playing ? "Stop" : "Show the intervention"}</button></Acts>

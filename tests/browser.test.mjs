@@ -63,6 +63,13 @@ describe("pages", { concurrency: 3 }, () => { // without 3D, so they can share t
     await p.js("document.querySelectorAll('.tokens button')[1].focus()"); await p.key("Enter"); await wait(80); assert.equal(await p.js("document.querySelector('.tokens [aria-pressed=true]').textContent"), "the"); assert.match(await p.js("location.search"), /token=1/);
     await p.js("document.querySelector('.controls .solid').focus()"); await p.key("Enter"); await wait(1500); await p.key("Enter"); await wait(150); const v = await p.js("document.querySelector('[name=strength]').value"); await wait(500); assert.equal(await p.js("document.querySelector('[name=strength]').value"), v); assert.ok(+v < 3);
   }, flat);
+  it("choosing a word at rest pushes it, and one line says what happened", async (p, go) => {
+    const say = () => text(p, ".outcome"), strength = () => p.js("document.querySelector('[name=strength]').value"), word = async i => { await p.js(`document.querySelectorAll('.tokens button')[${i}].click()`); await wait(100); };
+    await go("/lab/"); assert.ok(await p.until("!document.querySelector('.controls .solid').disabled")); assert.match(await say(), /both sides match/);
+    await word(1); assert.equal(await strength(), "3"); assert.match(await say(), /^Still “it”\. Pushing toward “the” doesn't change the prediction\. Try “model”\.$/);
+    await word(8); assert.equal(await say(), "The push changed the prediction from “it” to “ridge”."); await slide(p, "[name=strength]", "Home"); await slide(p, "[name=strength]", "ArrowRight", 20); assert.match(await say(), /A stronger push toward “model” changes it/);
+    await word(1); assert.equal(await strength(), "1"); // a strength set by hand is kept
+  }, flat);
   it("lab choices follow the address, Back, Forward and old links", async (p, go) => {
     await go("/lab/"); await p.js("[...document.querySelectorAll('.views a')].find(a=>a.textContent==='Forward diffusion').click()"); await wait(100); assert.equal(await p.js("location.search"), "?view=diffusion");
     await p.js("(()=>{const s=document.querySelector('.controls select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,'paygap');s.dispatchEvent(new Event('change',{bubbles:true}))})()"); await wait(100); assert.equal(await p.js("location.search"), "?view=diffusion&input=paygap");

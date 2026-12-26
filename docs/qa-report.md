@@ -8,7 +8,7 @@
 |---|---|
 | `npm test` | 13 of 13, plus the LASSO comparison with R |
 | `npm run test:site` | 7 of 7 |
-| `npm run test:browser` | 21 of 21 |
+| `npm run test:browser` | 22 of 22 |
 | `npm run build` | 10 pages, no error |
 | axe-core 4.14.1, WCAG 2.2 AA rules | No violation on 14 page states at 1440 × 900 and 390 × 844. One contrast item it couldn't judge (a chart label over a drawing) was checked by eye: ivory on near-black. |
 | Console | No error. One warning, explained below. |
