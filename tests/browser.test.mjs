@@ -32,6 +32,8 @@ describe("pages", { concurrency: 3 }, () => { // without 3D, so they can share t
     await p.media({"prefers-reduced-motion":"reduce"});
     await go("/projects/live-model/");
     await press(p,".napkin-trigger");
+    assert.ok(await p.until("document.querySelector('.idea svg')"));
+    await press(p,".paper-tabs button:nth-of-type(2)");
     const outcome = () => text(p,".finding strong");
     assert.ok(await p.until("document.querySelector('.paper-slider input')"));
     await slide(p,".paper-slider input","End");
@@ -52,6 +54,34 @@ describe("pages", { concurrency: 3 }, () => { // without 3D, so they can share t
     assert.ok(await p.until("!document.querySelector('dialog[open]') && document.activeElement.matches('.napkin-trigger')"));
     await go("/projects/stagehunt/"); await press(p,"[data-challenge=stagehunt]");
     assert.ok(await p.until("document.querySelector('.finding strong').textContent==='One offer'"));
+  },flat);
+  it("the napkin lands on the napkin last asked for, and explains each project before the dare",async(p,go)=>{
+    await go("/about/");
+    await press(p,".napkin-trigger");
+    assert.ok(await p.until("document.querySelector('.paper')"));
+    const slug="document.querySelector('.paper').dataset.slug", order=["live-model","fremtpl2-insurance","lasso-ridge","stagehunt"];
+    for(let i=0;i<7;i++) await p.js("document.querySelector('[aria-label=\\'Next project\\']').click()");
+    for(let i=0;i<2;i++) await p.js("document.querySelector('[aria-label=\\'Previous project\\']').click()");
+    assert.equal(await p.js(slug),order[(7-2)%4]);
+    assert.ok(await p.until("!document.querySelector('.paper').style.opacity && !('blank' in document.querySelector('.paper').dataset)"));
+    for(let i=0;i<4;i++){
+      assert.equal(await p.js("document.querySelectorAll('.idea dt').length"),3);
+      assert.ok(await p.js("document.querySelector('.idea svg').getAttribute('aria-label').length>40"));
+      await p.js("document.querySelector('[aria-label=\\'Next project\\']').click()");
+    }
+    await p.media({"prefers-reduced-motion":"reduce"});
+    await p.key("Escape");
+    assert.ok(await p.until("!document.querySelector('dialog[open]')"));
+    await press(p,".napkin-trigger");
+    assert.ok(await p.until("document.querySelector('.paper')"));
+    await p.js("document.querySelector('[aria-label=\\'Next project\\']').click()");
+    assert.equal(await p.js("document.querySelectorAll('.fold-canvas').length"),0);
+  },flat);
+  it("a company that differs gets both rows kept and flagged",async(p,go)=>{
+    await go("/projects/stagehunt/"); await press(p,"[data-challenge=stagehunt]");
+    assert.ok(await p.until("document.querySelector('.paper-pair')"));
+    await button(p,"Globex");
+    assert.ok(await p.until("document.querySelector('.finding strong').textContent==='Two offers, flagged'"));
   },flat);
   it("commands run a bounded simulation and open the notebook when typed",async(p,go)=>{
     await go("/about/");
