@@ -1,0 +1,174 @@
+[
+  {
+    "id": "hello",
+    "title": "",
+    "link": "",
+    "keys": "^(yo|hi|hey|hello|salam|slm|bonjour|what'?s up|wassup)( elfy)?[\\s!.?]*$",
+    "en": "Hey! Ask me about Souhail's projects, studies, skills, or how to reach him.",
+    "darija": "Salam! Swwlni 3la les projets dyal Souhail, l9raya dyalo, les compétences wla kifach tttasl bih."
+  },
+  {
+    "id": "thanks",
+    "title": "",
+    "link": "",
+    "keys": "^(thanks|thank you|thx|merci|shukran|chokran)( elfy| bzaf)?[\\s!.]*$",
+    "en": "Anytime.",
+    "darija": "Bla jmil."
+  },
+  {
+    "id": "elfy",
+    "title": "Elfy",
+    "link": "",
+    "keys": "\\bwho are you\\b|\\bwhat are you\\b|\\byour name\\b|are you (chat ?gpt|gpt|a bot|real|human|an ai)|(who|what) is elfy|about elfy|about yourself|how (big|many parameters)|\\bparameters?\\b|how (are|were) you (trained|built|made)|who (made|built|created|trained) you|working on (now|right now|these days)|\\bcurrent project|chkoun (nta|nti|elfy|li saybek|saybek)|smitek|wach nta|3la elfy",
+    "en": "I'm Elfy, a language model Souhail is building and training from scratch. The plan is about 500 million parameters. Training isn't finished, so for now I only show notes he wrote. The 3D model on this page is a different, much smaller transformer: 35,264 parameters, from the Lab.",
+    "darija": "Ana Elfy, modèle de langage li Souhail kaybni w kay9erri mn zéro. L'hadaf howa chi 500 million dyal les paramètres. L'entraînement mazal ma salach, dakchi 3lach daba kanwerri ghir les notes li kteb howa. Lmodèle 3D li f had la page wahd akhor, sghir bzaf: 35,264 paramètres, dyal le Lab.",
+    "chip": "About Elfy",
+    "ask": {
+      "en": "Who are you?",
+      "darija": "chkoun nta?"
+    }
+  },
+  {
+    "id": "about",
+    "title": "Background",
+    "link": "/about/",
+    "keys": "who is souhail|about souhail|about (him|you)\\b|\\bbackground\\b|chkoun( howa)? souhail",
+    "en": "Souhail came to machine learning through econometrics. He studies Data Science for Economics at Université de Lille, and cares about how models learn, where their predictions fail, and how to build systems that make those limits visible.",
+    "darija": "Souhail wsel l machine learning mn l'économétrie. Kay9ra Data Science for Economics f Université de Lille, w mhtamm b kifach les modèles kayt3elmo, fin kayghletto, w kifach nbnio systèmes li kaybeyno had l7oudoud."
+  },
+  {
+    "id": "education",
+    "title": "Education",
+    "link": "/about/",
+    "keys": "\\b(do|does|did) (you|he|souhail) study\\b|\\bstudying\\b|\\bstudies\\b|\\beducation\\b|universit|\\bschool\\b|\\bdegree\\b|\\bmaster'?s?\\b|\\bm[12]\\b|diploma|ka[yt]9ra|9raya",
+    "en": "He's doing an M2 in Data Science for Economics at Université de Lille (2026 to 2027), after an M1 in Applied Econometrics there (2025 to 2026).",
+    "darija": "Kaydir M2 Data Science for Economics f Université de Lille (2026 l 2027), mn be3d M1 Applied Econometrics f nafs l'université (2025 l 2026).",
+    "chip": "Studies",
+    "ask": {
+      "en": "What does he study?",
+      "darija": "fin kay9ra Souhail?"
+    }
+  },
+  {
+    "id": "experience",
+    "title": "Experience",
+    "link": "/about/",
+    "keys": "\\bexperiences?\\b|\\bworked\\b|work history|\\binterned?\\b|(did|has|have) .*internship|previous (job|internship)|tajriba",
+    "en": "In August 2024 he interned at Société Générale Assurances in Rabat. He prepared contract and claims data in Python, checked that the two were consistent, and delivered the monitoring indicators in a report.",
+    "darija": "F ghoucht 2024 dar stage f Société Générale Assurances f Rbat. Wjjed données dyal les contrats w les sinistres b Python, t2ekked blli kayttab9o, w 3ta les indicateurs de suivi f rapport.",
+    "chip": "Experience",
+    "ask": {
+      "en": "What experience does he have?",
+      "darija": "chno 3ndo f tajriba?"
+    }
+  },
+  {
+    "id": "skills",
+    "title": "Skills",
+    "link": "/about/",
+    "keys": "\\bskills?\\b|\\btools?\\b|tech(nical)? stack|\\bstack\\b|technolog|programming|\\bpython\\b|\\bsql\\b|\\bpytorch\\b|good at|competences?|maharat|chno kay3ref|chno kat3ref",
+    "en": "Machine learning: scikit-learn, gradient boosting, Ridge and LASSO, model evaluation. Deep learning: PyTorch, which he's teaching himself. Statistics: GLMs, instrumental variables, time series, Monte Carlo. Data: SQL, dbt, DuckDB, BigQuery, PySpark, Databricks. Also Power BI, Dataiku, SAS, R, Git and pytest.",
+    "darija": "Machine learning: scikit-learn, gradient boosting, Ridge w LASSO, évaluation dyal les modèles. Deep learning: PyTorch, li kayt3ellmo b raso. Statistiques: GLM, variables instrumentales, séries temporelles, Monte Carlo. Data: SQL, dbt, DuckDB, BigQuery, PySpark, Databricks. W zid Power BI, Dataiku, SAS, R, Git w pytest.",
+    "chip": "Skills",
+    "ask": {
+      "en": "What are his skills?",
+      "darija": "chno kay3ref Souhail?"
+    }
+  },
+  {
+    "id": "contact",
+    "title": "Contact",
+    "link": "",
+    "keys": "\\bcontact\\b|\\breach\\b|\\bhire\\b|linkedin|github|\\bcv\\b|\\bresume\\b|e-?mail|get in touch|tt?tasl|ntt?asl|ntwasel",
+    "en": "Message him on LinkedIn. His code is on GitHub. This site doesn't list an email address or a CV.",
+    "darija": "Sifet lih message f LinkedIn. L code dyalo kayn f GitHub. Had site ma fihch l'email wla CV.",
+    "chip": "Contact",
+    "ask": {
+      "en": "How can I contact him?",
+      "darija": "kifach nttasl bih?"
+    },
+    "links": [
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/souhail-elfahi"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/souhail-elfahi"
+      }
+    ]
+  },
+  {
+    "id": "interests",
+    "title": "Outside class",
+    "link": "/about/",
+    "keys": "quantum|hobb(y|ies)|free time|outside (class|school|work)|interests?\\b",
+    "en": "Outside class he reads about quantum computing, mostly what it could change for Monte Carlo estimation and optimisation.",
+    "darija": "Barra mn l9raya kay9ra 3la quantum computing, khsousan chno y9der ybeddel f estimation Monte Carlo w f optimisation."
+  },
+  {
+    "id": "insurance-pricing",
+    "title": "Insurance pricing",
+    "link": "/projects/fremtpl2-insurance/",
+    "keys": "insurance|assurance|pricing|premium|claims?\\b",
+    "en": "Souhail priced 678,013 French car insurance policies. 26.8% of claims have no recorded amount, so he reports two annual pure premiums: 167 if those claims cost nothing, and 228 if they cost as much as the others, in the dataset's unspecified unit. He used SQL, dbt, DuckDB and GLMs, with LightGBM as a check.",
+    "darija": "Souhail dar tarification dyal 678,013 contrat dyal assurance tomobilat f Fransa. 26.8% mn les sinistres ma fihomch lmablagh, dakchi 3lach kay3ti jouj atmina f l3am: 167 ila had les sinistres ma klfo walo, w 228 ila klfo b7al lokhrin (b l'unité dyal data, li ma m7eddach). Khdem b SQL, dbt, DuckDB w GLM, w LightGBM bach yt2ekked.",
+    "chip": "Insurance pricing",
+    "ask": {
+      "en": "Tell me about the Insurance pricing project",
+      "darija": "chno howa Insurance pricing?"
+    }
+  },
+  {
+    "id": "lasso-ridge",
+    "title": "LASSO and Ridge",
+    "link": "/projects/lasso-ridge/",
+    "keys": "lasso|ridge",
+    "en": "This comes from his M1 thesis. On simulated data, where the true model is known, LASSO tuned by cross-validation found exactly the right variables in only 3% to 9% of samples. It keeps the relevant ones, but also some irrelevant ones.",
+    "darija": "Hada mn lmémoire dyal M1 dyalo. F données simulées, fin kan3erfo l7a9i9a, LASSO b cross-validation lqa bddebt les variables s7a7 ghir f 3% 7tal 9% dyal les échantillons. Kaykhelli li mohimmin, walakin kaykhelli m3ahom chi whdin ma 3ndhom 7ta dawr.",
+    "chip": "LASSO and Ridge",
+    "ask": {
+      "en": "Tell me about the LASSO and Ridge project",
+      "darija": "chno howa LASSO and Ridge?"
+    }
+  },
+  {
+    "id": "pay-gap",
+    "title": "Pay gap",
+    "link": "/projects/pay-gap/",
+    "keys": "pay gap|gender|wage gap|lkhelsa",
+    "en": "With no real gap at all, 28% of simulated 6-person teams still show a gender pay gap of 5% or more. At 30 people, 10% still do. All the data is synthetic.",
+    "darija": "Wakha ma kayn 7ta far9 f l7a9i9a, 28% mn les équipes simulées dyal 6 dyal nas kayban fihom far9 f lkhelsa bin rjal w l3yalat dyal 5% wla kter. F équipes dyal 30, mazal 10%. Ga3 les données synthétiques.",
+    "chip": "Pay gap",
+    "ask": {
+      "en": "Tell me about the Pay gap project",
+      "darija": "chno howa Pay gap?"
+    }
+  },
+  {
+    "id": "stagehunt",
+    "title": "StageHunt",
+    "link": "/projects/stagehunt/",
+    "keys": "stage ?hunt|internship (search|offers?|pipeline)|job offers?|duplicate|offres? de stage",
+    "en": "StageHunt is Souhail's pipeline that collects internship offers in France, recognises the same offer across job sites, scores each one and keeps a Google Sheet in sync. A person sends every application. He built it in Python, with Claude Code.",
+    "darija": "StageHunt wahd pipeline dyal Souhail kayjme3 les offres de stage f Fransa, kay3ref nafs l'offre wakha tkoun f bzaf dyal les sites, kay3ti note l koul wahda, w kaykhelli Google Sheet m7eyna. Bnadem howa li kaysift koul candidature. Bnah b Python, b Claude Code.",
+    "chip": "StageHunt",
+    "ask": {
+      "en": "Tell me about the StageHunt project",
+      "darija": "chno howa StageHunt?"
+    }
+  },
+  {
+    "id": "live-transformer",
+    "title": "Live transformer",
+    "link": "/projects/live-model/",
+    "keys": "attention|transformer|live model",
+    "en": "It's a small transformer that runs in your browser. Push its attention toward one word and watch the predicted next word change. It has memorised a short text, so it shows how attention works, not how well a model writes. Souhail built it with Claude Code.",
+    "darija": "Wahd transformer sghir khddam f navigateur dyalk. Dfe3 l'attention dyalo l chi kelma w chouf kifach katbeddel lkelma li kaytwe93 mn be3d. 7afed nass sghir, ya3ni kaywrrik kifach khddama l'attention, machi ch7al modèle kay3ref ykteb. Souhail bnah b Claude Code.",
+    "chip": "Live transformer",
+    "ask": {
+      "en": "Tell me about the Live transformer project",
+      "darija": "chno howa Live transformer?"
+    }
+  }
+]

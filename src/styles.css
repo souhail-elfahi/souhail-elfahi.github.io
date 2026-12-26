@@ -47,7 +47,7 @@ html:not(.js) .live { display: none !important; }
 .top .narrow { display: none; }
 
 /* Home */
-.hero { display: grid; grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); min-height: min(calc(100svh - var(--top)), 940px); }
+.hero { display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); height: calc(100svh - var(--top)); min-height: 560px; }
 .id { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 32px clamp(20px, 3vw, 48px) 32px max(var(--pad), calc((100vw - var(--wide)) / 2 + var(--pad))); background: var(--bg); }
 .id h1 { font-style: italic; font-weight: 400; font-size: clamp(4.4rem, min(8.7vw, 17svh), 10rem); line-height: .82; letter-spacing: -.035em; margin: 0 0 clamp(12px, 2.4svh, 28px) -.03em; }
 .id h1 span { display: block; }
@@ -217,7 +217,6 @@ pre { overflow-x: auto; background: var(--second); border: 1px solid var(--rule)
   .top details { position: relative; } .top summary { list-style: none; } .top summary::-webkit-details-marker { display: none; }
   .top details > div { position: absolute; right: calc(var(--pad) * -1); top: calc(100% + 6px); display: grid; min-width: 210px; background: var(--surface); border: 1px solid var(--rule); padding: 8px 0; } .top details a { padding: 0 20px; min-height: 48px; color: var(--ivory); }
   .top details[open] summary { text-decoration: underline; text-decoration-color: var(--gray); text-decoration-thickness: 2px; }
-  .hero { display: block; min-height: 0; } .id { padding: 26px var(--pad) 24px; gap: 14px; } .id h1 { font-size: clamp(3.4rem, 21vw, 8rem); margin-bottom: 8px; } .id .role { font-size: 1.0625rem; } .id .line { font-size: 1.625rem; }
   .stage { border: 0; border-block: 1px solid var(--rule); } .view { flex: none; height: clamp(200px, 32svh, 320px); min-height: 0; } .bar { padding-inline: var(--pad); }
   .index > li, .open, .demo, .part, .contact { grid-template-columns: minmax(0, 1fr); } .say .res { font-size: 1.1875rem; }
   .part { gap: 12px; } .open { align-items: start; }
@@ -229,13 +228,98 @@ pre { overflow-x: auto; background: var(--second); border: 1px solid var(--rule)
 @media (min-width: 560px) and (max-width: 899px) { .views { grid-template-columns: repeat(4, auto); justify-content: space-between; } .offers { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 420px) { .top { gap: 8px; } .me { font-size: 1.125rem; } .aim { grid-template-columns: minmax(0, 1fr); } .aim canvas { width: 100%; max-width: 260px; } .contact li { grid-template-columns: 5.6em 1fr; } .pairs li { grid-template-columns: 4.9em minmax(0, 1fr) 4.2em; gap: 10px; } .pairs li b { font-size: 1.0625rem; } .bar .spec { font-size: clamp(.6875rem, 3.02vw, .8125rem); } .id .btn { padding-inline: clamp(13px, 4.6vw, 20px); } .tally li { grid-template-columns: minmax(0, 1fr) 3.4em 5.2em; } .dated li { grid-template-columns: 1fr; } }
 @media (max-width: 345px) { .views a { font-size: .9375rem; } }
-@media (min-width: 640px) and (max-width: 899px) and (orientation: landscape) { /* a phone on its side, or a zoomed window */
-  .hero { display: grid; } .id { padding-block: 14px; gap: 9px; } .id h1 { font-size: min(9.5vw, 17svh); margin-bottom: 2px; } .id .span, .out { order: 1; } .id .btn { padding-inline: 13px; } .bar .spec { font-size: .6875rem; } .id .role, .id .span { font-size: 1rem; line-height: 1.4; } .id .line { font-size: 1.3rem; } .id .acts { margin-top: 2px; } .out { margin-top: -6px; }
-  .hero .stage { border-block: 0; border-left: 1px solid var(--rule); } .hero .view { flex: 1; height: auto; min-height: 200px; }
-}
 @media (max-height: 480px) { .top { position: static; } html { scroll-padding-top: 16px; } .view { height: 62svh; } }
 ::view-transition-group(root) { animation-duration: .2s; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
+/* The home page's right side: Elfy, the 3D model above the conversation */
+.elfy { --mint: #8df9d4; --big: max(230px, min(calc((100svh - var(--top)) * .62), calc(100svh - var(--top) - 286px))); --small: .54; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--stage); border-left: 1px solid var(--rule); }
+.elfy-head { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 1px clamp(16px, 2.2vw, 30px); }
+.elfy-head h2 { font-size: 1.45rem; line-height: 1; }
+.elfy-state { display: inline-flex; align-items: center; gap: 7px; font: .75rem/1 var(--mono); color: var(--muted); }
+.elfy-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); }
+.elfy :focus-visible { outline-color: var(--mint); }
+.elfy-head .link:hover { color: var(--mint); }
+.elfy-head .link { margin-left: auto; min-height: 44px; }
+.face { flex: none; display: block; width: 42px; height: 42px; }
+.face svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.face path[stroke-width="4.2"], .face path[stroke-width="8.5"] { transform-box: fill-box; transform-origin: center; }
+.theirs .face { width: 36px; height: 36px; margin-top: -5px; }
+.elfy .stage { flex: none; position: relative; border: 0; }
+.elfy .view { flex: none; height: var(--big); min-height: 0; }
+.fit { position: absolute; inset: 0 0 auto; height: 100%; transform-origin: 50% 0; }
+.elfy .fit { height: var(--big); mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); }
+.elfy[data-talking] .view { height: calc(var(--big) * var(--small)); }
+.elfy[data-talking] .fit { transform: scale(var(--small)); }
+.elfy .bar { position: absolute; left: 0; right: 0; z-index: 2; padding: 0 clamp(16px, 2.2vw, 30px); border: 0; pointer-events: none; }
+.elfy .bar a, .elfy .bar button { pointer-events: auto; }
+.elfy .bar.top-note { top: 2px; justify-content: center; text-align: center; }
+.elfy .bar.foot { bottom: 0; min-height: 44px; flex-wrap: nowrap; font-size: .875rem; background: linear-gradient(transparent, var(--stage) 80%); }
+.elfy .bar.foot .read { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.elfy .bar.foot .acts { flex: none; flex-wrap: nowrap; margin-left: auto; }
+.elfy .bar .spec { font: .6875rem/1.5 var(--mono); color: var(--muted); }
+.talk { position: relative; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; padding: 0 clamp(16px, 2.2vw, 30px); border-top: 1px solid transparent; line-height: 24px; }
+.elfy[data-talking] .talk { border-top-color: var(--rule); }
+.greet { padding-top: 2px; text-align: center; }
+.greet .big { font-size: clamp(1.55rem, 2vw, 2.1rem); line-height: 1.15; }
+.greet p + p { max-width: 34em; margin: 2px auto 0; font-size: 1.0625rem; line-height: 1.4; color: var(--soft); text-wrap: balance; }
+.turn { display: flex; flex-direction: column; gap: 12px; max-width: 44rem; margin-inline: auto; padding: 14px 0 6px; }
+.turn:last-child { min-height: 100%; }
+.mine { align-self: flex-end; max-width: 85%; padding: 7px 15px; background: var(--surface); border-radius: 16px 16px 4px 16px; overflow-wrap: anywhere; }
+.theirs { display: flex; gap: 11px; }
+.theirs > div { min-width: 0; font-size: 1.0625rem; line-height: 26px; }
+.theirs ul { margin: 6px 0 0; padding-left: 1.2em; }
+.from { display: inline-flex; align-items: center; min-height: 34px; margin-top: 8px; padding: 2px 13px; border: 1px solid var(--rule); border-radius: 99px; font: .75rem/1.4 var(--mono); color: var(--muted); text-decoration: none; }
+.from:hover { border-color: var(--mint); color: var(--ivory); }
+.ideas { flex: none; display: flex; justify-content: safe center; gap: 8px; overflow-x: auto; padding: 6px clamp(16px, 2.2vw, 30px); scrollbar-width: none; }
+.elfy .chip { flex: none; min-height: 40px; padding: 4px 14px; background: none; border: 1px solid var(--rule); border-radius: 99px; color: var(--soft); white-space: nowrap; font-size: 1rem; }
+.elfy .chip:hover { border-color: var(--mint); color: var(--ivory); }
+.composer { flex: none; display: flex; align-items: center; gap: 8px; width: calc(100% - 2 * clamp(16px, 2.2vw, 30px)); max-width: 44rem; margin: 0 auto; padding: 4px 4px 4px 18px; background: var(--bg); border: 1px solid var(--edge); border-radius: 99px; }
+.composer:focus-within { border-color: var(--mint); box-shadow: 0 0 0 1px var(--mint); }
+.composer input { flex: 1; min-width: 0; min-height: 40px; background: none; border: 0; caret-color: var(--mint); }
+.composer input:focus-visible { outline: none; }
+.composer button { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--mint); color: var(--bg); }
+.composer button:disabled { background: var(--surface); color: var(--muted); cursor: default; }
+.composer svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.elfy-small { flex: none; padding: 6px clamp(16px, 2.2vw, 30px) 8px; font: .6875rem/1.4 var(--mono); color: var(--muted); text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .elfy .view { transition: height .5s cubic-bezier(.4, 0, .2, 1); } .elfy .fit { transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
+  .greet, .turn > * { animation: rise .3s ease-out both; }
+  /* Elfy: a blink now and then, ears up while you type, a nod when you send, one blink with a new answer */
+  .elfy-head .face path[stroke-width="4.2"] { animation: blink 7s 3s infinite; }
+  .face path[stroke-width="8.5"] { transition: transform .25s ease-out; }
+  .elfy:has(.composer input:focus) .elfy-head .face path[stroke-width="8.5"] { transform: scaleX(1.07); }
+  .face.nod svg { animation: nod .45s ease-in-out; }
+  .turn:last-child .face path[stroke-width="4.2"] { animation: wink .5s .3s; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes blink { 0%, 2.5%, 100% { transform: none; } 1.25% { transform: scaleY(.12); } }
+@keyframes wink { 40% { transform: scaleY(.12); } }
+@keyframes nod { 45% { transform: translateY(2.5px); } }
+@media (min-width: 900px) and (max-height: 700px) { .hero .id { gap: 9px; padding-block: 14px; } .hero .id h1 { font-size: min(7.4vw, 14svh); margin-bottom: 6px; } .hero .id .line { font-size: 1.45rem; } .hero .id .role, .hero .id .span { font-size: 1rem; line-height: 1.4; } }
+/* Phones and narrow windows: name, then Elfy and the model, then the rest of the introduction */
+@media (max-width: 899px) {
+  .hero { display: flex; flex-direction: column; height: auto; min-height: 0; }
+  .hero { overflow-anchor: none; }
+  .hero .id { display: contents; }
+  .hero .id > * { order: 3; margin-inline: var(--pad); }
+  .hero .id h1 { order: 0; margin: 16px var(--pad) 4px; font-size: clamp(2.6rem, 13vw, 5rem); line-height: 1; }
+  .hero .id h1 span { display: inline; }
+  .hero .id .role { order: 1; margin-bottom: 12px; font-size: 1rem; line-height: 1.4; }
+  .hero .elfy { order: 2; }
+  .hero .id .line { margin-top: 24px; font-size: 1.625rem; }
+  .hero .id .span { margin-top: 10px; }
+  .hero .id .acts { margin-top: 16px; }
+  .hero .id .out { margin-bottom: 20px; }
+  .elfy { --big: clamp(230px, 40svh, 360px); --small: .62; border-left: 0; border-block: 1px solid var(--rule); }
+  .elfy .fit { mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+  .elfy-head, .talk, .elfy-small { padding-inline: var(--pad); } .composer { width: calc(100% - 2 * var(--pad)); } .ideas { padding-inline: var(--pad); } .elfy .bar { padding-inline: var(--pad); }
+  .talk { flex: none; height: 8rem; }
+  .elfy { scroll-margin-top: -20px; }
+  .elfy[data-talking] .talk { height: clamp(150px, calc(100svh - var(--top) - var(--big) * var(--small) - 200px), 420px); }
+  @media (prefers-reduced-motion: no-preference) { .talk { transition: height .5s cubic-bezier(.4, 0, .2, 1); } }
+}
+@media (max-width: 420px) { .elfy .bar.foot .read { display: none; } .talk { height: 8.75rem; } .theirs .face { width: 32px; height: 32px; margin-top: -3px; } }
+@media (max-width: 899px) { @supports (width: round(1px, 1px)) { .elfy[data-talking] .talk { height: round(down, clamp(150px, calc(100svh - var(--top) - var(--big) * var(--small) - 200px), 420px), 1px); } } }
 @media print { .top, .stage, .live { display: none; } }
 /* Short pages: the contact band runs to the bottom of the window. */
 #root { display: flex; flex-direction: column; min-height: 100svh; } #root > .contact, #root > footer { flex: 1 0 auto; align-content: start; }

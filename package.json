@@ -8,7 +8,7 @@
     "build": "npm run figures && tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir .ssr && node tools/prerender.mjs",
     "build:cloudflare": "npm run build && node tools/companions.mjs",
     "preview": "vite preview",
-    "test": "node tests/lasso.test.mjs && node --test tests/science.test.mjs",
+    "test": "node tests/lasso.test.mjs && node --test tests/science.test.mjs tests/chat.test.mjs",
     "test:site": "node --test tests/site.test.mjs",
     "test:browser": "node --test tests/browser.test.mjs"
   },

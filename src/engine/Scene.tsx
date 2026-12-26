@@ -108,7 +108,7 @@ function Machine({ onSlow, onLit, onReady }: { onSlow(): void; onLit(): void; on
     // Otherwise trade sharpness for speed, never the other way round.
     if (!still && s.n >= 16 && raw < .2) { s.span += raw; if (++s.frames === 40) { const t = s.span / 40, top = Math.min(devicePixelRatio, tier(gl)); s.frames = s.span = 0; const d = t > .024 ? Math.max(.7, s.dpr * .85) : t < .0125 ? Math.min(top, s.dpr * 1.1) : s.dpr; if (Math.abs(d - s.dpr) > .03) { s.dpr = d; setDpr(d); } } }
 
-    if (self) { s.time += dt; s.clock += dt; if (s.clock > 2.6) { s.clock = 0; tellNext(write()); } }
+    if (self) { const quick = performance.now() < scene.burst; s.time += dt * (quick ? 2.5 : 1); s.clock += dt; if (s.clock > (quick ? .5 : 2.6)) { s.clock = 0; tellNext(write()); } }
     s.focus += (scene.focus - s.focus) * ease(2.6); s.px += (scene.px - s.px) * ease(4); s.py += (scene.py - s.py) * ease(4);
     const key = mode + lab.view;
     if (key !== s.key) { s.from.set(s.now); s.tfrom.set(s.tnow); s.m = s.first || still ? 1 : 0; s.key = key; scene.wake(1600); }
@@ -135,7 +135,7 @@ function Machine({ onSlow, onLit, onReady }: { onSlow(): void; onLit(): void; on
 
     // One fixed lens. Moving in brings the chosen word to the front, moving back returns to the reading position.
     const V = views[mode === "home" ? "home" : lab.view], cam = camera as THREE.PerspectiveCamera, f = lab.view === "transformer" && mode === "lab" ? s.focus : 0;
-    const tan = Math.tan(cam.fov * Math.PI / 360), far = Math.max(V.h / tan, V.w / (tan * size.width / size.height)) * (1 - f * .3) * 1.06;
+    const tan = Math.tan(cam.fov * Math.PI / 360), far = Math.max(V.h / tan, V.w / (tan * size.width / size.height)) * (1 - f * .3) * (mode === "home" ? 1.17 : 1.06);
     const az = V.az + Math.sin(s.time * .16) * .16 * (mode === "home" ? 1 : 0) + s.px * .14, el = V.el + s.py * .07 - f * .06, k = ease(3);
     s.az += (az - s.az) * k; s.el += (el - s.el) * k; s.dist += (far - s.dist) * k; s.y += (V.y - f * .8 - s.y) * k;
     cam.position.set(Math.sin(s.az) * Math.cos(s.el) * s.dist, Math.sin(s.el) * s.dist + s.y, Math.cos(s.az) * Math.cos(s.el) * s.dist); cam.lookAt(0, s.y, f * .5); cam.updateMatrixWorld();
@@ -170,7 +170,7 @@ function Machine({ onSlow, onLit, onReady }: { onSlow(): void; onLit(): void; on
 
 export default function Scene({ onLit, onSlow, onLost, onBack }: { onLit(): void; onSlow(): void; onLost(): void; onBack(): void }) {
   const [ready, setReady] = useState(false), begin = useCallback(() => setReady(true), []);
-  return <Canvas shadows="percentage" dpr={1} frameloop={ready ? "demand" : "never"} gl={{ antialias: true, powerPreference: "high-performance", stencil: false }} camera={{ fov: 26, near: .5, far: 60, position: [0, 6, 14] }}
+  return <Canvas shadows="percentage" resize={{ offsetSize: true }} dpr={1} frameloop={ready ? "demand" : "never"} gl={{ antialias: true, powerPreference: "high-performance", stencil: false }} camera={{ fov: 26, near: .5, far: 60, position: [0, 6, 14] }}
     onCreated={({ gl, setDpr }) => {
       gl.debug.checkShaderErrors = import.meta.env.DEV; // reading the logs would wait for the driver
       gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; setDpr(Math.min(devicePixelRatio, tier(gl)));

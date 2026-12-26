@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1 -2 126 126" width="504" height="504" color="#8DF9D4" fill="#8DF9D4" role="img" aria-label="Elfy">
+  <g transform="translate(-3 -2)"><path d="M35 51C27 41 29 31 36 25Q34 32 38 37C38 14 63 2 82 16C63 10 49 22 47 35C65 5 101 29 92 5C112 16 107 37 92 39C76 42 61 26 46 48Z"/></g>
+  <g stroke="#8DF9D4"><path d="M25 54L8 67L25 80M103 54L120 67L103 80" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <g fill="none" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <circle cx="48" cy="65" r="12.3"/>
+      <circle cx="80" cy="65" r="12.3"/>
+      <path d="M60.3 64.5Q64 61.5 67.7 64.5"/>
+      <path d="M43.6 67.2L48 62.8L52.4 67.2M75.6 67.2L80 62.8L84.4 67.2" stroke-width="4.2"/>
+    </g>
+  </g>
+  <g transform="translate(-21 -26) scale(1.35 1.4)"><path d="M44 78Q48 79 55 77C63 75 63 81 56 82Q49 83 44 78ZM82 78Q78 79 71 77C63 75 63 81 70 82Q77 83 82 78Z"/><path d="M55 86Q63 93 71 86" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M59 94Q63 95 67 94Q67 98 63 99Q59 98 59 94Z"/></g>
+</svg>

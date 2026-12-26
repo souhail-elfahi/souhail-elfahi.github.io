@@ -6,6 +6,7 @@ import { Code, French, Part } from "./bits.tsx";
 import { Lab } from "./Lab.tsx";
 import { Shell } from "./Shell.tsx";
 import { Stage } from "./Stage.tsx";
+import { Chat } from "./Chat.tsx";
 
 export default function App({ page }: { page: Page }) {
   return <Shell path={page.path}>{page.kind === "home" ? <Home /> : page.kind === "work" ? <><header className="plain"><h1>Selected work</h1></header><Work h="h2" /></> : page.kind === "lab" ? <Lab /> : page.kind === "about" ? <About />
@@ -24,7 +25,9 @@ function Home() {
         <p className="acts"><a className="btn solid" href="#experiments">Explore my work</a>{cv ? <a className="btn" href={cv.file}>View CV</a> : <a className="btn" href="#contact">Contact me</a>}</p>
         <p className="out"><a href={contact.github}>GitHub</a><a href={contact.linkedin}>LinkedIn</a></p>
       </div>
-      <Stage mode="home" still="home" alt="A small transformer drawn in 3D: four levels, each a fan of 16 words, joined by threads that show attention." />
+      <Chat>
+        <Stage mode="home" still="home" alt="A small transformer drawn in 3D: four levels, each a fan of 16 words, joined by threads that show attention." />
+      </Chat>
     </section>
     <section className="work" aria-labelledby="experiments"><h2 id="experiments" tabIndex={-1}>Selected work</h2><Work h="h3" /></section>
   </>;

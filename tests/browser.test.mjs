@@ -112,6 +112,31 @@ describe("pages", { concurrency: 3 }, () => { // without 3D, so they can share t
   }, flat);
 });
 describe("3D", () => { // one at a time: they need the graphics chip
+  it("Elfy's chat shrinks the model, clears on New chat and never traps scrolling", async (p, go) => {
+    const height = "Math.round(document.querySelector('.elfy .view').getBoundingClientRect().height)";
+    const ask = q => p.js(`(()=>{const i=document.querySelector('.composer input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,${JSON.stringify(q)});i.dispatchEvent(new Event('input',{bubbles:true}))})()`).then(() => wait(50)).then(() => p.js("document.querySelector('.composer').requestSubmit()"));
+    const over = () => p.js("(()=>{const b=document.querySelector('.talk').getBoundingClientRect();return{x:Math.round(b.x+b.width/2),y:Math.round(b.y+b.height/2)}})()");
+    for (const [w, h, touch] of [[1366, 768, false], [390, 844, true]]) {
+      await p.size(w, h, touch); await go("/"); assert.ok(await p.until("document.querySelector('.composer')&&document.querySelector('.stage').dataset.status!=='still'")); const idle = await p.js(height);
+      const scroll = async distance => { const at = await over(), from = await p.js("scrollY"); if (touch) { await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] }); for (let i = 1; i <= 10; i++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: at.x, y: at.y - i * distance / 10 }] }); await wait(16); } await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); } else await p.send("Input.dispatchMouseEvent", { type: "mouseWheel", ...at, deltaX: 0, deltaY: distance }); await wait(600); return await p.js("scrollY") - from; };
+      assert.ok(await scroll(200) > 0, `idle chat at ${w} passes scrolling to the page`); await p.js("scrollTo({top:0,behavior:'instant'})"); await wait(300);
+      await ask("What are his skills?"); await wait(900); await ask("How can I contact him?"); await wait(900);
+      assert.ok(await p.js(height) < idle * .7, `model shrinks at ${w}`); assert.equal(await p.js("document.querySelectorAll('.turn').length"), 2);
+      assert.equal(await p.js("[...document.querySelectorAll('.face')].filter(f=>f.querySelector('svg circle')&&f.getBoundingClientRect().width>=30).length"), 3, "Elfy's logo heads the chat and each answer");
+      assert.ok(await p.js("document.querySelector('.elfy-head .link').getBoundingClientRect().top>=document.querySelector('.top').getBoundingClientRect().bottom-1"), `New chat is in view at ${w}`);
+      await p.js("document.querySelector('.talk').scrollTop=1e6"); await wait(600); assert.ok(await scroll(250) > 0, `the end of the chat passes scrolling to the page at ${w}`);
+      await p.js("document.querySelector('.elfy-head .link').click()"); await wait(900); assert.equal(await p.js(height), idle); assert.equal(await p.js("document.querySelector('.composer input').value+document.querySelectorAll('.turn').length"), "0");
+    }
+  });
+  it("Elfy's chat works by keyboard, without movement when less is asked for", async (p, go) => {
+    await p.media({ "prefers-reduced-motion": "reduce" }); await go("/"); assert.ok(await p.until("document.querySelector('.composer input')"));
+    await p.js("document.querySelector('.composer input').focus()"); await p.send("Input.insertText", { text: "Who are you?" }); await p.key("Enter");
+    assert.ok(await p.until("document.querySelector('.turn')")); assert.equal(await p.js("getComputedStyle(document.querySelector('.elfy .view')).transitionDuration"), "0s");
+    assert.match(await text(p, ".theirs"), /Training isn't finished/); await p.js("document.querySelector('.elfy-head .link').focus()"); await p.key("Enter"); assert.ok(await p.until("!document.querySelector('.turn')"));
+  }, flat);
+  it("Elfy still answers when the 3D model can't be drawn", async (p, go) => {
+    await go("/"); assert.ok(await p.until(`${status}==='failed'`)); await p.js("document.querySelector('.ideas .chip').click()"); assert.ok(await p.until("document.querySelector('.turn')")); assert.ok(await p.js("document.querySelector('.poster img').naturalWidth>0"));
+  }, { gpu: false, noise: true });
   it("every page loads cleanly at desktop and phone size, without sideways scrolling", async (p, go) => {
     for (const [w, h, m] of [[1440, 900, false], [390, 844, true], [320, 568, true]]) { await p.size(w, h, m); for (const r of routes) {
       await go(r); assert.ok(await p.js("document.documentElement.scrollWidth<=innerWidth"), `${r} scrolls sideways at ${w}`);

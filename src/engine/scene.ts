@@ -4,7 +4,9 @@ export type Mode = "home" | "lab";
 export const scene = {
   mode: "home" as Mode, lab: initial() as Lab,
   /** 0 overview, 1 close to the chosen word. */
-  focus: 0, paused: false, still: false, visible: true, px: 0, py: 0,
+  focus: 0,
+  /** Until this time the home model steps faster: a sign of life when Elfy answers. */
+  burst: 0, paused: false, still: false, visible: true, px: 0, py: 0,
   labels: null as HTMLElement | null,
   /** Set by the scene. Draws for a moment, then stops unless something moves by itself. */
   wake: (_ms?: number) => {},

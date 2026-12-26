@@ -48,11 +48,13 @@ export function Stage({ mode, lab, alt, still, children }: { mode: Mode; lab?: L
   }, [mode]);
   const live = status === "live";
   return <div className={`stage in-${mode}`} data-status={status}>
-    {mode === "home" && <div className="bar"><p className="cap">A transformer running in your browser.</p><p className="spec">3 layers · 4 attention heads · 35,264 parameters</p></div>}
+    {mode === "home" && <div className="bar top-note"><p className="spec">Lab model · 35,264 parameters · not Elfy</p></div>}
     <div className="view" ref={box} role="img" aria-label={alt}>
+      <div className="fit">
       <picture className="poster"><source media="(max-width: 899px)" srcSet={`/img/still-${still}-wide.webp`} /><img src={`/img/still-${still}-tall.webp`} alt="" width="1000" height="900" fetchPriority="high" /></picture>
       <div className="canvas">{open && <Guard onFail={() => { setStatus("failed"); setOpen(false); }}><Suspense fallback={null}><Scene onLit={() => setStatus("live")} onSlow={() => { setStatus("slow"); setOpen(false); }} onLost={() => setStatus(s => s === "slow" || s === "failed" ? s : "lost")} onBack={() => setStatus(s => s === "lost" ? "live" : s)} /></Suspense></Guard>}</div>
       <div className="labels" ref={labels} aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <span key={i} />)}</div>
+      </div>
     </div>
     <div className="bar foot">
       <p className="read">{!live ? says[status] : mode === "home" ? next && <>{next.words.slice(-3).join(" ")} <span aria-hidden="true">→</span> <b>{next.word}</b> {(next.p * 100).toFixed(1)}%</> : calm ? "Camera moves are off, following your system setting." : ""}</p>

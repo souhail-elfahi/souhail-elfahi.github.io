@@ -16,7 +16,7 @@ try {
         await tab.goto(`${server.url}${view === "home" ? "/" : `/lab/${view === "transformer" ? "" : `?view=${view}`}`}`);
         if (!await tab.until("document.querySelector('.stage').dataset.status==='live'", 15000)) throw new Error(`${view} ${shape} never became live`);
         await wait(2400);
-        const box = await tab.js("(()=>{document.querySelector('.labels').style.display='none';const b=document.querySelector('.view').getBoundingClientRect();return{x:b.x,y:b.y,width:b.width,height:b.height}})()");
+        const box = await tab.js("(()=>{document.querySelectorAll('.labels,.stage .bar').forEach(e=>e.style.visibility='hidden');const b=document.querySelector('.view').getBoundingClientRect();return{x:b.x,y:b.y,width:b.width,height:b.height}})()");
         console.log(`still-${view}-${shape}`, Math.round(box.width), "x", Math.round(box.height), await tab.shot(`static/img/still-${view}-${shape}.webp`, { format: "webp", quality: 80, clip: box }), "KB");
       }
     } finally { await tab.close(); }
