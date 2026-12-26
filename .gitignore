@@ -1,6 +1,8 @@
 node_modules/
 dist/
 .ssr/
+.companions/
+.wrangler/
 public/
 resources/
 .hugo_build.lock

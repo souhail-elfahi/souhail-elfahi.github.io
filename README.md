@@ -1,6 +1,6 @@
-# souhail-elfahi.github.io
+# souhailelfahi.com
 
-My portfolio: five projects, and a small transformer you can push around in your browser. Live at https://souhail-elfahi.github.io/
+My portfolio: five projects, and a small transformer you can push around in your browser. Live at https://souhailelfahi.com/
 
 React, TypeScript, Vite and Three.js. Every page is complete HTML before any script runs.
 

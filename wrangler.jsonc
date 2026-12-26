@@ -1,0 +1,10 @@
+// Cloudflare serves the built site at souhailelfahi.com. There is no server code, only files.
+{
+  "name": "souhail-elfahi",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "routes": [
+    { "pattern": "souhailelfahi.com", "custom_domain": true },
+    { "pattern": "www.souhailelfahi.com", "custom_domain": true }
+  ]
+}

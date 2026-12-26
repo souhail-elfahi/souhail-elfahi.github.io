@@ -39,7 +39,7 @@ describe("pages", { concurrency: 3 }, () => { // without 3D, so they can share t
   it("Back and Forward restore the page, its scroll position and its metadata", async (p, go) => {
     await go("/projects/"); await p.js("scrollTo({top:1500,behavior:'instant'})"); await wait(200);
     await p.js(`document.querySelector('ol.index a[href="/projects/pay-gap/"]').click()`); assert.ok(await p.until("location.pathname==='/projects/pay-gap/'&&document.readyState==='complete'")); await wait(300);
-    assert.deepEqual(await p.js("[document.title,document.querySelector('link[rel=canonical]').href,scrollY]"), ["Pay gap: signal or noise? | Souhail Elfahi", "https://souhail-elfahi.github.io/projects/pay-gap/", 0]);
+    assert.deepEqual(await p.js("[document.title,document.querySelector('link[rel=canonical]').href,scrollY]"), ["Pay gap: signal or noise? | Souhail Elfahi", "https://souhailelfahi.com/projects/pay-gap/", 0]);
     await p.js("history.back()"); assert.ok(await p.until("location.pathname==='/projects/'&&Math.abs(scrollY-1500)<40")); assert.match(await p.js("document.querySelector('link[rel=canonical]').href"), /\/projects\/$/);
     await p.js("history.forward()"); assert.ok(await p.until("location.pathname==='/projects/pay-gap/'"));
   }, flat);

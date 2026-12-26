@@ -4,7 +4,7 @@ import { execSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { test } from "node:test";
 import { classify } from "../src/lib/dedup.js";
-const origin = "https://souhail-elfahi.github.io", order = [["live-model", "Inside a transformer running in your browser", "005"], ["fremtpl2-insurance", "Pricing 678,013 car insurance policies", "003"], ["lasso-ridge", "Why cross-validated LASSO misses the true model", "001"], ["pay-gap", "Pay gap: signal or noise?", "004"], ["stagehunt", "StageHunt, an internship search pipeline", "002"]];
+const origin = "https://souhailelfahi.com", order = [["live-model", "Inside a transformer running in your browser", "005"], ["fremtpl2-insurance", "Pricing 678,013 car insurance policies", "003"], ["lasso-ridge", "Why cross-validated LASSO misses the true model", "001"], ["pay-gap", "Pay gap: signal or noise?", "004"], ["stagehunt", "StageHunt, an internship search pipeline", "002"]];
 const paths = ["/", "/projects/", "/lab/", "/about/", ...order.map(o => `/projects/${o[0]}/`)], html = p => readFileSync(`dist${p === "/404" ? "/404.html" : `${p}index.html`}`, "utf8");
 const text = h => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<!--.*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ");
 const get = (h, re) => h.match(re)?.[1], walk = d => readdirSync(d).flatMap(f => statSync(`${d}/${f}`).isDirectory() ? walk(`${d}/${f}`) : [`${d}/${f}`]);
@@ -21,7 +21,7 @@ test("every address has its own title, description, canonical link and preview",
   }
   assert.equal(titles.size, paths.length); assert.equal(descriptions.size, paths.length);
   assert.deepEqual([...readFileSync("dist/sitemap.xml", "utf8").matchAll(/<loc>([^<]+)/g)].map(m => m[1]).sort(), paths.map(p => origin + p).sort());
-  assert.match(readFileSync("dist/robots.txt", "utf8"), /Sitemap: https:\/\/souhail-elfahi\.github\.io\/sitemap\.xml/); assert.match(html("/404"), /noindex/);
+  assert.match(readFileSync("dist/robots.txt", "utf8"), /Sitemap: https:\/\/souhailelfahi\.com\/sitemap\.xml/); assert.match(html("/404"), /noindex/);
 });
 test("the five projects are listed in order, with their figure, limit and links, without JavaScript", () => {
   for (const p of ["/", "/projects/"]) {
@@ -51,7 +51,7 @@ test("contact details and the address come from one file", () => {
   writeFileSync(".qa-dist/robots.txt", ""); execSync("node tools/prerender.mjs .qa-dist .qa-dist/ssr", o);
   const h = readFileSync(".qa-dist/index.html", "utf8"), all = walk(".qa-dist").filter(f => /\.(html|xml|txt)$/.test(f)).map(f => readFileSync(f, "utf8")).join();
   assert.match(h, /mailto:hello@example\.com/); assert.match(h, /Copy address/); assert.match(h, /View CV/); assert.match(h, /download="example-cv\.pdf"/); assert.doesNotMatch(h, /Lille, France/);
-  assert.match(h, /rel="canonical" href="https:\/\/www\.example\.com\/"/); assert.equal((all.match(/souhail-elfahi\.github\.io(?!<|"|\/tree|\/blob)/g) ?? []).length, 0);
+  assert.match(h, /rel="canonical" href="https:\/\/www\.example\.com\/"/); assert.equal((all.match(/souhailelfahi\.com(?!<|"|\/tree|\/blob)/g) ?? []).length, 0);
 });
 test("StageHunt presets keep their verdicts", async () => {
   const src = readFileSync("src/ui/demos.tsx", "utf8"), presets = [...src.matchAll(/v: (\["[^\]]+\])/g)].map(m => JSON.parse(m[1]));

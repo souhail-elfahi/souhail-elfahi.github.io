@@ -16,9 +16,9 @@ export const contact: Contact = {
 };
 export const site = {
   /** No trailing slash. Canonical links, previews, sitemap, robots.txt and structured data all read this. */
-  origin: "https://souhail-elfahi.github.io",
+  origin: "https://souhailelfahi.com",
   /** Where the two companion sites live. They are deployed from their own repositories. */
-  companions: "https://souhail-elfahi.github.io",
+  companions: "https://souhailelfahi.com",
   name: "Souhail Elfahi",
   title: "Souhail Elfahi, machine learning and econometrics",
   description: "Master's student in Data Science for Economics at Université de Lille. I build data models and check what they can't tell you. Five projects, each with its assumptions and limits.",
