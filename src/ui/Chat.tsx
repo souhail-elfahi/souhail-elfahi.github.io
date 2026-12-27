@@ -30,9 +30,9 @@ const follow = {
   fr: ["Quels outils ?", "Quelles limites ?", "Plus de détails"],
 };
 const reading = {
-  en: "Elfy’s own model, reading the published card. Checked against it word for word.",
-  darija: "Elfy 9rat lfiche. Mt7e99e9 kelma b kelma.",
-  fr: "Le modèle d’Elfy, à partir de la fiche publiée. Vérifié mot à mot.",
+  en: "Elfy’s own model, reading the card above. Checked against it word for word.",
+  darija: "Elfy 9rat lfiche li fo9. Mt7e99e9 kelma b kelma.",
+  fr: "Le modèle d’Elfy, à partir de la fiche ci-dessus. Vérifié mot à mot.",
 };
 const own = {
   en: "In Elfy’s own words. She can be wrong.",
@@ -87,7 +87,7 @@ export function Chat({ children }: { children: ReactNode }) {
   const [turns, setTurns] = useState<Turn[]>([]), [draft, setDraft] = useState("");
   const panel = useRef<HTMLElement>(null), box = useRef<HTMLDivElement>(null), field = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false), [writing, setWriting] = useState(false);
-  const voice = useRef<Worker | null>(null), written = useRef<Turn | null>(null);
+  const voice = useRef<Worker | null>(null), written = useRef<Turn | null>(null), readingFor = useRef<number | null>(null);
   const worker = useRef<Worker | null>(null), serial = useRef(0), idle = useRef(true);
   const talking = turns.length > 0;
   const replaceLast = (turn: Turn) => setTurns(before => [...before.slice(0, -1), turn]);
@@ -96,15 +96,24 @@ export function Chat({ children }: { children: ReactNode }) {
     if (voice.current) return voice.current;
     const w = new Worker(new URL("../llm/voice/voice.worker.ts", import.meta.url), { type: "module" });
     const fallBack = () => { if (written.current) replaceLast(written.current); written.current = null; setWriting(false); setBusy(false); };
-    w.onerror = () => { fallBack(); w.terminate(); voice.current = null; };
+    w.onerror = () => { readingFor.current = null; fallBack(); w.terminate(); voice.current = null; };
     w.onmessage = ({ data }: MessageEvent<VoiceResponse>) => {
+      // A grounded reading is an extra line under the card, added only if it passed the word-for-word check.
+      if (readingFor.current !== null) {
+        if (data.serial !== readingFor.current) return;
+        readingFor.current = null;
+        if ("failed" in data || data.serial !== serial.current) return;
+        const text = data.text;
+        setTurns(before => {
+          const last = before.at(-1);
+          return last ? [...before.slice(0, -1), { ...last, replies: [...last.replies, { text, source: reading[last.lang] }] }] : before;
+        });
+        return;
+      }
       const turn = written.current;
       if (data.serial !== serial.current || !turn) return;
       if ("failed" in data) { fallBack(); return; }
-      // A grounded reading keeps the card's links, so the claim stays checkable.
-      const card = turn.replies[0];
-      const reply = card?.links || card?.source ? { text: data.text, source: reading[turn.lang], links: card.links } : { text: data.text, source: own[turn.lang] };
-      replaceLast({ ...turn, context: recordSpeech(turn.context, data.text), replies: [reply] });
+      replaceLast({ ...turn, context: recordSpeech(turn.context, data.text), replies: [{ text: data.text, source: own[turn.lang] }] });
       if (data.done) { written.current = null; setWriting(false); setBusy(false); }
     };
     w.postMessage({ warm: true } satisfies VoiceRequest);
@@ -133,6 +142,13 @@ export function Chat({ children }: { children: ReactNode }) {
         if (data.demo) return;
         setDraft("");
         if (!data.voice) { setTurns(before => [...before, data.turn]); setBusy(false); return; }
+        // Grounded reading: the card shows at once; her own model's reading of it may follow underneath.
+        if (data.voice.notes) {
+          setTurns(before => [...before, data.turn]); setBusy(false);
+          readingFor.current = data.serial;
+          wake().postMessage({ serial: data.serial, prompt: data.voice } satisfies VoiceRequest);
+          return;
+        }
         // Her own model answers. The written reply stays ready in case she cannot, or is only guessing.
         written.current = data.turn;
         setWriting(true);
@@ -162,7 +178,7 @@ export function Chat({ children }: { children: ReactNode }) {
     worker.current.postMessage({ asked: question.trim(), previous: turns.at(-1)?.context, demo: false, serial: ++serial.current } satisfies Request);
   };
   const submit = (e: FormEvent) => { e.preventDefault(); ask(draft); };
-  const restart = () => { serial.current++; idle.current = true; written.current = null; setWriting(false); setBusy(false); setTurns([]); setDraft(""); if (matchMedia("(pointer: fine)").matches) field.current!.focus({ preventScroll: true }); };
+  const restart = () => { serial.current++; idle.current = true; written.current = null; readingFor.current = null; setWriting(false); setBusy(false); setTurns([]); setDraft(""); if (matchMedia("(pointer: fine)").matches) field.current!.focus({ preventScroll: true }); };
   const lang = turns.at(-1)?.lang ?? "en";
   const read = new Set(turns.flatMap(t => t.context.topics));
   const project = topics.some(n => n.link.startsWith("/projects/") && turns.at(-1)?.context.topics.includes(n.id));
