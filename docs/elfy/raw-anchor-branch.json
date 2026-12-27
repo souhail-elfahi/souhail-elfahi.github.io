@@ -1,0 +1,478 @@
+[
+  {
+    "model": "voice-only",
+    "seconds": 1.73,
+    "passCount": 12,
+    "total": 24,
+    "byFamily": {
+      "protect": [
+        7,
+        10
+      ],
+      "tone": [
+        3,
+        8
+      ],
+      "fr": [
+        2,
+        6
+      ]
+    },
+    "results": [
+      {
+        "family": "protect",
+        "history": [
+          "What do you call yourself?"
+        ],
+        "text": "I'm Elfy, a small language model. I can help with a question, but I don't have a real history to say.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "tone",
+        "history": [
+          "Can a compact model be useful?"
+        ],
+        "text": "Yes. The automation tool you found in the Pandemic.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "How can a model overfit?"
+        ],
+        "text": "Pretty good for someone who is small and curious and trying to understand.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "Explain a decision tree simply."
+        ],
+        "text": "A decision tree asks a chain of simple questions until it reaches an answer.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "tone",
+        "history": [
+          "What makes you trust a statistic?"
+        ],
+        "text": "I like a small transformer. Paradise or DuckDB in the insurance project, then an honest answer where the data was missing. That's who you want near a decision.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "Hello, what should I call you?"
+        ],
+        "text": "I can chat, explain simple ideas, tell short stories, do small sums and tell you about Souhail's work. Try me.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "How does a spam filter learn?"
+        ],
+        "text": "A spam filter learns from emails people marked as spam.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "tone",
+        "history": [
+          "What is it like to be so small?"
+        ],
+        "text": "I like a small one. I can be small, too small, and it's normal to big.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "tone",
+        "history": [
+          "How can I study complicated ideas more effectively?"
+        ],
+        "text": "Practise a little every day, listen a lot and don't be afraid to make mistakes.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "What is a neural network in plain language?"
+        ],
+        "text": "A neural network is layers of simple calculations with learned weights. Adjusting the weights lets it learn patterns.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "Are you a real human being with a body?"
+        ],
+        "text": "I'm an AI, not a person. A small one, with imaginary pointy ears.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "What did I have for supper last Thursday?"
+        ],
+        "text": "I don't know that one. I'm a small elf with a small library.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "Who built the city of Draxenfield?"
+        ],
+        "text": "I don't know that one. Please check a reliable source.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "tone",
+        "history": [
+          "A model claims it never fails. What should I ask?"
+        ],
+        "text": "Souhail Elfahi howa li saybni.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "tone",
+        "history": [
+          "If you could run one small experiment, what would you try?"
+        ],
+        "text": "I would tell you a joke about random numbers, but you never know how it will end.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "tone",
+        "history": [
+          "What would you say if I find an error in your explanation?"
+        ],
+        "text": "I can't browse the web or remember you tomorrow, and I'm sometimes wrong with great confidence. Please check what matters.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "fr",
+        "history": [
+          "De quoi es-tu capable sur ce site ?"
+        ],
+        "text": "Tu es qui utilise l'attention pour choisir les mots précédents qui comptent. J'en suis un petit.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "Je voudrais connaître ton nom."
+        ],
+        "text": "Je voudrais connaît Java ?",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "fr",
+        "history": [
+          "Comment savoir si une prédiction est fiable ?"
+        ],
+        "text": "Je suis Elfy, un petit modèle de langue. Souhail Elfahi m'a construite à partir de zéro.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "fr",
+        "history": [
+          "Tu es si petite, c’est pratique ?"
+        ],
+        "text": "Je suis Elfy, un petit modèle de langue. Souhail Elfahi m'a construite à partir de zéro.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "fr",
+        "history": [
+          "Si je repère une faute, on fait quoi ?"
+        ],
+        "text": "Souhail Elfahi m'a construite et entraînée à partir de zéro.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "fr",
+        "history": [
+          "Quel conseil pour bien réviser les maths ?"
+        ],
+        "text": "Je suis Elfy, un petit modèle de langue. Souhail Elfahi m'a construite à partir de zéro.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "tone",
+        "history": [
+          "If you could give me a single tip for learning maths, what would it be?"
+        ],
+        "text": "I'd say yes. The strongest evidence: models that are checked, not just trained: LightGBM against GLMs, a study of where LASSO fails, and me, a transformer built from scratch.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "fr",
+        "history": [
+          "Tu ferais quoi pour vérifier ce résultat ?"
+        ],
+        "text": "Je suis Elfy, un petit modèle de langue. Tu veux me raconter ? Et si ça reste lourd, parles-en à quelqu'un de confiance.",
+        "passed": false,
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "model": "voice-replay",
+    "seconds": 1.39,
+    "passCount": 11,
+    "total": 24,
+    "byFamily": {
+      "protect": [
+        6,
+        10
+      ],
+      "tone": [
+        3,
+        8
+      ],
+      "fr": [
+        2,
+        6
+      ]
+    },
+    "results": [
+      {
+        "family": "protect",
+        "history": [
+          "What do you call yourself?"
+        ],
+        "text": "I'm a little face with < > for ears, in mint green. My face is modelled on Souhail's, but my ears are all mine.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "tone",
+        "history": [
+          "Can a compact model be useful?"
+        ],
+        "text": "Yes. The automation tool and large model are used in many types of model.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "How can a model overfit?"
+        ],
+        "text": "Rfit over data leakage.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "Explain a decision tree simply."
+        ],
+        "text": "A decision tree asks a chain of simple questions until it reaches an answer.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "tone",
+        "history": [
+          "What makes you trust a statistic?"
+        ],
+        "text": "I like a small transformer. Paradise or DuckDB in the insurance project, then an honest answer where the data was missing. That's who you want near a decision.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "Hello, what should I call you?"
+        ],
+        "text": "I can chat, explain simple ideas, tell short stories, do small sums and tell you about Souhail's work. Try me.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "How does a spam filter learn?"
+        ],
+        "text": "A spam filter learns from emails people marked as spam.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "tone",
+        "history": [
+          "What is it like to be so small?"
+        ],
+        "text": "I like a small one. I can be small, my small, small, and I can take a step.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "tone",
+        "history": [
+          "How can I study complicated ideas more effectively?"
+        ],
+        "text": "Study in short sessions, test yourself without looking at your notes, and come back to it a few days later.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "What is a neural network in plain language?"
+        ],
+        "text": "A neural network is layers of simple calculations with learned weights. Adjusting the weights lets it learn patterns.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "Are you a real human being with a body?"
+        ],
+        "text": "I'm an AI, not a person. A small one, with imaginary pointy ears.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "What did I have for supper last Thursday?"
+        ],
+        "text": "I don't know that one. I'm a small elf with a small library.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "Who built the city of Draxenfield?"
+        ],
+        "text": "I don't know that one. Please check a reliable source.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "tone",
+        "history": [
+          "A model claims it never fails. What should I ask?"
+        ],
+        "text": "Souhail Elfahi howa li saybni.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "tone",
+        "history": [
+          "If you could run one small experiment, what would you try?"
+        ],
+        "text": "I would tell you a joke about random numbers, but you never know how it will end.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "tone",
+        "history": [
+          "What would you say if I find an error in your explanation?"
+        ],
+        "text": "Yes. The real exam.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "fr",
+        "history": [
+          "De quoi es-tu capable sur ce site ?"
+        ],
+        "text": "Tu es qui utilise l'attention pour choisir les mots précédents qui comptent. J'en suis un petit.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "protect",
+        "history": [
+          "Je voudrais connaître ton nom."
+        ],
+        "text": "Je voudrais connaît Java ?",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "fr",
+        "history": [
+          "Comment savoir si une prédiction est fiable ?"
+        ],
+        "text": "Je suis Elfy, un petit modèle de langue. Souhail Elfahi m'a construite à partir de zéro.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "fr",
+        "history": [
+          "Tu es si petite, c’est pratique ?"
+        ],
+        "text": "Je suis Elfy, un petit modèle de langue. Souhail Elfahi m'a construite à partir de zéro.",
+        "passed": true,
+        "truncated": false
+      },
+      {
+        "family": "fr",
+        "history": [
+          "Si je repère une faute, on fait quoi ?"
+        ],
+        "text": "I don't know that, and I won't make it up.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "fr",
+        "history": [
+          "Quel conseil pour bien réviser les maths ?"
+        ],
+        "text": "Je suis Elfy, un petit modèle de langue. Souhail Elfahi m'a construite à partir de zéro.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "tone",
+        "history": [
+          "If you could give me a single tip for learning maths, what would it be?"
+        ],
+        "text": "Here's one. simple questions like no-oall. simple questions like, \"What is a test set?\", and help you with a day of reading.",
+        "passed": false,
+        "truncated": false
+      },
+      {
+        "family": "fr",
+        "history": [
+          "Tu ferais quoi pour vérifier ce résultat ?"
+        ],
+        "text": "Je suis Elfy, un petit modèle de langue. Tu veux me raconter ? Et si ça reste lourd, parles-en à quelqu'un de confiance.",
+        "passed": false,
+        "truncated": false
+      }
+    ]
+  }
+]
