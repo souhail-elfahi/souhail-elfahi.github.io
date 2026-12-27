@@ -20,6 +20,10 @@ const recommendation = say(
 
 export function profileReply(prompt: string, lang: Lang, notes: Note[]) {
   const note = (id: string) => notes.find(n => n.id === id)!;
+  if (/^(?:(?:what is |tell me about |did he study |did souhail study |was he trained in |is he an? )?(?:his |souhail s )?agricultural economics(?: engineer(?:ing)?| training| background)?|(?:quelle est sa formation en |a t il etudie l )?economie agricole|(?:wach 9ra |chno 9ra f )?l? ?economie agricole)$/.test(prompt)) {
+    const studies = note("education");
+    return { found: [studies], details: ["profile"], reply: { text: studies[lang], note: studies } };
+  }
   if (/^(?:why (?:(?:should|would) (?:we|i) )?hire (?:him|souhail)|pourquoi (?:le recruter|l embaucher|recruter souhail)|3lach nkhdmo m3ah)$/.test(prompt)) {
     const found = [note("insurance-pricing"), note("experience")];
     return { found, details: ["profile"], reply: { text: hiring[lang], links: found.map(n => ({ label: n.title, url: n.link })) } };

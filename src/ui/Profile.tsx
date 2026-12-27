@@ -4,6 +4,7 @@ import { contact, site } from "../site.ts";
 const education = [
   { dates: "2026–2027", title: "M2 Data Science for Economics", place: "Université de Lille" },
   { dates: "2025–2026", title: "M1 Applied Econometrics", place: "Université de Lille", thesis: "/projects/lasso-ridge/" },
+  { dates: "2019–2025", title: "Agricultural Economics Engineer" },
 ];
 const internship = {
   dates: "August 2024", title: "Data Analyst Intern, Société Générale Assurances", place: "Rabat",
@@ -16,7 +17,7 @@ export function Availability() {
 
 export function EducationList() {
   return <ul className="dated">{education.map(item => <li key={item.dates}>
-    <b>{item.title}</b>, {item.place}<span>{item.dates}</span>
+    <b>{item.title}</b>{item.place && `, ${item.place}`}<span>{item.dates}</span>
   </li>)}</ul>;
 }
 
@@ -31,7 +32,7 @@ export function Experience() {
     <ol className="timeline">
       {[...education, internship].map(item => <li key={item.dates}>
         <span className="dates">{item.dates}</span>
-        <div><h3>{item.title}</h3><p>{item.place}</p>
+        <div><h3>{item.title}</h3>{item.place && <p>{item.place}</p>}
           {"thesis" in item && item.thesis && <a href={item.thesis}>My thesis on LASSO and Ridge</a>}
           {"work" in item && <p>{item.work}</p>}
         </div>
@@ -52,6 +53,7 @@ export function Overview({ close }: { close(): void }) {
         <p>Data scientist and econometrician.</p>
         <Availability />
         <p className="overview-study">{education[0].title} at {education[0].place}, {education[0].dates}.</p>
+        <p>Agricultural economics engineer by training.</p>
         <p className="stack">Python · SQL · R · dbt · PyTorch</p>
       </div>
       <div>
