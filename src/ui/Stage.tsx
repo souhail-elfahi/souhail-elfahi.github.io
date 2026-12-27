@@ -5,6 +5,7 @@ import type { Lab } from "../lab/state.ts";
 import type { Reading } from "../model/rule.types.ts";
 import { attention, VOCAB } from "../model/rules.js";
 import { pct } from "../model/scores.ts";
+import reader from "../llm/reader.json";
 
 const Scene = lazy(() => import("../engine/Scene.tsx"));
 type Status = "still" | "loading" | "live" | "slow" | "failed" | "lost";
@@ -70,7 +71,7 @@ export function Stage({ mode, lab, alt, still, children, reading }: { mode: Mode
   }, [mode]);
   const live = status === "live";
   return <div className={`stage in-${mode}`} data-status={status} data-tracing={reading !== undefined || undefined}>
-    {mode === "home" && <div className="bar top-note"><p className="spec">Lab model · 35,264 parameters · not Elfy</p></div>}
+    {mode === "home" && <div className="bar top-note"><p className="spec">Transformer · {reader.params.toLocaleString("en")} parameters</p></div>}
     <div className="view" ref={box} role="img" aria-label={alt}>
       <div className="fit">
       <picture className="poster"><source media="(max-width: 899px)" srcSet={`/img/still-${still}-wide.webp`} /><img src={`/img/still-${still}-tall.webp`} alt="" width="1000" height="900" fetchPriority="high" /></picture>
@@ -80,7 +81,7 @@ export function Stage({ mode, lab, alt, still, children, reading }: { mode: Mode
     </div>
     {reading && <Trace reading={reading} />}
     <div className="bar foot">
-      <p className="read">{reading !== undefined ? !live && status !== "loading" && status !== "still" ? "Showing the live 2D view while 3D is unavailable." : "" : !live ? says[status] : mode === "home" ? next && <>{next.words.slice(-3).join(" ")} <span aria-hidden="true">→</span> <b>{next.word}</b> {(next.p * 100).toFixed(1)}%</> : calm ? "Camera moves are off, following your system setting." : ""}</p>
+      <p className="read">{reading !== undefined ? !live && status !== "loading" && status !== "still" ? "Showing the live 2D view while 3D is unavailable." : "" : !live ? says[status] : mode === "home" ? next && <>{next.question} <span aria-hidden="true">→</span> <b>{next.topic}</b></> : calm ? "Camera moves are off, following your system setting." : ""}</p>
       {mode === "home" && <p className="acts">{live && (calm ? <span className="calm">Motion is off, following your system setting.</span> : <button type="button" className="link" onClick={() => setPaused(p => !p)}>{paused ? "Resume motion" : "Pause motion"}</button>)}<a href="/lab/?view=train">Train one yourself</a></p>}
       {children}
     </div>

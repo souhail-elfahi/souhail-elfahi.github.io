@@ -18,7 +18,7 @@ export function load(m) {
   return { ...m, w };
 }
 
-const linear = (x, W, b, rows, din, dout) => {
+export const linear = (x, W, b, rows, din, dout) => {
   const y = new Float32Array(rows * dout);
   for (let r = 0; r < rows; r++) for (let o = 0; o < dout; o++) {
     let s = b ? b[o] : 0;
@@ -54,9 +54,17 @@ export function softmax(a) {
  * @returns {Pass}
  */
 export function forward(net, ids, bias = null, tau = 1) {
-  const { L, H, D, w } = net, T = ids.length, K = D / H;
+  const { D, w } = net, T = ids.length;
   let x = new Float32Array(T * D);
   for (let t = 0; t < T; t++) for (let d = 0; d < D; d++) x[t * D + d] = w["tok.weight"][ids[t] * D + d] + w["pos.weight"][t * D + d];
+  const pass = readBlocks(net, x, bias, tau);
+  const logits = linear(pass.last, w["tok.weight"], null, 1, D, net.vocab.length);
+  return { ...pass, logits, probs: softmax(logits) };
+}
+
+/** Shared pre-norm causal blocks. The Lab and Elfy have different inputs and output heads. */
+export function readBlocks(net, x, bias = null, tau = 1) {
+  const { L, H, D, w } = net, T = x.length / D, K = D / H;
   const stages = [x], att = [];
   for (let l = 0; l < L; l++) {
     const g = n => w[`blocks.${l}.${n}`];
@@ -82,6 +90,5 @@ export function forward(net, ids, bias = null, tau = 1) {
     stages.push(x); att.push(A);
   }
   const last = norm(x.slice(-D), w["norm.weight"], w["norm.bias"], 1, D);
-  const logits = linear(last, w["tok.weight"], null, 1, D, net.vocab.length);
-  return { stages, att, logits, probs: softmax(logits) };
+  return { stages, att, last };
 }

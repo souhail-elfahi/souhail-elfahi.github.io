@@ -3,8 +3,9 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { View } from "../lab/state.ts";
 import { net } from "../model/runtime.ts";
-import { scene, tellNext } from "./scene.ts";
-import { blocks, C, E, labels, N, next, threads, update, W, write } from "./sim.ts";
+import { scene } from "./scene.ts";
+import homeLoss from "../llm/land.json";
+import { blocks, C, E, labels, N, threads, update, W } from "./sim.ts";
 
 export const BACKGROUND = "#0b0b0a";
 const SEG = 20, IVORY = new THREE.Color("#f1ede2"), GRAY = new THREE.Color("#6d6860"), CYAN = new THREE.Color("#58dff2"), REST = new THREE.Color("#24221f");
@@ -31,7 +32,7 @@ const reflections = lamps.map(([color, power, from, sr]) => {
 
 function Machine({ onSlow, onLit, onReady }: { onSlow(): void; onLit(): void; onReady(): void }) {
   const mesh = useRef<THREE.InstancedMesh>(null!), { camera, size, invalidate, gl, scene: world, setDpr, frameloop } = useThree();
-  const s = useRef({ now: new Float32Array(N * C), from: new Float32Array(N * C), tnow: new Float32Array(E * W), tfrom: new Float32Array(E * W), m: 1, first: true, key: "", time: 0, clock: 0, awake: 0,
+  const s = useRef({ now: new Float32Array(N * C), from: new Float32Array(N * C), tnow: new Float32Array(E * W), tfrom: new Float32Array(E * W), m: 1, first: true, key: "", time: 0, awake: 0,
     az: 0, el: 0, dist: 0, y: 0, x: 0, focus: 0, px: 0, py: 0, n: 0, spent: 0, dpr: 0, frames: 0, span: 0, v: new THREE.Vector3(), c: new THREE.Color() }).current;
 
   const body = useMemo(() => {
@@ -69,7 +70,7 @@ function Machine({ onSlow, onLit, onReady }: { onSlow(): void; onLit(): void; on
 
   // The ground: the model's own training loss around its trained weights, on a log scale, with contour lines.
   const floor = useMemo(() => {
-    const R = 112, size = 17, g = new THREE.PlaneGeometry(size, size, R, R).rotateX(-Math.PI / 2), p = g.attributes.position, land = net.land;
+    const R = 112, size = 17, g = new THREE.PlaneGeometry(size, size, R, R).rotateX(-Math.PI / 2), p = g.attributes.position, land = scene.mode === "home" ? homeLoss : net.land;
     const logs = land.map(r => r.map(Math.log)), lo = Math.min(...logs.flat()), hi = Math.max(...logs.flat()), n = R + 1, half = new Float32Array(32 * n);
     const w4 = (t: number) => [(1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6];
     // Cubic B-spline through the 32 x 32 losses, along the rows and then along the columns.
@@ -99,16 +100,17 @@ function Machine({ onSlow, onLit, onReady }: { onSlow(): void; onLit(): void; on
     document.addEventListener("visibilitychange", seen);
     return () => { gone = true; clearTimeout(step); document.removeEventListener("visibilitychange", seen); scene.wake = () => {}; body.dispose(); floor.g.dispose(); floor.m.dispose(); wire.line.geometry.dispose(); wire.mat.dispose(); };
   }, [gl, world, camera, invalidate, body, floor, wire, s]);
-  useEffect(() => { if (frameloop === "demand") { tellNext(next()); scene.wake(2400); } }, [frameloop]);
+  useEffect(() => { if (frameloop === "demand") scene.wake(2400); }, [frameloop]);
 
   useFrame((_, raw) => {
     const { still, mode, lab } = scene, self = mode === "home" && !scene.paused && !still, dt = Math.min(raw, .05), ease = (k: number) => still || s.first ? 1 : 1 - Math.exp(-dt * k);
+    if (mode === "home" && !scene.reader) return;
     // Too slow to be useful (under 7 frames a second): the still picture is the better page.
     if (!still && s.n < 16 && raw < 2) { s.n++; if (s.n > 4) s.spent += raw; if (s.spent > 1.8) { s.n = 99; onSlow(); return; } }
     // Otherwise trade sharpness for speed, never the other way round.
     if (!still && s.n >= 16 && raw < .2) { s.span += raw; if (++s.frames === 40) { const t = s.span / 40, top = Math.min(devicePixelRatio, tier(gl)); s.frames = s.span = 0; const d = t > .024 ? Math.max(.7, s.dpr * .85) : t < .0125 ? Math.min(top, s.dpr * 1.1) : s.dpr; if (Math.abs(d - s.dpr) > .03) { s.dpr = d; setDpr(d); } } }
 
-    if (self) { const quick = performance.now() < scene.burst; s.time += dt * (quick ? 2.5 : 1); s.clock += dt; if (s.clock > (quick ? .5 : 2.6)) { s.clock = 0; tellNext(write()); } }
+    if (self) s.time += dt;
     s.focus += (scene.focus - s.focus) * ease(2.6); s.px += (scene.px - s.px) * ease(4); s.py += (scene.py - s.py) * ease(4);
     const key = mode + lab.view;
     if (key !== s.key) { s.from.set(s.now); s.tfrom.set(s.tnow); s.m = s.first || still ? 1 : 0; s.key = key; scene.wake(1600); }

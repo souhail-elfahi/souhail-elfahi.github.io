@@ -1,4 +1,4 @@
-"""Trains the small transformer drawn on the home page, then exports it for the browser.
+"""Trains the small transformer in the Lab, then exports it for the browser.
 
 3 layers, 4 heads, 32 dimensions, context of 16 words. It learns model/corpus.txt, the text of this
 site, and nothing else. It memorises: there is no held-out set and no claim of generalisation.

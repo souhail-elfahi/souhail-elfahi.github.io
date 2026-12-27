@@ -1,0 +1,16 @@
+{
+  "hello": "^(yo|hi|hey|hello|salam|slm|bonjour|what'?s up|wassup)( elfy)?[\\s!.?]*$",
+  "thanks": "^(thanks|thank you|thx|merci|shukran|chokran)( elfy| bzaf)?[\\s!.]*$",
+  "elfy": "\\bwho are you\\b|\\bwhat are you\\b|\\byour name\\b|are you (chat ?gpt|gpt|a bot|real|human|an ai)|(who|what) is elfy|about elfy|about yourself|how (big|many parameters)|\\bparameters?\\b|how (are|were) you (trained|built|made)|who (made|built|created|trained) you|working on (now|right now|these days)|\\bcurrent project|chkoun (nta|nti|elfy|li saybek|saybek)|smitek|wach nta|3la elfy",
+  "train": "\\b(train|teach) (a|your|my|one|it|the)\\b|can i (train|teach)|n9erri",
+  "about": "who is souhail|about souhail|about (him|you)\\b|\\bbackground\\b|chkoun( howa)? souhail",
+  "education": "\\b(do|does|did) (you|he|souhail) study\\b|\\bstudying\\b|\\bstudies\\b|\\beducation\\b|universit|\\bschool\\b|\\bdegree\\b|\\bmaster'?s?\\b|\\bm[12]\\b|diploma|ka[yt]9ra|9raya",
+  "experience": "\\bexperiences?\\b|\\bworked\\b|work history|\\binterned?\\b|(did|has|have) .*internship|previous (job|internship)|tajriba",
+  "skills": "\\bskills?\\b|\\btools?\\b|tech(nical)? stack|\\bstack\\b|technolog|programming|\\bpython\\b|\\bsql\\b|\\bpytorch\\b|good at|competences?|maharat|chno kay3ref|chno kat3ref",
+  "contact": "\\bcontact\\b|\\breach\\b|\\bhire\\b|linkedin|github|\\bcv\\b|\\bresume\\b|e-?mail|get in touch|tt?tasl|ntt?asl|ntwasel",
+  "interests": "quantum|hobb(y|ies)|free time|outside (class|school|work)|interests?\\b",
+  "insurance-pricing": "insurance|assurance|pricing|premium|claims?\\b",
+  "lasso-ridge": "lasso|ridge",
+  "stagehunt": "stage ?hunt|internship (search|offers?|pipeline)|job offers?|duplicate|offres? de stage",
+  "live-transformer": "attention|transformer|live model"
+}

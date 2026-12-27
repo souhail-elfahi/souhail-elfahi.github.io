@@ -8,7 +8,7 @@ import { fit } from "../model/regression.ts";
 import { cells as sources, fields, image, mask, net } from "../model/runtime.ts";
 import type { Seen } from "../model/train.types.ts";
 import { attention } from "../model/rules.js";
-import type { Mode, Next } from "./scene.ts";
+import { scene, type Mode } from "./scene.ts";
 
 export const N = 2052, C = 9, E = 448, W = 12, PATH = 10;
 /** Per block: x y z, sx sy sz, yaw, value -1..1, intervention 0..1. */
@@ -31,22 +31,7 @@ const thread = (i: number, a: number[], m: number[], b: number[], w: number, mai
   threads[o + 9] = w; threads[o + 10] = main; threads[o + 11] = mark;
 };
 
-/* ---- The home page writes: the model reads its own output, one word at a time ---- */
 const fixed = encode(net, CONTEXT);
-let writing = [...fixed];
-let continuation = 0;
-export function write(): Next {
-  // Replay a short greedy continuation of the Lab's Ridge prompt. Unbounded
-  // sampling can wander into older, unpublished material in the training text.
-  if (continuation === net.CTX) { writing = [...fixed]; continuation = 0; }
-  else {
-    const p = run(net, writing, 0, 0).probs;
-    writing = [...writing.slice(1), p.indexOf(Math.max(...p))];
-    continuation++;
-  }
-  return next();
-}
-export function next(): Next { const [n] = top(net, run(net, writing, 0, 0).probs, 1); return { words: writing.map(i => net.vocab[i]), word: n.label, p: n.value }; }
 
 const field = Float32Array.from(image.lasso); // eases from one dataset to the next, for the picture only
 export function update(mode: Mode, lab: Lab, focus: number, k: number, yours: (Seen & { version: number }) | null = null) {
@@ -70,10 +55,12 @@ function transformer(mode: Mode, lab: Lab, focus: number, k: number, yours: (See
   const weights = short && yours ? attention(yours) : [];
   const max = Math.max(0, ...weights);
   const source = max ? weights.indexOf(max) : -1;
-  const ids = mode === "home" ? writing : fixed, strength = mode === "home" || yours ? 0 : lab.strength, token = yours ? T - 1 : lab.token, key = yours ? `yours ${yours.version}` : `${ids}|${strength}|${token}`;
-  if (key !== ran || !pass || (yours && yours !== pass)) {
+  const reader = mode === "home" ? scene.reader : null;
+  const ids = fixed, strength = mode === "home" || yours ? 0 : lab.strength, token = yours ? T - 1 : lab.token, key = reader ? "home-reader" : yours ? `yours ${yours.version}` : `${ids}|${strength}|${token}`;
+  if (key !== ran || !pass || (yours && yours !== pass) || (reader && reader !== pass)) {
     ran = key; best = "";
-    if (yours) { pass = yours; best = yours.next; }
+    if (reader) pass = reader;
+    else if (yours) { pass = yours; best = yours.next; }
     else { const p = run(net, ids, strength, token); pass = p; if (mode === "lab") best = top(net, p.probs, 1)[0].label; }
     order = pass.att.map(A => { const o: number[] = []; for (let i = 0; i < A.length; i++) if (A[i] > .12 && Math.floor(i / T) % T !== T - 1) o.push(i); return o.sort((p, q) => A[q] - A[p]); });
   }

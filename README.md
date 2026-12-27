@@ -19,6 +19,14 @@ Scroll through Selected work or choose a project directly. The Three.js gallery 
 
 Click “napkin” for four experiments. The attention sketch reruns the network. The insurance comparison uses two estimated endpoints, the LASSO masks use the seeded browser simulation, and StageHunt runs its classifier on synthetic offers. Open **On my desk** for the notebook, loss plot and calculator. Ctrl/Cmd K opens the searchable commands. Try `simulate coin --flips 500`. The fair coin uses local pseudorandom draws.
 
+## Elfy on the homepage
+
+Elfy runs a 1,000,361-parameter transformer in a Web Worker. The network scores 41 overlapping topics and details. The chat chooses published passages, remembers recent topics in page memory and can interpolate insurance scenarios. A local glossary answers basic machine learning questions in English, French and Latin-script Darija. The glossary and calculator answer directly without running the transformer. Elfy uses fixed text and weights. Language selection, context handling and rejection thresholds are rules. An unfamiliar question can still receive a confident but irrelevant answer.
+
+Run `python model/elfy/train.py` with PyTorch and NumPy to regenerate the signed 8-bit weights, metadata, loss surface and PyTorch test fixtures. The model learns from synthetic questions in `model/elfy/questions.py`. Three blocks use four heads and 160 channels. Words and character fragments share 15 slots followed by a readout slot. The sculpture averages groups of five channels and keeps the attention matrices intact. The surface samples loss on 96 training examples along two random weight directions.
+
+Use `npm run benchmark:elfy` to compare the original rules, network and chat on 51 hand-written development prompts. It scores exact sets of topics and separately checks requested details. These are regression checks, not an estimate of accuracy on visitor traffic. `npm test` also compares browser logits against PyTorch after quantization.
+
 ## What is real
 
 | In the lab | Where it comes from |

@@ -1,3 +1,4 @@
+import { premium } from "../lib/premium.ts";
 import { useEffect, useId, useRef, useState } from "react";
 import figures from "../data/figures.json";
 import { classify } from "../lib/dedup.js";
@@ -30,7 +31,7 @@ export function LassoDemo() {
 
 /* ---- 003: insurance ---- */
 export function InsuranceDemo() {
-  const [s, setS] = useState(0), id = useId(), v = (lo: number, hi: number) => Math.round(lo + (hi - lo) * s / 100), text = s === 0 ? "nothing" : s === 100 ? "as much as the others" : `${s}% of the way`;
+  const [s, setS] = useState(0), id = useId(), v = (lo: number, hi: number) => premium(lo, hi, s), text = s === 0 ? "nothing" : s === 100 ? "as much as the others" : `${s}% of the way`;
   return <figure className="demo">
     <div className="grow"><Ranges value={s / 100} max={800} ticks={[0, 200, 400, 600, 800]} unit="annual pure premium, in the dataset's unspecified unit" rows={[{ name: "Average policy", lo: 167, hi: 228 }, { name: "New vehicle", lo: 173, hi: 761 }]} /></div>
     <div className="panel">

@@ -31,7 +31,7 @@ function Home() {
         <p className="out"><a href={contact.github}>GitHub</a><a href={contact.linkedin}>LinkedIn</a><button className="link live" onClick={() => openStudio("desk")}>On my desk</button></p>
       </div>
       <Chat>
-        <Stage mode="home" still="home" alt="A small transformer drawn in 3D: four levels, each a fan of 16 words, joined by threads that show attention." />
+        <Stage mode="home" still="home" alt="Elfy reading a question. Four levels show the input and three transformer layers, joined by threads of attention. Each block averages five activations." />
       </Chat>
     </section>
     <section className="work" aria-labelledby="experiments"><h2 id="experiments" tabIndex={-1}>Selected work</h2><Gallery /><Work h="h3" /></section>
