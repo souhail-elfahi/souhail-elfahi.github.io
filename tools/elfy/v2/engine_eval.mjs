@@ -57,7 +57,8 @@ function run(history, mode, seedBase) {
 }
 const result = { name, weights: sha(bytes), suite: sha(read(new URL("v2/grounded-elfy.json", accept))), started: new Date().toISOString(), sets: {} };
 const t0 = performance.now();
-for (const [set, cases] of Object.entries({ wiki, elfy, voice, anchor })) {
+const only = (process.env.SETS ?? "wiki,elfy,voice,anchor").split(",");
+for (const [set, cases] of Object.entries({ wiki, elfy, voice, anchor }).filter(([k]) => only.includes(k))) {
   result.sets[set] = cases.map((c, i) => {
     const r = { ...c, raw: run(c.history, "raw", 0), deploy: run(c.history, "deploy", 9137 + i) };
     return r;

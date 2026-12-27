@@ -51,9 +51,9 @@ def main():
         d = json.loads((RUNS / f"{name}.json").read_text(encoding="utf-8"))
         print(f"== {name}  weights {d['weights'][:12]}  {d['seconds']}s")
         for mode in ("raw", "deploy"):
-            w = d["sets"]["wiki"]
-            s = score(w, [c[mode]["text"] for c in w])
-            print(f" {mode:6} wiki  f1 {s['f1']} (en {s['f1_en']} fr {s['f1_fr']}) exact {s['exact']} faithful {s['faithful']} "
+            w = d["sets"].get("wiki")
+            s = score(w, [c[mode]["text"] for c in w]) if w else None
+            if s: print(f" {mode:6} wiki  f1 {s['f1']} (en {s['f1_en']} fr {s['f1_fr']}) exact {s['exact']} faithful {s['faithful']} "
                   f"abstain {s['abstain']} wrongAbstain {s['wrongAbstain']} lang {s['lang']} loop {s['loop']}")
             print(f" {mode:6} elfy  {elfy(d['sets']['elfy'], mode)}")
             print(f" {mode:6} anchor {anchor(d['sets']['anchor'], mode)}")

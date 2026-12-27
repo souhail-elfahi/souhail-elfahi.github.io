@@ -38,6 +38,7 @@ p.add_argument("--replay", type=int, default=6, help="replay windows of 256 toke
 p.add_argument("--freeze", type=int, default=0, help="freeze embeddings and the first N blocks")
 p.add_argument("--examples", type=int, default=0, help="use only the first N training rows (0 = all)")
 p.add_argument("--every", type=int, default=800)
+p.add_argument("--stop", type=int, default=0, help="stop after this step, keeping the full-length LR schedule (fair ablations)")
 p.add_argument("--seed", type=int, default=11)
 a = p.parse_args()
 
@@ -192,7 +193,8 @@ def save_eval(step):
     (OUT / "log.json").write_text(json.dumps(log, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
-for step in range(1, steps + 1):
+last = min(steps, a.stop) if a.stop else steps
+for step in range(1, last + 1):
     lr = a.lr * min(1, step / warm) * (.1 + .9 * .5 * (1 + math.cos(math.pi * step / steps)))
     for g in opt.param_groups:
         g["lr"] = lr
@@ -215,7 +217,7 @@ for step in range(1, steps + 1):
     if step % 100 == 0:
         log["curve"].append([step, round(sum(recent) / len(recent), 4), round(sum(recent_r) / len(recent_r), 4) if recent_r else None])
         recent, recent_r = [], []
-    if step % a.every == 0 or step == steps:
+    if step % a.every == 0 or step == last:
         save_eval(step)
 log["seconds"] = round(time.time() - started, 1)
 log["positions"] = tokens

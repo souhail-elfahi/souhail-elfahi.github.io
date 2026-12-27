@@ -18,15 +18,22 @@ async function load() {
   const bytes = new Uint8Array(parts[0].length + parts[1].length);
   bytes.set(parts[0]);
   bytes.set(parts[1], parts[0].length);
-  return open(bytes.buffer);
+  const model = open(bytes.buffer);
+  // Measure this device once: 8 prompt tokens + 8 generated, greedy.
+  const start = performance.now();
+  let steps = model.encode("Hello, how are you today?").length + 1;
+  for (const _ of model.reply(["Hello, how are you today?"], { n: 8, temperature: 0, penalty: 1 })) steps++;
+  msPerToken = (performance.now() - start) / steps;
+  return model;
 }
+let msPerToken = 0;
 
 self.onmessage = async ({ data }: MessageEvent<VoiceRequest>) => {
   try {
     const elfy = await (pending ??= load());
     if (data.warm) return;
     const { serial, prompt } = data;
-    const text = speak(elfy,prompt);
+    const text = speak(elfy, prompt, Math.random, msPerToken);
     self.postMessage((text ? { serial, text, done: true } : { serial, failed: true }) satisfies VoiceResponse);
   } catch {
     pending = undefined;

@@ -10,6 +10,9 @@ import { search, focusGap } from "./retrieve.ts";
 import type { Reader } from "./reader.ts";
 import type { Prompt } from "./voice/policy.ts";
 import { contact } from "../site.ts";
+import { GROUNDED_VOICE } from "./config.ts";
+import lessonCards from "./lessons.json" with { type: "json" };
+import extraCards from "./extra-lessons.json" with { type: "json" };
 export { recordSpeech } from "./history.ts";
 export { speak } from "./voice/policy.ts";
 type Result = Pick<ReturnType<typeof answer>,"trace"|"details"> & {
@@ -43,6 +46,9 @@ export function compose(input:string,net:Reader,previous?:Dialog):Result {
     return {lang,context:ctx,replies,details:[route],confidence,trace,voice};
   };
   const emit=(route:string,text:string,confidence=1)=>finish(route,[{text}],confidence);
+  // A grounded voice request: the network reads one card and answers; the written reply stays as the fallback.
+  const reading=(title:string,notes:string):Prompt|undefined=>GROUNDED_VOICE && lang!=="darija" && !opts.strict
+    ? {history:[asked],lang,creative:false,long:false,identity:false,notes:`${title}: ${notes}`,question:asked} : undefined;
   const deliver=(route:string,reply:Reply,brief?:string,value?:number|string,confidence=1)=>{
     if(opts.strict) return emit("format/"+route,formatted(opts,asked,q,lang,reply.text,brief,value),confidence);
     return finish(route,[reply],confidence);
@@ -95,12 +101,17 @@ export function compose(input:string,net:Reader,previous?:Dialog):Result {
     if(proof && focusGap(asked,proof.text)) return unstated();
     if(proof) {
       ctx.topics=[proof.note.id]; delete ctx.lesson; delete ctx.concept;
-      return deliver("evidence/"+proof.note.id,proof,undefined,undefined,.95);
+      if(opts.strict) return deliver("evidence/"+proof.note.id,proof,undefined,undefined,.95);
+      return finish("evidence/"+proof.note.id,[proof],.95,null,reading(proof.note.title||proof.note.id,proof.text));
     }
     const concept=lesson(q,ctx,fr);
     if(concept) {
       ctx.lesson=concept.id; ctx.topics=[]; delete ctx.concept;
-      return deliver("lesson/"+concept.id,{text:concept.text,links:[{label:pick("Reference","Référence"),url:concept.url}]},concept.brief,undefined,.93);
+      const reply={text:concept.text,links:[{label:pick("Reference","Référence"),url:concept.url}]};
+      const card=[...lessonCards,...extraCards].find(c=>c.id===concept.id);
+      const plainAsk=!/\b(detail|detailed|long|in depth|step by step|example|exemple|approfondi|formula|formule|critique|corrige|improve)\b/.test(q);
+      if(opts.strict || !card || !plainAsk) return deliver("lesson/"+concept.id,reply,concept.brief,undefined,.93);
+      return finish("lesson/"+concept.id,[reply],.93,null,reading(card.terms[0],(fr?card.fr:card.en).join(" ")));
     }
   }
   if((!ctx.topics.length&&!ctx.concept&&!ctx.lesson && /^(?:can you |could you |please )?(?:explain (?:it|that|this)|what about it|what is it|what s that|and its limits|and its limitations|et ses limites|explique moi ca|what about the project)$/.test(q))||
@@ -120,7 +131,7 @@ export function compose(input:string,net:Reader,previous?:Dialog):Result {
     if(hit && hit.matched>=2 && hit.score>=4.5 && (hit.score>=1.25*hit.second || hit.sameProject && hit.score>=6)) {
       if(focusGap(asked,hit.text)) return unstated();
       ctx.topics=[hit.id];
-      return finish("retrieve/"+hit.id+"/"+hit.facet,[{text:hit.text,source:pick("Published portfolio","Portfolio publié")}],.7);
+      return finish("retrieve/"+hit.id+"/"+hit.facet,[{text:hit.text,source:pick("Published portfolio","Portfolio publié")}],.7,null,reading(hit.id,hit.text));
     }
     if(focusGap(asked,"")) return unstated();
   }

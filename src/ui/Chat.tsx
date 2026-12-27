@@ -29,6 +29,11 @@ const follow = {
   darija: ["Chno sta3mel?", "Chno lmochkil?", "Zid fesser lia"],
   fr: ["Quels outils ?", "Quelles limites ?", "Plus de détails"],
 };
+const reading = {
+  en: "Elfy’s own model, reading the published card. Checked against it word for word.",
+  darija: "Elfy 9rat lfiche. Mt7e99e9 kelma b kelma.",
+  fr: "Le modèle d’Elfy, à partir de la fiche publiée. Vérifié mot à mot.",
+};
 const own = {
   en: "In Elfy’s own words. She can be wrong.",
   darija: "B klam Elfy. Y9der ykoun ghalet.",
@@ -96,7 +101,9 @@ export function Chat({ children }: { children: ReactNode }) {
       const turn = written.current;
       if (data.serial !== serial.current || !turn) return;
       if ("failed" in data) { fallBack(); return; }
-      const reply = { text: data.text, source: own[turn.lang] };
+      // A grounded reading keeps the card's links, so the claim stays checkable.
+      const card = turn.replies[0];
+      const reply = card?.links || card?.source ? { text: data.text, source: reading[turn.lang], links: card.links } : { text: data.text, source: own[turn.lang] };
       replaceLast({ ...turn, context: recordSpeech(turn.context, data.text), replies: [reply] });
       if (data.done) { written.current = null; setWriting(false); setBusy(false); }
     };
