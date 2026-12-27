@@ -91,6 +91,7 @@ export function Chat({ children }: { children: ReactNode }) {
     <div className="talk" ref={box} tabIndex={0} role="log" aria-label={`Conversation with ${MODEL.name}`}>
       {!talking && <div className="greet">
         <p className="big">Hey, I'm {MODEL.name}.</p>
+        <p>Souhail built me from scratch. I’m a 1M-parameter language model. He’s training my 500M+ successor.</p>
         <p>What are you curious about?</p>
       </div>}
       {turns.map((t, i) => <div className="turn" key={i}>
