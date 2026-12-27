@@ -1,0 +1,90 @@
+[
+ {
+  "dir": "finemath",
+  "repo": "HuggingFaceTB/finemath",
+  "revision": "e92b25a616738fe95dc186b64dfb19f9c8525594",
+  "path": "finemath-4plus/train-00000-of-00064.parquet",
+  "bytes": 286267316,
+  "sha256": "5d0b26114b4cf309c82a4ba8f6f45857480b27812e23a46b61b45e8bbed61fe5"
+ },
+ {
+  "dir": "finemath",
+  "repo": "HuggingFaceTB/finemath",
+  "revision": "e92b25a616738fe95dc186b64dfb19f9c8525594",
+  "path": "finemath-4plus/train-00001-of-00064.parquet",
+  "bytes": 288474354,
+  "sha256": "4f38efdb251638c1a71be4ed380119bdd9966b1d6f200f6ff637e4768cc3930c"
+ },
+ {
+  "dir": "python-edu",
+  "repo": "HuggingFaceTB/smollm-corpus",
+  "revision": "3ba9d605774198c5868892d7a8deda78031a781f",
+  "path": "python-edu/train-00000-of-00002.parquet",
+  "bytes": 321933475,
+  "sha256": "36f2f22c267846065b5279ea13109d22f49ee93351fdafd30b24d152c7ce04b1"
+ },
+ {
+  "dir": "gsm8k",
+  "repo": "openai/gsm8k",
+  "revision": "740312add88f781978c0658806c59bc2815b9866",
+  "path": "main/train-00000-of-00001.parquet",
+  "bytes": 2306545,
+  "sha256": "ea82612ea9582142387730c793eb67d3b12849002bc0b7fa6f8efafa7351419d"
+ },
+ {
+  "dir": "french-instruct",
+  "repo": "angeluriot/french_instruct",
+  "revision": "41f66b31f4c22737c36aad174be008b570628942",
+  "path": "dataset.parquet",
+  "bytes": 180582165,
+  "sha256": "4f692e990e5e8d977e6dd79751a9e6aa0453e549c7dbcb252f3d539e7ec878b3"
+ },
+ {
+  "dir": "smoltalk",
+  "repo": "HuggingFaceTB/smoltalk",
+  "revision": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+  "path": "data/smol-constraints/train-00000-of-00001.parquet",
+  "bytes": 16862908,
+  "sha256": "3369eaff911d3511ee21561a3b8607e1acfd773a6ade80f4759490ffdcce7ba4"
+ },
+ {
+  "dir": "smoltalk",
+  "repo": "HuggingFaceTB/smoltalk",
+  "revision": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+  "path": "data/smol-rewrite/train-00000-of-00001.parquet",
+  "bytes": 38927074,
+  "sha256": "12c7df2f0ec53fa35c329c1d10243cbb744bb04b6c52823db8e464835747ccba"
+ },
+ {
+  "dir": "smoltalk",
+  "repo": "HuggingFaceTB/smoltalk",
+  "revision": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+  "path": "data/smol-summarize/train-00000-of-00001.parquet",
+  "bytes": 119245090,
+  "sha256": "6fb82c0cb0b6bc4cc484057b035b59d83da8a32cd675379628bc7d295a139229"
+ },
+ {
+  "dir": "smoltalk",
+  "repo": "HuggingFaceTB/smoltalk",
+  "revision": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+  "path": "data/smol-magpie-ultra/train-00000-of-00006.parquet",
+  "bytes": 232402904,
+  "sha256": "512cb90bf3c8a6772e97c43977d10177b2726118a107eaf8de4797a604e09df8"
+ },
+ {
+  "dir": "fineweb-edu",
+  "repo": "HuggingFaceFW/fineweb-edu",
+  "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+  "path": "sample/10BT/000_00000.parquet",
+  "bytes": 2152819114,
+  "sha256": "b1ba7b2ce4cb5ea6ef42dca40263eabb85f37700d01693a68e9b30a31d78e871"
+ },
+ {
+  "dir": "fineweb-edu",
+  "repo": "HuggingFaceFW/fineweb-edu",
+  "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+  "path": "sample/10BT/001_00000.parquet",
+  "bytes": 2152222432,
+  "sha256": "3fcf2dc69cd52503986276d3d2d26a8c356d0f2ea28a0de4fdbda8cf87755693"
+ }
+]

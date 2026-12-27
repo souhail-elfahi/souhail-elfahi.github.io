@@ -1,0 +1,50 @@
+{
+ "gsm8k": {
+  "docs": 7473,
+  "dropped_contaminated": 0,
+  "train_tokens": 1050726,
+  "valid_tokens": 10711
+ },
+ "french": {
+  "docs": 66868,
+  "dropped_contaminated": 8,
+  "train_tokens": 18754357,
+  "valid_tokens": 193088
+ },
+ "smoltalk": {
+  "docs": 152768,
+  "dropped_contaminated": 2,
+  "train_tokens": 36216460,
+  "valid_tokens": 366277
+ },
+ "reading": {
+  "docs": 130864,
+  "dropped_contaminated": 0,
+  "train_tokens": 27804528,
+  "valid_tokens": 279758
+ },
+ "finemath": {
+  "docs": 72727,
+  "dropped_contaminated": 6,
+  "train_tokens": 120801565,
+  "valid_tokens": 1383207
+ },
+ "frwiki": {
+  "docs": 60606,
+  "dropped_contaminated": 0,
+  "train_tokens": 81008794,
+  "valid_tokens": 811593
+ },
+ "fineweb": {
+  "docs": 169696,
+  "dropped_contaminated": 4,
+  "train_tokens": 200016411,
+  "valid_tokens": 1999666
+ },
+ "python": {
+  "docs": 40077,
+  "dropped_contaminated": 0,
+  "train_tokens": 22361689,
+  "valid_tokens": 214495
+ }
+}
