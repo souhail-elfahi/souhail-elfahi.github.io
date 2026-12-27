@@ -40,6 +40,7 @@ p.add_argument("--examples", type=int, default=0, help="use only the first N tra
 p.add_argument("--every", type=int, default=800)
 p.add_argument("--stop", type=int, default=0, help="stop after this step, keeping the full-length LR schedule (fair ablations)")
 p.add_argument("--seed", type=int, default=11)
+p.add_argument("--data", default="data", help="curriculum directory under elfy-runs/v2")
 a = p.parse_args()
 
 dev = "cuda"
@@ -56,7 +57,7 @@ def sha(path):
 
 
 def rows(split):
-    return [json.loads(l) for l in (V2 / "data" / f"{split}.jsonl").read_text(encoding="utf-8").splitlines()]
+    return [json.loads(l) for l in (V2 / a.data / f"{split}.jsonl").read_text(encoding="utf-8").splitlines()]
 
 
 def prompt_ids(history, budget=420):
@@ -173,7 +174,7 @@ opt = torch.optim.AdamW([{"params": decay, "weight_decay": .01}, {"params": [q f
 rng.shuffle(train)
 steps = math.ceil(len(train) / a.batch)
 warm = min(200, steps // 10)
-log = dict(args=vars(a), base=BASE_SHA, data=json.loads((V2 / "data/manifest.json").read_text(encoding="utf-8"))["splits"],
+log = dict(args=vars(a), base=BASE_SHA, data=json.loads((V2 / a.data / "manifest.json").read_text(encoding="utf-8"))["splits"],
            trainer=sha(__file__), metrics=sha(HERE / "metrics.py"), trainable=sum(q.numel() for q in trainable), steps=steps,
            gpu=torch.cuda.get_device_name(), torch=torch.__version__, curve=[], evals=[])
 started = time.time()

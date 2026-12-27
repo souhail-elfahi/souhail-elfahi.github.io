@@ -44,6 +44,8 @@ const elfy = g.cases.map((c, i) => {
   return { ...c, history: [notes + "\n\nQuestion: " + c.q] };
 });
 
+// Added after the first results (not pre-registered): the production condition, where the site passes ONE retrieved card.
+const elfy1 = g.cases.map(c => ({ ...c, history: [`Notes:\n[1] ${cards[c.cards[0]].title[c.lang]}: ${cards[c.cards[0]][c.lang]}\n\nQuestion: ${c.q}`] }));
 // Ungrounded probes: the two earlier raw suites, unchanged, to detect forgetting.
 const voice = JSON.parse(read(new URL("voice-tests.json", accept), "utf8")).map(v => ({ q: v.text, accept: v.accept, history: [v.text] }));
 const anchor = JSON.parse(read(new URL("docs/elfy/anchor.json", site), "utf8")).map(v => ({ ...v, q: v.history[0] }));
@@ -58,7 +60,7 @@ function run(history, mode, seedBase) {
 const result = { name, weights: sha(bytes), suite: sha(read(new URL("v2/grounded-elfy.json", accept))), started: new Date().toISOString(), sets: {} };
 const t0 = performance.now();
 const only = (process.env.SETS ?? "wiki,elfy,voice,anchor").split(",");
-for (const [set, cases] of Object.entries({ wiki, elfy, voice, anchor }).filter(([k]) => only.includes(k))) {
+for (const [set, cases] of Object.entries({ wiki, elfy, elfy1, voice, anchor }).filter(([k]) => only.includes(k))) {
   result.sets[set] = cases.map((c, i) => {
     const r = { ...c, raw: run(c.history, "raw", 0), deploy: run(c.history, "deploy", 9137 + i) };
     return r;

@@ -5,11 +5,11 @@
 // shownWrong   accepted but misses a criterion: the failure that reaches a visitor
 import { grounded } from "../../../src/llm/voice/policy.ts";
 import { readFileSync as read } from "node:fs";
-const name = process.argv[2];
+const name = process.argv[2], set = process.argv[3] ?? "elfy";
 const d = JSON.parse(read(new URL(`../../../../elfy-runs/v2/eval/${name}.json`, import.meta.url), "utf8"));
 for (const mode of ["raw", "deploy"]) {
   const tally = { en: [0, 0, 0, 0], fr: [0, 0, 0, 0] }, wrong = [];
-  for (const c of d.sets.elfy.filter(c => c.answerable !== false)) {
+  for (const c of d.sets[set].filter(c => c.answerable !== false)) {
     const text = c[mode].text, notes = c.history[0].replace(/^Notes:\n/, "").split("\n\nQuestion: ")[0];
     const shown = grounded(text, { history: [c.q], lang: c.lang, creative: false, long: false, identity: false, notes, question: c.q });
     const right = c.need.every(r => new RegExp(r, "i").test(text));
@@ -18,6 +18,6 @@ for (const mode of ["raw", "deploy"]) {
     if (shown && !right) wrong.push(c.q + " => " + text);
   }
   const f = ([n, s, r, w]) => `shown ${s}/${n}, right ${r}, wrong ${w}`;
-  console.log(name, mode, "EN", f(tally.en), "| FR", f(tally.fr));
+  console.log(name, set, mode, "EN", f(tally.en), "| FR", f(tally.fr));
   for (const w of wrong) console.log("   WRONG", w.slice(0, 200));
 }

@@ -47,3 +47,61 @@ Evaluation sets, all frozen before the first training step:
 - Forgetting: the earlier 18 raw probes (`voice-tests.json`) and 24 anchor probes, unchanged.
 
 Every final number is measured on **int8 exports run by the browser's own JavaScript engine**, so quantization is included.
+
+## 2. v2 results (grounded reading SFT)
+
+Recipe: start from the verified `night/final.pt` (SHA `05b59ee1…`); 57k distinct Wikipedia-lead reading tasks (Simple
+English + French, CC BY-SA, see `DATA-v2.md`); loss on answer tokens only; 6 replay windows of 256 tokens per step drawn
+from the original night chat mixture; AdamW lr 5e-5, batch 16, cosine, 4,125 steps (26 min on the 4 GB laptop GPU).
+Checkpoints every 800 steps, **selected by greedy generation on the validation split**, not by loss.
+
+Validation curve (greedy F1 on answerable, abstention rate on absent-answer items, 160 held-out articles):
+
+| step | 0 | 800 | 1600 | 2400 | 3200 | **4000** | 4125 |
+|---|---|---|---|---|---|---|---|
+| F1 | 0.23 | 0.81 | 0.88 | 0.87 | 0.89 | **0.89** | 0.88 |
+| abstain | 0.09 | 1.00 | 1.00 | 0.97 | 1.00 | **1.00** | 1.00 |
+
+### Ablations (same LR schedule, stopped at step 1600 for a fair comparison)
+
+| run | valid F1 | anchor probes (int8, raw) | Elfy transfer, 2 cards (int8, raw) |
+|---|---|---|---|
+| full model + replay | 0.880 | 11/24 | 22/50 |
+| full model, **no replay** | 0.879 | **4/24** | 19/50 |
+| upper 6 blocks only + replay | 0.703 | — | — |
+
+Replay costs nothing on the task and prevents most forgetting: without it, the free-chat anchor probes fall from 12/24 to
+4/24. Freezing the lower half of the network hurts the task badly (0.70 vs 0.88): reading-and-copying needs the lower
+layers, so "train only the top" is the wrong regularizer here.
+
+### Final int8 numbers through the browser engine (test split, never seen in training or selection)
+
+| | original (deployed) | v2 step 1600 | v2 step 4000 |
+|---|---|---|---|
+| wiki F1 (raw greedy) | 0.21 | — | **0.90** (EN 0.88, FR 0.92) |
+| wiki exact match | 0.00 | — | 0.57 |
+| wiki abstains when the notes lack the answer | 0.03 | — | **1.00** |
+| wiki loops (repeated 4-grams) | 0.48 | — | 0.04 |
+| Elfy cards, 2 cards in notes: correct or correct abstention /50 | 0/50 | 22/50 | 24/50 |
+| Elfy cards, 1 card (production condition, added after the first run, not pre-registered) | 1/50 | 24/50 | (below) |
+| anchor probes, raw greedy | 12/24 | 11/24 | 10/24 |
+| product verifier, 2 cards: answers shown / of which wrong | 0 / 0 | 11 / 2 | 11 / 1 |
+| product verifier, 1 card | — | 8 / **0** | (below) |
+
+"Shown" means the reply passed the production verifier (`grounded()` in `src/llm/voice/policy.ts`: every 3-word span
+copied from the card, no new numbers, same language, no loops) and would have replaced the deterministic card answer.
+
+### What the network actually learned (diagnosis)
+
+- In-distribution, it is a real gain: 0.21 → 0.90 F1 on unseen articles, with abstention and almost no loops.
+- Transfer to Elfy's cards is **partial** (about half), and the failure is specific: v2 abstains whenever the question
+  does not contain the card's title word for word ("What does ridge do?" works, "How do you stop a model memorising?"
+  does not). In the Wikipedia data the subject is almost always named in the question, so it learned a **title-matching
+  shortcut** rather than reading.
+- Copy corruption on rare tokens: occasionally a rare word is replaced ("Sir Edwin statistics"). The verifier catches
+  these, because the corrupted span does not occur in the notes.
+- The two shown-but-wrong replies picked the wrong card (backpropagation question answered from the class-imbalance
+  card). With one card, which is what production supplies, wrong answers shown fell to 0.
+
+v2.1 targets the shortcut: 30% of examples ask about a *property* inside one long passage, with a keyword chosen to occur
+in exactly one sentence, and 10% ask about something absent from a single passage (see `ground_data_v21.py`).

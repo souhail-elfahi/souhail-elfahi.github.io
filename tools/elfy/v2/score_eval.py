@@ -55,8 +55,10 @@ def main():
             s = score(w, [c[mode]["text"] for c in w]) if w else None
             if s: print(f" {mode:6} wiki  f1 {s['f1']} (en {s['f1_en']} fr {s['f1_fr']}) exact {s['exact']} faithful {s['faithful']} "
                   f"abstain {s['abstain']} wrongAbstain {s['wrongAbstain']} lang {s['lang']} loop {s['loop']}")
-            print(f" {mode:6} elfy  {elfy(d['sets']['elfy'], mode)}")
-            print(f" {mode:6} anchor {anchor(d['sets']['anchor'], mode)}")
+            for k in ("elfy", "elfy1"):
+                if k in d["sets"]:
+                    print(f" {mode:6} {k:5} {elfy(d['sets'][k], mode)}")
+            if 'anchor' in d['sets']: print(f" {mode:6} anchor {anchor(d['sets']['anchor'], mode)}")
 
 
 if __name__ == "__main__":
