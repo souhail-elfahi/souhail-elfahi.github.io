@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Elfy answers · Souhail Elfahi</title>
+<style>
+:root{color-scheme:light dark;font:112.5%/1.6 system-ui,sans-serif}body{max-width:39rem;margin:auto;padding:2rem 1.15rem 5rem}h1,h2{line-height:1.15;letter-spacing:-.03em}h1{font-size:clamp(2rem,7vw,3rem);margin:.65em 0}h2{font-size:1.35rem;margin:1.8em 0 .4em}a{color:inherit;text-underline-offset:.2em}dt{font-weight:bold}dd{margin:0 0 1.1em}nav{display:flex;justify-content:space-between;font-size:.9em}section{border-top:1px solid currentColor;margin-top:3rem;padding-top:1rem}
+</style>
+<nav><a href="/">← Souhail Elfahi</a><a href="#fr" lang="fr">Version française ↓</a></nav>
+<main>
+<h1>How Elfy answers</h1>
+<p>Elfy is a small research companion for this portfolio. Ask about missing insurance claims, try a calculation, or compare the limits of two projects. A local router decides how to answer.</p>
+<dl>
+<dt>Chat · 27,534,720 parameters</dt>
+<dd>A 12-layer transformer can write small talk and short creative replies. It works with up to 512 tokens including the answer. The website checks its output before showing it and can fall back to a written reply.</dd>
+<dt>Portfolio reader · 1,000,361 parameters</dt>
+<dd>Trained on 33,069 synthetic questions, it helps select written facts. Direct matches, bilingual teaching notes, tested code examples, and calculation tools handle other questions. A source link points to a reference, never to a live search.</dd>
+<dt><a href="/lab/">Lab</a> · 35,264 parameters</dt>
+<dd>This independent model memorized a short passage so you can change attention and inspect the effect. A larger 500M design remains a proposal without a verified training run.</dd>
+</dl>
+<h2>Training and limits</h2>
+<p>The laptop training logs record about 802 million token positions. These include repeated material from stories, encyclopedia articles, synthetic educational text and dialogues. The original source revisions and redistribution terms are incompletely documented.</p>
+<p>In local regression testing, the earlier system passed 32 of 105 checks. The revised system passed 105 with the same weights. The team used these cases to develop the router. They measure the system on known tasks, and cannot predict performance on new questions. Separate training trials lowered loss on similar examples but still produced unreliable free text.</p>
+<h2>What stays here</h2>
+<p>The browser downloads the models from this site and runs inference locally. The chat uses short-term memory for follow-ups. New chat clears the conversation. Messages do not train the models. Following a reference link opens its destination like any other link.</p>
+<section id="fr" lang="fr">
+<h1>Comment répond Elfy ?</h1>
+<p>Elfy aide à explorer ce portfolio. Son modèle de dialogue de 27 534 720 paramètres peut rédiger de courtes réponses. Son lecteur de 1 000 361 paramètres, entraîné sur 33 069 questions synthétiques, aide à retrouver les faits publiés. Des fiches bilingues, des exemples de code testés et des outils de calcul complètent le système.</p>
+<p>Le <a href="/lab/">Lab</a> utilise son propre modèle de 35 264 paramètres. Le projet de 500 millions reste une proposition. Aucun entraînement de cette taille n’est confirmé.</p>
+<p>Les journaux indiquent environ 802 millions de positions de jetons, répétitions comprises. Les textes viennent notamment de récits, d’encyclopédies et de dialogues pédagogiques. Certaines versions et conditions de redistribution restent à vérifier.</p>
+<p>Sur 105 contrôles locaux connus de l’équipe, le système est passé de 32 à 105 réussites avec les mêmes poids. Ces tests ont guidé les corrections. Ils ne mesurent pas la fiabilité sur des questions inédites. Les nouveaux essais d’entraînement ont encore produit des erreurs en génération libre.</p>
+<p>Les calculs se font dans ton navigateur après téléchargement. L’historique sert aux relances. « New chat » efface la conversation. Les messages ne servent pas à entraîner les modèles.</p>
+</section>
+</main>
+</html>

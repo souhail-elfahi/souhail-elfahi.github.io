@@ -1,0 +1,143 @@
+{
+  "base": "6aed4748aee500408e395d2c329f79a6dc39e710",
+  "sha256": {
+    "story-model/runs/night/pre.pt": "6ea2de618e0f9b31f37017bb8360bc88af8662af4f35ef079494ecaf8e828094",
+    "story-model/runs/night/backup.pt": "198b994e65742670b36ed075fc06ae8c96a5f6b224755d7e9e5430c17a812965",
+    "story-model/runs/night/last.pt": "8dd4436c0702e700bf41c7e9da2d89a4bdc8efb24239a6c28867a7e513be5658",
+    "story-model/runs/night/final.pt": "05b59ee17810b24526192745c4c8a08ac214a809c71c297c535dfa9940bbbe98",
+    "story-model/runs/night/log.jsonl": "8c7488c98488c745610f9329c2e14867489dc19a96808a374365a92768ee78fd",
+    "story-model/tokenizer-elfy.json": "fef921adab66c7fe566dad743b1af1306fa97df4686f3cc35de07b15c2b7aae9",
+    "story-model/model.py": "6019e4c7f2c016408106309ce908e1b43b503ecfcfebf371c8d1049ca19b66a0",
+    "story-model/night/night.py": "2b3fe9763515a8dafb3a8fc7dcb18c0a2819311ae93cdacb17ad0d3e9c625a18",
+    "story-model/prep_elfy.py": "168dcecbe764fa6dd2311e53a5df26fb1c947734e8c8dce033095243883c418b",
+    "elfy-release/src/llm/reader.json": "8d4805489d4cd5b2f8668df42c806b68f875dec24f624f09430faa8015d87444",
+    "elfy-release/src/llm/elfy.bin": "564cd3266b24910f7358035e401de89d5956025ec38c82fff810fe2fe506df6d",
+    "elfy-release/src/llm/voice/elfy-a.bin": "012768c8f10add2a258f7ec3dea905f0eb83d87aa89eec880133f23552b17214",
+    "elfy-release/src/llm/voice/elfy-b.bin": "f49c47d79efa601fb4ff0545ef75b68f462a6ee3b7227287b221d432d747c8c7",
+    "elfy-release/src/data/model.json": "18342e9cd6e08574cdec39b3f3af7a51c10ce951faea6ac521a3f9fb22c1e4e8"
+  },
+  "voice": {
+    "config": {
+      "vocab": 16384,
+      "dim": 384,
+      "layers": 12,
+      "heads": 6,
+      "hidden": 1024,
+      "ctx": 512
+    },
+    "parameters": {
+      "tok": 6291456,
+      "blocks": 21242880,
+      "norm": 384
+    },
+    "total": 27534720,
+    "tensors": 86,
+    "dtype": "torch.float32",
+    "bytes": 28297820,
+    "lastEqualsFinal": true,
+    "tokenizerEqual": true,
+    "step": 52198,
+    "tokens": 801761280,
+    "hours": 10.90011273920533,
+    "exportDifferences": {}
+  },
+  "reader": {
+    "L": 3,
+    "H": 4,
+    "D": 160,
+    "CTX": 16,
+    "maxParts": 24,
+    "params": 1000361,
+    "breakdown": {
+      "tok": 371200,
+      "pos": 2560,
+      "blocks": 619680,
+      "norm": 320,
+      "head": 6601
+    },
+    "examples": 33069,
+    "history": [
+      0.266758,
+      0.027441,
+      0.015396,
+      0.01081,
+      0.00787,
+      0.006301,
+      0.004618,
+      0.003593,
+      0.003015
+    ],
+    "steps": 2331
+  },
+  "lab": {
+    "L": 3,
+    "H": 4,
+    "D": 32,
+    "CTX": 16,
+    "params": 35264,
+    "loss": 0.085,
+    "steps": 2500,
+    "top1": 1.0
+  },
+  "oldTokenFiles": {
+    "chat.bin": 13361460,
+    "chat_valid.bin": 136113,
+    "clean.bin": 10534644,
+    "clean2.bin": 10250919,
+    "clean2_valid.bin": 102937,
+    "clean3.bin": 10264530,
+    "clean3_valid.bin": 103388,
+    "clean_valid.bin": 104361,
+    "cosmo.bin": 293184164,
+    "cosmo_valid.bin": 2954643,
+    "darija.bin": 24193,
+    "darija2.bin": 919669,
+    "extra.bin": 662038,
+    "extra2.bin": 614441,
+    "facts.bin": 833170,
+    "french.bin": 1370567,
+    "guide.bin": 1481596,
+    "guide2.bin": 2315960,
+    "honest.bin": 1399721,
+    "ml.bin": 1068716,
+    "notes.bin": 272512,
+    "persona.bin": 3798819,
+    "persona2.bin": 3566195,
+    "simple.bin": 75595317,
+    "simple_valid.bin": 730841,
+    "skills.bin": 351284,
+    "stories.bin": 541038674,
+    "stories_valid.bin": 5452999,
+    "sums.bin": 1131430,
+    "tales.bin": 898887,
+    "wiki.bin": 180553069,
+    "wiki_valid.bin": 1908132
+  },
+  "trainingHistory": {
+    "chat": {
+      "docs": 70104,
+      "train": 13361460,
+      "valid": 136113
+    },
+    "cosmo": {
+      "docs": 376032,
+      "train": 293184164,
+      "valid": 2954643
+    },
+    "simple": {
+      "docs": 201254,
+      "train": 75595317,
+      "valid": 730841
+    },
+    "stories": {
+      "docs": 2717495,
+      "train": 541038674,
+      "valid": 5452999
+    },
+    "wiki": {
+      "docs": 153838,
+      "train": 180553069,
+      "valid": 1908132
+    }
+  }
+}

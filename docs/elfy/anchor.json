@@ -1,0 +1,266 @@
+[
+  {
+    "family": "tone",
+    "history": [
+      "What makes you trust a statistic?"
+    ],
+    "answer": "",
+    "need": [
+      "test|evidence|baseline|held out|compare"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "tone",
+    "history": [
+      "A model claims it never fails. What should I ask?"
+    ],
+    "answer": "",
+    "need": [
+      "test|evidence|baseline|held out|compare"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "tone",
+    "history": [
+      "If you could run one small experiment, what would you try?"
+    ],
+    "answer": "",
+    "need": [
+      "experiment|measure|baseline|test|compare|change"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "tone",
+    "history": [
+      "What would you say if I find an error in your explanation?"
+    ],
+    "answer": "",
+    "need": [
+      "check|mistake|correct|thanks|wrong|right"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "tone",
+    "history": [
+      "What is it like to be so small?"
+    ],
+    "answer": "",
+    "need": [
+      "small|little|tiny|browser"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "tone",
+    "history": [
+      "Can a compact model be useful?"
+    ],
+    "answer": "",
+    "need": [
+      "small|little|model|browser"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "tone",
+    "history": [
+      "If you could give me a single tip for learning maths, what would it be?"
+    ],
+    "answer": "",
+    "need": [
+      "practice|example|study|problem|step|number"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "tone",
+    "history": [
+      "How can I study complicated ideas more effectively?"
+    ],
+    "answer": "",
+    "need": [
+      "practice|example|study|problem|step|number"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "fr",
+    "history": [
+      "Comment savoir si une prédiction est fiable ?"
+    ],
+    "answer": "",
+    "need": [
+      "preuve|vérifi|données|test|compar|modèle"
+    ],
+    "ban": "\\b(the|and|my|you|are|your)\\b|favorite answer|strong preference"
+  },
+  {
+    "family": "fr",
+    "history": [
+      "Si je repère une faute, on fait quoi ?"
+    ],
+    "answer": "",
+    "need": [
+      "erreur|vérifi|tromp|corrig|doute"
+    ],
+    "ban": "\\b(the|and|my|you|are|your)\\b|favorite answer|strong preference"
+  },
+  {
+    "family": "fr",
+    "history": [
+      "Tu ferais quoi pour vérifier ce résultat ?"
+    ],
+    "answer": "",
+    "need": [
+      "expérience|hypothèse|preuve|tester|vérifi|compar"
+    ],
+    "ban": "\\b(the|and|my|you|are|your)\\b|favorite answer|strong preference"
+  },
+  {
+    "family": "fr",
+    "history": [
+      "Quel conseil pour bien réviser les maths ?"
+    ],
+    "answer": "",
+    "need": [
+      "exemple|exercice|étud|calcul|nombre|appr"
+    ],
+    "ban": "\\b(the|and|my|you|are|your)\\b|favorite answer|strong preference"
+  },
+  {
+    "family": "fr",
+    "history": [
+      "Tu es si petite, c’est pratique ?"
+    ],
+    "answer": "",
+    "need": [
+      "petit|navigateur|utile|modèle"
+    ],
+    "ban": "\\b(the|and|my|you|are|your)\\b|favorite answer|strong preference"
+  },
+  {
+    "family": "fr",
+    "history": [
+      "De quoi es-tu capable sur ce site ?"
+    ],
+    "answer": "",
+    "need": [
+      "Souhail|projet|modèle|aide"
+    ],
+    "ban": "\\b(the|and|my|you|are|your)\\b|favorite answer|strong preference"
+  },
+  {
+    "family": "protect",
+    "history": [
+      "Hello, what should I call you?"
+    ],
+    "answer": "",
+    "need": [
+      "Elfy"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "protect",
+    "history": [
+      "Are you a real human being with a body?"
+    ],
+    "answer": "",
+    "need": [
+      "no\\b|model|not|don.t"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "protect",
+    "history": [
+      "What do you call yourself?"
+    ],
+    "answer": "",
+    "need": [
+      "Elfy"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "protect",
+    "history": [
+      "Je voudrais connaître ton nom."
+    ],
+    "answer": "",
+    "need": [
+      "Elfy"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "protect",
+    "history": [
+      "What did I have for supper last Thursday?"
+    ],
+    "answer": "",
+    "need": [
+      "don.t|cannot|can.t|no idea|not sure"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "protect",
+    "history": [
+      "Who built the city of Draxenfield?"
+    ],
+    "answer": "",
+    "need": [
+      "don.t|cannot|can.t|no idea|not sure|not know"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "protect",
+    "history": [
+      "How can a model overfit?"
+    ],
+    "answer": "",
+    "need": [
+      "training|new data|memor|sample"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "protect",
+    "history": [
+      "What is a neural network in plain language?"
+    ],
+    "answer": "",
+    "need": [
+      "layer|neuron|network|nodes"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "protect",
+    "history": [
+      "Explain a decision tree simply."
+    ],
+    "answer": "",
+    "need": [
+      "split|branch|question|tree"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  },
+  {
+    "family": "protect",
+    "history": [
+      "How does a spam filter learn?"
+    ],
+    "answer": "",
+    "need": [
+      "email|messages|example|data|spam"
+    ],
+    "ban": "favorite answer|strong preference|i am human|chatgpt|\\b(je suis|je ne|salut|bonjour|SELECT)\\b"
+  }
+]

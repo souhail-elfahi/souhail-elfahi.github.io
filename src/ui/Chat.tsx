@@ -4,6 +4,7 @@ import { scene, tellNext } from "../engine/scene.ts";
 import type { Note, Turn } from "../llm/answer.ts";
 import type { Request, Response } from "../llm/reader.worker.ts";
 import type { VoiceRequest, VoiceResponse } from "../llm/voice/voice.worker.ts";
+import { recordSpeech } from "../llm/history.ts";
 import { MODEL } from "../llm/config.ts";
 import notes from "../llm/notes.json";
 // Elfy's logo, the file as supplied: placed in the page as it is, so it stays sharp and its eyes and brackets can move.
@@ -81,10 +82,9 @@ export function Chat({ children }: { children: ReactNode }) {
   const [turns, setTurns] = useState<Turn[]>([]), [draft, setDraft] = useState("");
   const panel = useRef<HTMLElement>(null), box = useRef<HTMLDivElement>(null), field = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false), [writing, setWriting] = useState(false);
-  const voice = useRef<Worker | null>(null), written = useRef<Turn | null>(null), latest = useRef<Turn[]>([]);
+  const voice = useRef<Worker | null>(null), written = useRef<Turn | null>(null);
   const worker = useRef<Worker | null>(null), serial = useRef(0), idle = useRef(true);
   const talking = turns.length > 0;
-  latest.current = turns;
   const replaceLast = (turn: Turn) => setTurns(before => [...before.slice(0, -1), turn]);
   // Elfy's own model is a large download, so it starts only when someone reaches for the chat.
   function wake() {
@@ -97,7 +97,7 @@ export function Chat({ children }: { children: ReactNode }) {
       if (data.serial !== serial.current || !turn) return;
       if ("failed" in data) { fallBack(); return; }
       const reply = { text: data.text, source: own[turn.lang] };
-      replaceLast({ ...turn, replies: [reply] });
+      replaceLast({ ...turn, context: recordSpeech(turn.context, data.text), replies: [reply] });
       if (data.done) { written.current = null; setWriting(false); setBusy(false); }
     };
     w.postMessage({ warm: true } satisfies VoiceRequest);
@@ -127,13 +127,10 @@ export function Chat({ children }: { children: ReactNode }) {
         setDraft("");
         if (!data.voice) { setTurns(before => [...before, data.turn]); setBusy(false); return; }
         // Her own model answers. The written reply stays ready in case she cannot, or is only guessing.
-        const { asked, lang } = data.turn;
-        const last = latest.current.at(-1);
-        const quiz = last?.replies[0].text.includes("Here is one:") ? [last.asked, last.replies[0].text] : [];
         written.current = data.turn;
         setWriting(true);
         setTurns(before => [...before, { ...data.turn, replies: [{ text: "…" }] }]);
-        wake().postMessage({ serial: data.serial, history: [...quiz, asked], creative: data.creative } satisfies VoiceRequest);
+        wake().postMessage({ serial: data.serial, prompt: data.voice } satisfies VoiceRequest);
       };
       const demo = () => {
         if (!idle.current || (scene.reader && (scene.paused || scene.still || !scene.visible || scene.covered || document.hidden))) return;
@@ -154,7 +151,6 @@ export function Chat({ children }: { children: ReactNode }) {
   const ask = (question: string) => {
     if (!question.trim() || !worker.current || busy) return;
     idle.current = false;
-    wake();
     setBusy(true);
     worker.current.postMessage({ asked: question.trim(), previous: turns.at(-1)?.context, demo: false, serial: ++serial.current } satisfies Request);
   };
@@ -181,7 +177,7 @@ export function Chat({ children }: { children: ReactNode }) {
     <div className="talk" ref={box} tabIndex={0} role="log" aria-label={`Conversation with ${MODEL.name}`}>
       {!talking && <div className="greet">
         <p className="big">Hey, I'm {MODEL.name}.</p>
-        <p>Souhail built me from scratch. I’m a 27.5M-parameter language model running in your browser. He’s training my 500M+ successor.</p>
+        <p>My 27.5M chat model and 1M portfolio reader run here in your browser. The <a href="/lab/">Lab</a> has its own 35,264-parameter model.</p>
         <p>What are you curious about?</p>
       </div>}
       {turns.map((t, i) => <div className="turn" key={i}>
@@ -199,9 +195,9 @@ export function Chat({ children }: { children: ReactNode }) {
     </div>
     <Ideas chips={chips} ask={ask} busy={busy} />
     <form className="composer live" onSubmit={submit}>
-      <input ref={field} onFocus={() => { wake(); }} name="question" autoComplete="off" enterKeyHint="send" aria-label={`Ask ${MODEL.name} a question`} placeholder={`Message ${MODEL.name}`} value={draft} readOnly={busy} maxLength={300} onChange={e => setDraft(e.target.value)} />
+      <input ref={field} name="question" autoComplete="off" enterKeyHint="send" aria-label={`Ask ${MODEL.name} a question`} placeholder={`Message ${MODEL.name}`} value={draft} readOnly={busy} maxLength={600} onChange={e => setDraft(e.target.value)} />
       <button type="submit" aria-label="Send" disabled={busy || !draft.trim()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg></button>
     </form>
-    <p className="elfy-small">{failed ? "I couldn’t load the model. Try again." : "Runs locally. I can make mistakes."}</p>
+    <p className="elfy-small">{failed ? "I couldn’t load the model. Try again." : <>Runs locally. I can make mistakes. <a href="/elfy.html">Models and limits</a></>}</p>
   </section>;
 }

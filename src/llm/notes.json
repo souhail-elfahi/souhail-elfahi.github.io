@@ -19,15 +19,15 @@
     "id": "elfy",
     "title": "Elfy",
     "link": "",
-    "en": "I’m Elfy, the guide to Souhail’s work. Souhail trained my 27.5M-parameter transformer from scratch, and it chats in your browser. Facts about his work come from written notes, picked by a smaller reader of {params} parameters. My weights stay fixed while we chat. Training isn't finished on Souhail’s separate 500M model. The Lab uses a different, much smaller transformer.",
-    "darija": "Ana Elfy, kan3awnek tfhem khdma dyal Souhail. Souhail drreb transformer dyali fih 27.5M paramètres mn zéro, w kayhder f navigateur dyalek. Lma3loumat 3la khdmto jayin mn notes mktoubin. Lmodèle dyal 500M mazal kayt3ellem. Le Lab fih modèle akhor sghir.",
+    "en": "I’m Elfy, the guide to Souhail’s work. My 27.5M-parameter transformer chats in your browser. A smaller reader with {params} parameters helps select published facts. My weights stay fixed while we chat. A 500M model is a proposal without a verified training run. The Lab uses a different, much smaller transformer.",
+    "darija": "Ana Elfy, kan3awnek tfhem khdma dyal Souhail. Transformer dyali fih 27.5M paramètres, w kayhder f navigateur dyalek. Lma3loumat 3la khdmto jayin mn notes mktoubin. Le Lab fih modèle akhor sghir.",
     "chip": "About Elfy",
     "ask": {
       "en": "Who are you?",
       "darija": "chkoun nta?",
       "fr": "Qui es-tu ?"
     },
-    "fr": "Je suis Elfy, le guide de ce site. Souhail a entraîné de zéro mon transformer de 27,5 millions de paramètres, qui discute dans votre navigateur. Les faits sur son travail viennent de notes écrites. Le modèle de 500 millions de paramètres est encore en cours d’entraînement. Le Lab utilise un autre modèle, beaucoup plus petit."
+    "fr": "Je suis Elfy, le guide de ce site. Mon transformer de 27,5 millions de paramètres discute dans ton navigateur. Un lecteur de {params} paramètres aide à choisir les faits publiés. Le modèle de 500 millions reste une proposition sans entraînement vérifié. Le Lab utilise un autre modèle, beaucoup plus petit."
   },
   {
     "id": "train",

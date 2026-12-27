@@ -1,12 +1,13 @@
 // One local download. Messages, neural activations and conversation state never leave this page.
 import url from "./elfy.bin?url";
-import { localAnswer, portfolioAnswer, type answer, type Context, type Turn } from "./answer.ts";
+import type { answer, Context, Turn } from "./answer.ts";
 import { loadReader, type Reader } from "./reader.ts";
-import { forVoice, isCreative } from "./voice/route.ts";
+import { compose } from "./companion.ts";
+import type { Prompt } from "./voice/policy.ts";
 
 export type Request = { asked: string; previous?: Context; demo: boolean; serial: number };
 export type Response = { serial: number; demo: boolean } &
-  ({ turn: Turn; trace: ReturnType<typeof answer>["trace"]; calculator: boolean; voice: boolean; creative: boolean } | { error: true });
+  ({ turn: Turn; trace: ReturnType<typeof answer>["trace"]; calculator: boolean; voice?: Prompt } | { error: true });
 let pending: Promise<Reader> | undefined;
 async function load() {
   const response = await fetch(url);
@@ -16,9 +17,8 @@ async function load() {
 self.onmessage = async ({ data }: MessageEvent<Request>) => {
   const { serial, demo, asked, previous } = data;
   try {
-    const result = localAnswer(asked, previous) ?? portfolioAnswer(asked, await (pending ??= load()), previous);
-    const { trace, replies, lang, context, details } = result;
-    self.postMessage({ serial, demo, trace, calculator: details.includes("calculator"), voice: forVoice(asked, result), creative: isCreative(asked), turn: { asked, replies, lang, context } } satisfies Response);
+    const { trace, replies, lang, context, details, voice } = compose(asked, await (pending ??= load()), previous);
+    self.postMessage({ serial, demo, trace, calculator: details.includes("calculator"), voice, turn: { asked, replies, lang, context } } satisfies Response);
   } catch {
     pending = undefined;
     self.postMessage({ serial, demo, error: true } satisfies Response);

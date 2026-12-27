@@ -1,0 +1,313 @@
+[
+  {
+    "id": "overfit",
+    "terms": [
+      "overfitting",
+      "overfit",
+      "over fitting",
+      "surapprentissage",
+      "sur apprentissage",
+      "overfiting",
+      "overfittng"
+    ],
+    "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+    "en": [
+      "Overfitting means learning quirks of the training data that fail on new examples.",
+      "A perfect rehearsal can hide a poor performance on an unseen test.",
+      "Suppose every cat photo in training shows a sofa. A classifier might miss cats outdoors because it learned the background.",
+      "A common mistake is to keep tuning on the test set. Try a simpler model or stronger regularization, select it on validation data, then evaluate once on an untouched sample.",
+      "Memorizes training quirks, generalizes poorly."
+    ],
+    "fr": [
+      "Le surapprentissage survient quand on apprend des particularités des données d’entraînement qui se généralisent mal aux nouveaux exemples.",
+      "Un score parfait à l’entraînement peut masquer un échec au test.",
+      "Imagine que tous les chats d’entraînement soient sur un canapé. Le classifieur risque de rater les chats dehors en se fiant au décor.",
+      "Évite les réglages successifs sur le test. Choisis la complexité par validation puis évalue une fois sur des données intactes.",
+      "Mémoriser sans savoir bien généraliser."
+    ]
+  },
+  {
+    "id": "ml",
+    "terms": [
+      "machine learning",
+      "apprentissage automatique",
+      "apprentissage machine",
+      "machin learning",
+      "machine learnng",
+      "ml"
+    ],
+    "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+    "en": [
+      "Machine learning fits patterns from data to make predictions or decisions on new examples.",
+      "Examples shape the rule.",
+      "A spam filter learns from messages labeled spam or legitimate.",
+      "Avoid measuring performance on those same messages. Test on newer mail.",
+      "Learning useful patterns from data."
+    ],
+    "fr": [
+      "L’apprentissage automatique déduit des règles à partir de données pour traiter de nouveaux exemples.",
+      "Les exemples guident la règle.",
+      "Un filtre antispam apprend sur des messages étiquetés.",
+      "Pour une évaluation honnête, teste le filtre sur des messages plus récents.",
+      "Apprendre des régularités par l’exemple."
+    ]
+  },
+  {
+    "id": "p",
+    "terms": [
+      "p value",
+      "p values",
+      "pvalue",
+      "p valeur",
+      "valeur p",
+      "valeur de p",
+      "probability under the null",
+      "significativite statistique"
+    ],
+    "url": "https://www.itl.nist.gov/div898/handbook/prc/section1/prc131.htm",
+    "en": [
+      "Under the null hypothesis and the test assumptions, a p-value is the probability of a test statistic at least as extreme as the one observed.",
+      "Ask how surprising this result would be if the null held.",
+      "In a two-sided test, p = 0.03 means outcomes this extreme in either direction would occur about 3% of the time under the null.",
+      "It does not give the probability that the null is true or measure the size of the effect.",
+      "Tail probability under the null."
+    ],
+    "fr": [
+      "Sous l’hypothèse nulle et les conditions du test, la p-valeur est la probabilité d’une statistique au moins aussi extrême que celle observée.",
+      "Le résultat serait-il surprenant si l’hypothèse nulle était vraie ?",
+      "Dans un test bilatéral, p = 0,03 correspond à 3 % de résultats aussi extrêmes ou davantage sous l’hypothèse nulle.",
+      "Ce n’est ni la probabilité que l’hypothèse nulle soit vraie ni la taille de l’effet.",
+      "Probabilité extrême sous hypothèse nulle."
+    ]
+  },
+  {
+    "id": "attention",
+    "terms": [
+      "attention",
+      "self attention",
+      "auto attention",
+      "attention mechanism",
+      "mecanisme d attention",
+      "scaled dot product"
+    ],
+    "url": "https://d2l.ai/chapter_attention/attention-scoring.html",
+    "en": [
+      "Attention lets each token combine other positions using similarity scores converted into weights.",
+      "A query scores keys and the resulting weights blend their values.",
+      "In ‘Mira zipped her coat’, ‘her’ can give more weight to ‘Mira’ than to ‘zipped’.",
+      "A large weight alone does not establish a causal explanation. Try an intervention in the Lab.",
+      "Tokens exchange information through weights."
+    ],
+    "fr": [
+      "L’attention permet à chaque jeton de combiner les informations d’autres positions avec des poids issus de scores de similarité.",
+      "Une requête compare les clés et pondère les valeurs.",
+      "Dans « Mira ferme son manteau », « son » peut donner plus de poids à « Mira » qu’à « ferme ».",
+      "Un poids élevé ne prouve pas une cause. Essaie une intervention dans le Lab.",
+      "Les jetons pondèrent leur contexte."
+    ],
+    "formula": "softmax(QKᵀ/√d) V"
+  },
+  {
+    "id": "ovb",
+    "terms": [
+      "omitted variable bias",
+      "omitted variables",
+      "biais de variable omise",
+      "biais de variables omises",
+      "variable omise",
+      "missing confounder"
+    ],
+    "url": "https://www.econometrics-with-r.org/6.1-omitted-variable-bias.html",
+    "en": [
+      "Omitted variable bias arises when a missing determinant of the outcome is correlated with the included regressor, conditional on the other controls.",
+      "The fitted slope absorbs part of another effect.",
+      "If larger flats also have better locations, leaving location out can inflate the estimated rent premium per square metre.",
+      "A larger sample alone will not remove this bias. Draw the causal assumptions before adding controls.",
+      "Missing correlated causes distort slopes."
+    ],
+    "fr": [
+      "Le biais de variable omise apparaît lorsqu’un déterminant absent du résultat est corrélé au régresseur inclus, à contrôles donnés.",
+      "La pente estimée absorbe une partie d’un autre effet.",
+      "Si les grands logements sont mieux situés, omettre le quartier peut gonfler l’effet estimé de la surface sur le loyer.",
+      "Augmenter la taille de l’échantillon ne corrige pas ce biais. Explicite les hypothèses avant de choisir les contrôles.",
+      "Facteur omis corrélé, pente biaisée."
+    ]
+  },
+  {
+    "id": "iv",
+    "terms": [
+      "endogeneity",
+      "endogeneite",
+      "instrumental variable",
+      "instrumental variables",
+      "variables instrumentales",
+      "variable instrumentale",
+      "2sls"
+    ],
+    "url": "https://www.econometrics-with-r.org/12.1-TIVEWASRAASI.html",
+    "en": [
+      "Endogeneity means a regressor is correlated with the structural error. A valid instrument predicts that regressor and is uncorrelated with the error.",
+      "Use only variation attributed to the instrument.",
+      "A randomized invitation can shift participation in a training course. To estimate its effect, the invitation must affect earnings only via participation.",
+      "A strong first stage alone cannot establish exclusion.",
+      "Instruments isolate plausibly exogenous variation."
+    ],
+    "fr": [
+      "L’endogénéité signifie qu’un régresseur est corrélé à l’erreur structurelle. Une variable instrumentale valide prédit ce régresseur et reste non corrélée à l’erreur.",
+      "On exploite la variation due à l’instrument.",
+      "Une invitation aléatoire peut modifier la participation à une formation. Elle doit agir sur le revenu uniquement par la participation.",
+      "Une première étape forte ne suffit pas à démontrer l’exclusion.",
+      "L’instrument isole une variation exogène."
+    ]
+  },
+  {
+    "id": "leak",
+    "terms": [
+      "data leakage",
+      "target leakage",
+      "fuite de donnees",
+      "fuite de cible",
+      "test set leakage",
+      "leakage"
+    ],
+    "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+    "en": [
+      "Data leakage brings information into training or evaluation that would be unavailable at prediction time.",
+      "It lets the future slip into the past and inflates the test score.",
+      "For example, fitting a scaler on the whole dataset lets the test distribution influence training.",
+      "Split first and fit every learned transformation inside each training fold. Audit timestamps too.",
+      "Future evidence contaminates training results."
+    ],
+    "fr": [
+      "Une fuite de données introduit dans l’entraînement ou l’évaluation une information indisponible au moment de la prédiction.",
+      "Le futur contamine le passé et le score de test paraît trop bon.",
+      "Par exemple, normaliser avant la séparation laisse les données de test influencer l’entraînement.",
+      "Sépare d’abord les données et ajuste chaque transformation dans le pli d’entraînement. Vérifie aussi les dates.",
+      "Le futur contamine les prédictions."
+    ]
+  },
+  {
+    "id": "bp",
+    "terms": [
+      "backpropagation",
+      "back propagation",
+      "retropropagation",
+      "retro propagation",
+      "backprop",
+      "regle de la chaine"
+    ],
+    "url": "https://d2l.ai/chapter_multilayer-perceptrons/backprop.html",
+    "en": [
+      "Backpropagation computes gradients of the loss by applying the chain rule backward through the network.",
+      "Each layer passes back its contribution to the change in loss.",
+      "If y = 2x and loss = y², the gradient with respect to x is 2y × 2 = 8x.",
+      "The optimizer uses the gradients to change weights. Computing them is a separate step.",
+      "Gradients flow backward through layers."
+    ],
+    "fr": [
+      "La rétropropagation calcule les gradients de la perte en appliquant la règle de la chaîne en sens inverse à travers les couches.",
+      "Chaque couche transmet sa contribution à la variation de la perte.",
+      "Si y = 2x et la perte vaut y², le gradient par rapport à x vaut 2y × 2 = 8x.",
+      "L’optimiseur utilise ensuite ces gradients pour modifier les poids. Le calcul du gradient est une étape distincte.",
+      "Les gradients remontent les couches."
+    ]
+  },
+  {
+    "id": "cv",
+    "terms": [
+      "cross validation",
+      "validation croisee",
+      "k fold",
+      "k folds",
+      "out of sample evaluation"
+    ],
+    "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+    "en": [
+      "Cross-validation estimates performance by repeatedly holding out part of the training data.",
+      "Rotate the role of validation across folds.",
+      "With five folds, train on four and score on the fifth, rotating five times.",
+      "Keep the final test separate. Respect time order and grouped subjects when splitting.",
+      "Rotate held-out folds, average scores."
+    ],
+    "fr": [
+      "La validation croisée estime la performance en mettant à tour de rôle une partie des données d’entraînement de côté.",
+      "Chaque pli sert une fois à la validation.",
+      "Avec cinq plis, ajuste sur quatre et évalue sur le cinquième, puis fais tourner les rôles.",
+      "Garde le test final séparé. Respecte l’ordre temporel et les groupes de sujets.",
+      "Alterner les plis, moyenner l’évaluation."
+    ]
+  },
+  {
+    "id": "sql",
+    "terms": [
+      "group by",
+      "having",
+      "sql aggregation",
+      "agregation sql"
+    ],
+    "url": "https://www.postgresql.org/docs/current/tutorial-agg.html",
+    "en": [
+      "GROUP BY forms groups of rows, and HAVING filters the groups after aggregation.",
+      "Think of a subtotal per key.",
+      "You can total orders by customer and keep only customers whose total exceeds a threshold.",
+      "WHERE filters rows before grouping. COUNT(column) skips nulls.",
+      "Group rows, filter aggregated results."
+    ],
+    "fr": [
+      "GROUP BY rassemble les lignes par clé et HAVING filtre les groupes après agrégation.",
+      "Imagine un sous-total par clé.",
+      "On peut additionner les commandes par client et garder les totaux supérieurs à un seuil.",
+      "WHERE filtre les lignes avant regroupement. COUNT(colonne) ignore les valeurs nulles.",
+      "Regrouper, puis filtrer les agrégats."
+    ]
+  },
+  {
+    "id": "set",
+    "terms": [
+      "python set",
+      "python sets",
+      "ensemble python",
+      "ensembles python",
+      "hashable items"
+    ],
+    "url": "https://docs.python.org/3/tutorial/datastructures.html",
+    "en": [
+      "A Python set stores distinct hashable objects.",
+      "Membership testing ignores repetition.",
+      "Repeated numbers collapse to one entry when building a set.",
+      "Do not rely on iteration order. Use dictionary keys when insertion order matters.",
+      "Sets retain distinct hashable objects."
+    ],
+    "fr": [
+      "Un ensemble Python conserve des objets hachables distincts.",
+      "Les répétitions disparaissent lors du test d’appartenance.",
+      "Des nombres répétés deviennent une seule entrée dans un ensemble.",
+      "Ne dépends pas de l’ordre d’itération. Les clés d’un dictionnaire préservent l’ordre d’insertion.",
+      "Un ensemble élimine les répétitions."
+    ]
+  },
+  {
+    "id": "etl",
+    "terms": [
+      "etl",
+      "extract transform load",
+      "data engineering pipeline",
+      "pipeline de donnees"
+    ],
+    "url": "/projects/fremtpl2-insurance/",
+    "en": [
+      "ETL extracts data, transforms it into a consistent shape, then loads it into a destination.",
+      "Each stage has a contract you can test.",
+      "For insurance, match claims to policies and validate totals before pricing.",
+      "A join on a nonunique key can silently multiply amounts. Check row counts and sums.",
+      "Extract, transform, then load data."
+    ],
+    "fr": [
+      "Un flux ETL extrait les données, les transforme selon un schéma commun puis les charge dans une destination.",
+      "Chaque étape a des règles vérifiables.",
+      "En assurance, rapproche les sinistres des contrats et vérifie les totaux avant tarification.",
+      "Une jointure sur une clé non unique peut multiplier les montants. Vérifie les lignes et les sommes.",
+      "Extraire, transformer, charger les données."
+    ]
+  }
+]

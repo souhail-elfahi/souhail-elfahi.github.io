@@ -1,0 +1,234 @@
+[
+  {
+    "id": "regularization",
+    "terms": [
+      "regularization",
+      "regularisation",
+      "coefficient penalty",
+      "penalisation des coefficients"
+    ],
+    "url": "https://scikit-learn.org/stable/modules/linear_model.html",
+    "en": [
+      "Regularization discourages overly flexible fits. A common objective is training loss plus λ times a penalty on the weights.",
+      "An extra wrinkle in a fitted curve has to earn its keep on fresh data.",
+      "Fit a polynomial to twelve points. Increase the penalty and compare validation errors across several splits.",
+      "Too much shrinkage can erase a real trend. Choose λ using validation data and keep the final test separate.",
+      "Penalize complexity to improve generalization."
+    ],
+    "fr": [
+      "La régularisation limite la souplesse du modèle. On peut minimiser la perte d’entraînement plus λ fois une pénalité sur les poids.",
+      "Chaque détour de la courbe doit se justifier sur de nouvelles données.",
+      "Ajuste un polynôme sur douze points. Augmente la pénalité et compare les erreurs sur plusieurs découpages de validation.",
+      "Une pénalité excessive peut effacer une vraie tendance. Choisis λ sur la validation et réserve le test pour la fin.",
+      "Pénaliser la complexité pour généraliser."
+    ]
+  },
+  {
+    "id": "ridgeTheory",
+    "terms": [
+      "ridge regression",
+      "regression ridge",
+      "l2 regularization",
+      "penalite l2",
+      "ridge penalty"
+    ],
+    "url": "https://scikit-learn.org/stable/modules/linear_model.html",
+    "en": [
+      "Ridge regression adds λΣβⱼ² to the sum of squared residuals. Doubling a coefficient quadruples its penalty.",
+      "It discourages large coefficients, especially useful when several inputs carry similar information.",
+      "With two nearly identical temperature sensors, ridge can share their influence instead of assigning large opposing weights.",
+      "Standardize features first when their scales differ. Ridge generally keeps predictors and cannot identify causal effects by itself.",
+      "Squared penalties shrink regression coefficients."
+    ],
+    "fr": [
+      "La régression ridge ajoute λΣβⱼ² à la somme des résidus au carré. Doubler un coefficient quadruple sa pénalité.",
+      "Elle freine les grands coefficients, particulièrement quand plusieurs variables apportent la même information.",
+      "Avec deux capteurs de température presque identiques, ridge peut répartir leur influence et éviter des poids opposés énormes.",
+      "Standardise les variables si leurs échelles diffèrent. Ridge conserve généralement les variables et ne démontre aucune causalité à lui seul.",
+      "Ridge réduit les grands coefficients."
+    ]
+  },
+  {
+    "id": "lassoTheory",
+    "terms": [
+      "lasso regression",
+      "regression lasso",
+      "l1 regularization",
+      "penalite l1",
+      "lasso penalty"
+    ],
+    "url": "https://scikit-learn.org/stable/modules/linear_model.html",
+    "en": [
+      "LASSO adds a penalty proportional to Σ|βⱼ| to the fit criterion. Some fitted coefficients can become exactly zero.",
+      "The sharp corner of the absolute value at zero makes zero a frequent optimum.",
+      "If two sensors tell almost the same story, LASSO may keep one and drop the other.",
+      "Check how often each variable survives resampling. A good prediction score alone cannot certify the selected set.",
+      "Absolute penalties encourage sparse coefficients."
+    ],
+    "fr": [
+      "Le LASSO ajoute une pénalité proportionnelle à Σ|βⱼ| au critère d’ajustement. Certains coefficients peuvent devenir exactement nuls.",
+      "La pointe de la valeur absolue en zéro favorise les solutions nulles.",
+      "Si deux capteurs racontent presque la même histoire, le LASSO peut en retenir un seul.",
+      "Vérifie la fréquence de sélection sur plusieurs rééchantillonnages. Une bonne prédiction ne garantit pas la bonne sélection.",
+      "Le LASSO favorise la parcimonie."
+    ]
+  },
+  {
+    "id": "ci",
+    "terms": [
+      "confidence interval",
+      "confidence intervals",
+      "intervalle de confiance",
+      "intervalles de confiance",
+      "95% ci"
+    ],
+    "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm",
+    "en": [
+      "A 95% confidence interval comes from a procedure that covers the true parameter in 95% of repeated samples under its assumptions.",
+      "Think of repeating the whole survey and drawing a fresh interval each time.",
+      "For a large independent sample with mean 12 and standard error 1, the normal approximation gives 12 ± 1.96, or [10.04, 13.96].",
+      "Coverage describes the procedure. After sampling, this specific interval either covers the fixed parameter or misses it.",
+      "Repeated intervals target long-run coverage."
+    ],
+    "fr": [
+      "Un intervalle de confiance à 95 % vient d’une procédure qui couvre le vrai paramètre dans 95 % des répétitions sous ses hypothèses.",
+      "Imagine qu’on refasse toute l’enquête et qu’on calcule un nouvel intervalle à chaque fois.",
+      "Pour un grand échantillon indépendant de moyenne 12 et d’erreur standard 1, l’approximation normale donne 12 ± 1,96, soit [10,04 ; 13,96].",
+      "La couverture caractérise la procédure. Une fois calculé, cet intervalle contient la valeur fixe ou la manque.",
+      "La couverture caractérise la procédure."
+    ]
+  },
+  {
+    "id": "ols",
+    "terms": [
+      "ordinary least squares",
+      "moindres carres ordinaires",
+      "ols regression",
+      "estimateur mco",
+      "linear regression",
+      "regression lineaire"
+    ],
+    "url": "https://www.econometrics-with-r.org/4.2-estimating-the-coefficients-of-the-linear-regression-model.html",
+    "en": [
+      "Ordinary least squares fits a linear model by minimizing the sum of squared differences between observations and predictions.",
+      "An error twice as large costs four times as much.",
+      "For a line predicting rent from area, the slope gives the fitted change in rent per additional square metre.",
+      "One unusual observation can pull the line toward it. Inspect residuals and influential points before interpreting the slope.",
+      "Minimize the squared prediction errors."
+    ],
+    "fr": [
+      "Les moindres carrés ordinaires ajustent un modèle linéaire en minimisant la somme des écarts au carré entre observations et prédictions.",
+      "Une erreur deux fois plus grande coûte quatre fois plus.",
+      "Si on explique le loyer par la surface, la pente indique la variation ajustée du loyer par mètre carré supplémentaire.",
+      "Une observation atypique peut tirer la droite vers elle. Examine les résidus et les points influents avant d’interpréter la pente.",
+      "Minimiser la somme quadratique résiduelle."
+    ]
+  },
+  {
+    "id": "pr",
+    "terms": [
+      "precision and recall",
+      "precision vs recall",
+      "precision et rappel",
+      "recall and precision",
+      "f1 score",
+      "score f1"
+    ],
+    "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+    "en": [
+      "Precision asks how many alerts are correct. Recall asks how many real cases triggered an alert. F1 is their harmonic mean.",
+      "The denominator changes from all alerts to all actual positives.",
+      "With six correct alerts out of eight and ten real cases, precision is 6/8, recall is 6/10 and F1 is 12/18.",
+      "Choosing a threshold changes both measures. Compare them at operating points that reflect the costs of misses and false alarms.",
+      "Correct alerts versus detected cases."
+    ],
+    "fr": [
+      "La précision mesure la part des alertes correctes. Le rappel mesure la part des vrais cas détectés. F1 est leur moyenne harmonique.",
+      "Le dénominateur passe des alertes émises aux cas réels.",
+      "Avec six alertes justes sur huit et dix vrais cas, la précision vaut 6/8, le rappel 6/10 et F1 vaut 12/18.",
+      "Le choix du seuil modifie ces mesures. Compare les seuils selon le coût des oublis et des fausses alertes.",
+      "Alertes pertinentes et cas détectés."
+    ]
+  },
+  {
+    "id": "imbalance",
+    "terms": [
+      "class imbalance",
+      "imbalanced data",
+      "imbalanced classes",
+      "desequilibre des classes",
+      "classes desequilibrees",
+      "balanced accuracy"
+    ],
+    "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+    "en": [
+      "Class imbalance means some labels occur far less often than others. Overall accuracy can conceal complete failure on a rare class.",
+      "Always guessing the majority earns a deceptively high score.",
+      "If 2 of 200 parcels are lost, predicting every parcel arrives gets 99% accuracy while finding zero lost parcels.",
+      "Inspect the confusion matrix and per-class recall. Balanced accuracy averages recall across classes so each class counts equally.",
+      "Accuracy can hide missed cases."
+    ],
+    "fr": [
+      "Un déséquilibre des classes signifie que certaines étiquettes sont rares. Le taux de bonnes réponses peut masquer un échec total sur ces cas.",
+      "Prédire systématiquement la classe majoritaire peut donner un score trompeur.",
+      "Sur 200 colis dont 2 perdus, prédire que tout arrive donne 99 % de réussite et zéro perte détectée.",
+      "Examine la matrice de confusion et le rappel par classe. L’exactitude équilibrée fait la moyenne des rappels en donnant le même poids à chaque classe.",
+      "Les classes rares peuvent disparaître."
+    ]
+  },
+  {
+    "id": "dl",
+    "terms": [
+      "deep learning",
+      "apprentissage profond",
+      "multilayer perceptron",
+      "perceptron multicouche",
+      "deep neural network",
+      "reseau de neurones profond"
+    ],
+    "url": "https://d2l.ai/chapter_multilayer-perceptrons/mlp.html",
+    "en": [
+      "Deep learning trains several layers of a neural network to build useful representations from simpler ones.",
+      "Each layer transforms the previous layer’s features. Nonlinear functions let the network learn more than one linear map.",
+      "A vision network might combine edges into corners and then window shapes to help recognize houses.",
+      "Stacking affine layers without nonlinearities still gives one affine transformation. More layers alone guarantee little.",
+      "Layers learn increasingly complex features."
+    ],
+    "fr": [
+      "L’apprentissage profond entraîne plusieurs couches d’un réseau de neurones pour construire des représentations à partir de motifs plus simples.",
+      "Chaque couche transforme les caractéristiques précédentes. Les fonctions non linéaires enrichissent les transformations possibles.",
+      "Un réseau de vision peut combiner des bords en coins, puis en fenêtres pour reconnaître des maisons.",
+      "Empiler des transformations affines sans non-linéarité donne encore une transformation affine. La profondeur seule ne garantit rien.",
+      "Chaque couche transforme les représentations."
+    ]
+  },
+  {
+    "id": "transformerTheory",
+    "terms": [
+      "a transformer",
+      "transformer architecture",
+      "transformer model",
+      "transformer neural network",
+      "un transformer",
+      "les transformers",
+      "architecture transformer",
+      "transformer block",
+      "bloc transformer"
+    ],
+    "url": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/transformer.html",
+    "en": [
+      "A transformer processes tokens in blocks that combine attention across positions with a small network applied at each position.",
+      "Attention lets a token draw on context. The next sublayer transforms that information locally.",
+      "In ‘the key to the doors is missing’, a model can use the earlier singular ‘key’ to predict ‘is’ despite the nearby plural ‘doors’.",
+      "Next-token prediction needs a causal mask to hide future tokens. An attention pattern alone cannot prove why a prediction happened.",
+      "Attention mixes information across tokens."
+    ],
+    "fr": [
+      "Un transformer traite des jetons avec des blocs qui combinent attention entre positions et réseau appliqué à chaque position.",
+      "L’attention permet de consulter le contexte. La sous-couche suivante transforme localement ce résultat.",
+      "Dans « la clé des portes est perdue », le modèle peut utiliser « clé » pour prédire « est » malgré le pluriel « portes ».",
+      "Pour prédire le prochain jeton, un masque causal cache la suite. Les poids d’attention seuls ne prouvent pas la cause d’une prédiction.",
+      "L’attention relie les différents jetons."
+    ]
+  }
+]

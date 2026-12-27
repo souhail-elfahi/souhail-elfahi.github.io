@@ -56,7 +56,8 @@ test("each topic button finds its own note, in all three languages", () => {
 
 test("no answer passes the lab model off as Elfy or claims a finished model", () => {
   const elfy = notes.find(n => n.id === "elfy");
-  assert.match(elfy.en, /Training isn't finished/);
+  assert.match(elfy.en, /proposal without a verified training run/);
+  assert.doesNotMatch(JSON.stringify(elfy), /unfinished|is training|en cours d’entraînement|mazal kayt3ellem/);
   assert.match(elfy.en, /different, much smaller transformer/);
 });
 

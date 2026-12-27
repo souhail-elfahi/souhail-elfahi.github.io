@@ -3,13 +3,10 @@
 import first from "./elfy-a.bin?url";
 import second from "./elfy-b.bin?url";
 import { open, type Elfy } from "./engine.js";
+import { speak, type Prompt } from "./policy.ts";
 
-export type VoiceRequest = { warm: true } | { warm?: false; serial: number; history: string[]; creative: boolean };
+export type VoiceRequest = { warm: true } | { warm?: false; serial: number; prompt: Prompt };
 export type VoiceResponse = { serial: number } & ({ text: string; done: boolean } | { failed: true });
-
-// Below this average log-probability over her first words she is guessing, and the written reply
-// is shown instead. Measured on the released weights: her solid answers sit above -0.2.
-const SURE = -.3, LOOK = 12;
 
 let pending: Promise<Elfy> | undefined;
 async function load() {
@@ -24,27 +21,13 @@ async function load() {
   return open(bytes.buffer);
 }
 
-// A full answer ends on a sentence, even when it reaches the length limit.
-const whole = (text: string) => /[.!?…»"”)]$/.test(text) ? text : text.match(/^[\s\S]*[.!?…]/)?.[0] ?? text;
-
 self.onmessage = async ({ data }: MessageEvent<VoiceRequest>) => {
   try {
     const elfy = await (pending ??= load());
     if (data.warm) return;
-    const { serial, history } = data;
-    let text = "", sum = 0, count = 0, trusted = data.creative;
-    for (const piece of elfy.reply(history, { n: 90, temperature: .3 })) {
-      text = piece.text;
-      if (!trusted && count < LOOK) {
-        sum += piece.sure;
-        if (++count < LOOK) continue;
-        if (sum / count < SURE) break;
-        trusted = true;
-      }
-      self.postMessage({ serial, text, done: false } satisfies VoiceResponse);
-    }
-    trusted ||= count > 0 && sum / count >= SURE;
-    self.postMessage((trusted && text ? { serial, text: whole(text), done: true } : { serial, failed: true }) satisfies VoiceResponse);
+    const { serial, prompt } = data;
+    const text = speak(elfy,prompt);
+    self.postMessage((text ? { serial, text, done: true } : { serial, failed: true }) satisfies VoiceResponse);
   } catch {
     pending = undefined;
     if (!data.warm) self.postMessage({ serial: data.serial, failed: true } satisfies VoiceResponse);

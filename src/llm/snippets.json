@@ -1,0 +1,8 @@
+{
+  "second": "def second_largest(nums):\n    ordered = sorted(set(nums))\n    return ordered[-2] if len(ordered) >= 2 else None",
+  "dedupe": "def dedupe(items):\n    return list(dict.fromkeys(items))",
+  "sum": "SELECT customer_id, SUM(amount) AS total\nFROM orders\nGROUP BY customer_id\nHAVING SUM(amount) > 100;",
+  "count": "SELECT department, COUNT(*) AS employees_count\nFROM employees\nGROUP BY department\nHAVING COUNT(*) > 2;",
+  "join": "SELECT c.name, o.amount\nFROM customers AS c\nJOIN orders AS o ON o.customer_id = c.id;",
+  "rank": "SELECT customer_id, amount,\n       ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY amount DESC) AS position\nFROM orders;"
+}

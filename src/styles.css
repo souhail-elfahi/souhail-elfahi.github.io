@@ -311,6 +311,8 @@ pre { overflow-x: auto; background: var(--second); border: 1px solid var(--rule)
 .mine { align-self: flex-end; max-width: 85%; padding: 7px 15px; background: var(--surface); border-radius: 16px 16px 4px 16px; overflow-wrap: anywhere; }
 .theirs { display: flex; gap: 11px; }
 .theirs > div { min-width: 0; font-size: 1.0625rem; line-height: 26px; }
+.theirs p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.elfy-small a, .greet a { text-decoration: underline; text-underline-offset: .15em; }
 .theirs ul { margin: 6px 0 0; padding-left: 1.2em; }
 .from { display: inline-flex; align-items: center; min-height: 34px; margin-top: 8px; padding: 2px 13px; border: 1px solid var(--rule); border-radius: 99px; font: .75rem/1.4 var(--mono); color: var(--muted); text-decoration: none; }
 .from:hover { border-color: var(--mint); color: var(--ivory); }

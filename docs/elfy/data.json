@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "rejected": {
+    "duplicates": 157
+  },
+  "seed": 741,
+  "source_sha256": {
+    "elfy-release/tools/elfy/suite.jsonl": "b18bf3ad1edf095a1e0f7a463efa2c843d669af1672717e3871a420a0e2a37b5",
+    "elfy-acceptance/live.json": "1932eec57156d88f5193f99650aab1f70f4595c130dd61d3f92a7c2ea0c28469",
+    "elfy-acceptance/voice-tests.json": "b6a55531558336c2189a293532c25415c40fb39806544439d057a4a8711ad681",
+    "elfy-release/src/llm/notes.json": "8957ef8ebaa394c251dbf2c4c61324170cfba35206b569efdbf1897ae35c1096",
+    "elfy-release/src/llm/lessons.json": "2fbebe2afdb5a60402cd46b276a12b52412d632e59ec820776f67005c5a8d0a3",
+    "elfy-release/src/llm/extra-lessons.json": "461939f4001726463ea0c32c953052cc586c8b1e076ef449aef2ad6bd95ff1d7",
+    "elfy-release/src/llm/snippets.json": "e669d9cb7a72fd7d57ad4d9e8961bbf756f9af6e0f9621ad5c645763e1d9d359",
+    "story-model/tokenizer-elfy.json": "fef921adab66c7fe566dad743b1af1306fa97df4686f3cc35de07b15c2b7aae9",
+    "elfy-release/tools/elfy/curriculum.py": "3e7d72c44185a7203147e356d5986ee874a235f0a0d5471c0303675ff60e4623"
+  },
+  "splits": {
+    "concept-test": {
+      "sha256": "84b3c2f89420ce675c9426d8ca0d95f17401efc173775c372e03a2c24294b67b",
+      "examples": 42,
+      "positions": 2990,
+      "supervised": 2295,
+      "families": {
+        "lesson-en": 21,
+        "lesson-fr": 21
+      }
+    },
+    "concept-train": {
+      "sha256": "63a057a42eafdf0cf0de7b9c859cd2a3704175bd50b750a43731b9b584098af4",
+      "examples": 336,
+      "positions": 20963,
+      "supervised": 14169,
+      "families": {
+        "lesson-en": 147,
+        "repair": 42,
+        "lesson-fr": 147
+      }
+    },
+    "concept-valid": {
+      "sha256": "3f99e2d02fc46dfc21c31896760a0f05272c9bcb130e600eaba0103da9c6af15",
+      "examples": 42,
+      "positions": 2279,
+      "supervised": 1521,
+      "families": {
+        "lesson-en": 21,
+        "lesson-fr": 21
+      }
+    },
+    "instruction-test": {
+      "sha256": "e29b4631f7187ca2543204dfa0e9d45147435c791d889c91a3ceb24b2aea0cb3",
+      "examples": 58,
+      "positions": 3234,
+      "supervised": 1950,
+      "families": {
+        "voice": 14,
+        "literal": 4,
+        "json": 4,
+        "memory": 4,
+        "correct": 4,
+        "list": 4,
+        "table": 4,
+        "unsupported": 4,
+        "portfolio": 16
+      }
+    },
+    "instruction-train": {
+      "sha256": "16a821e1bdd6fd5857d20e128f8527d0a9f372341de4689ff6df9d42a75d0cd9",
+      "examples": 356,
+      "positions": 14164,
+      "supervised": 5909,
+      "families": {
+        "voice": 42,
+        "literal": 42,
+        "json": 42,
+        "memory": 40,
+        "correct": 42,
+        "list": 42,
+        "table": 42,
+        "unsupported": 40,
+        "portfolio": 16,
+        "boundary": 8
+      }
+    },
+    "instruction-valid": {
+      "sha256": "32391b47136e6f6754d4d8d996b2a9f90c5e628f6a6d7a5ee4ea039d218790d7",
+      "examples": 58,
+      "positions": 3204,
+      "supervised": 1931,
+      "families": {
+        "voice": 14,
+        "literal": 4,
+        "json": 4,
+        "memory": 4,
+        "correct": 4,
+        "list": 4,
+        "table": 4,
+        "unsupported": 4,
+        "portfolio": 16
+      }
+    },
+    "reason-test": {
+      "sha256": "55e736996434a920bdf45f04446e8ac545f2648b41b2742634c3454a5bb56792",
+      "examples": 46,
+      "positions": 1446,
+      "supervised": 573,
+      "families": {
+        "algebra": 10,
+        "arithmetic": 10,
+        "order": 10,
+        "trace": 10,
+        "executed-second": 1,
+        "executed-dedupe": 1,
+        "executed-sum": 1,
+        "executed-count": 1,
+        "executed-join": 1,
+        "executed-rank": 1
+      }
+    },
+    "reason-train": {
+      "sha256": "8140e8755460dbd87fe18f6f0d2643032585d091f03b2f778dea27cc9f76dd7f",
+      "examples": 418,
+      "positions": 11610,
+      "supervised": 3955,
+      "families": {
+        "algebra": 100,
+        "arithmetic": 100,
+        "order": 100,
+        "trace": 100,
+        "executed-second": 3,
+        "executed-dedupe": 3,
+        "executed-sum": 3,
+        "executed-count": 3,
+        "executed-join": 3,
+        "executed-rank": 3
+      }
+    },
+    "reason-valid": {
+      "sha256": "44f63a457d6073c07d8a02611ce404e390afd3c7b2c4e52623d4cedc7193781b",
+      "examples": 46,
+      "positions": 1418,
+      "supervised": 562,
+      "families": {
+        "algebra": 10,
+        "arithmetic": 10,
+        "order": 10,
+        "trace": 10,
+        "executed-second": 1,
+        "executed-dedupe": 1,
+        "executed-sum": 1,
+        "executed-count": 1,
+        "executed-join": 1,
+        "executed-rank": 1
+      }
+    },
+    "tool-test": {
+      "sha256": "ff94c132bf11100c01e80c9de7212f80f59b6b1f14936a5d7517eac9cef6d55b",
+      "examples": 38,
+      "positions": 1803,
+      "supervised": 703,
+      "families": {
+        "calculator": 10,
+        "percentage": 6,
+        "conversion": 6,
+        "probability": 10,
+        "date": 6
+      }
+    },
+    "tool-train": {
+      "sha256": "048e2bbb5601369d51394d8b1895970160304bc630d8040c79d9b25ecd500099",
+      "examples": 370,
+      "positions": 17486,
+      "supervised": 6851,
+      "families": {
+        "calculator": 100,
+        "percentage": 62,
+        "conversion": 54,
+        "probability": 100,
+        "date": 54
+      }
+    },
+    "tool-valid": {
+      "sha256": "22e88e5ea2f049186fb4b35826a0a0d1bb0110be51f2fa070e7ad4935a4c8a0f",
+      "examples": 39,
+      "positions": 1825,
+      "supervised": 718,
+      "families": {
+        "calculator": 10,
+        "percentage": 7,
+        "conversion": 6,
+        "probability": 10,
+        "date": 6
+      }
+    }
+  }
+}
