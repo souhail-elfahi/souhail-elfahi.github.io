@@ -16,7 +16,7 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
   return <>
     <a className="skip" href="#main">Skip to content</a>
     <header className="top">
-      <a className="me" href="/" aria-current={path === "/" ? "page" : undefined}>{site.name}</a>
+      <a className="me" href="/" aria-current={path === "/" ? "page" : undefined}><img src="/img/souhail.webp" alt="" width="36" height="36" />{site.name}</a>
       <Studio path={path}/>
       <nav aria-label="Main" className="wide">{main.map(link)}</nav>
       <nav aria-label="Main" className="narrow">{link(main[0])}{link(main.at(-1)!)}
