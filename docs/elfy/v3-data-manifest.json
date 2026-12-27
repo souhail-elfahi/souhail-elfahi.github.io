@@ -6,16 +6,16 @@
   "valid_tokens": 10711
  },
  "french": {
-  "docs": 66868,
-  "dropped_contaminated": 8,
-  "train_tokens": 18754357,
-  "valid_tokens": 193088
+  "docs": 15008,
+  "dropped_contaminated": 5,
+  "train_tokens": 3980315,
+  "valid_tokens": 40771
  },
  "smoltalk": {
-  "docs": 152768,
+  "docs": 150874,
   "dropped_contaminated": 2,
-  "train_tokens": 36216460,
-  "valid_tokens": 366277
+  "train_tokens": 39075796,
+  "valid_tokens": 399658
  },
  "reading": {
   "docs": 130864,
@@ -25,15 +25,15 @@
  },
  "finemath": {
   "docs": 72727,
-  "dropped_contaminated": 6,
-  "train_tokens": 120801565,
-  "valid_tokens": 1383207
+  "dropped_contaminated": 10,
+  "train_tokens": 121086635,
+  "valid_tokens": 1103314
  },
  "frwiki": {
   "docs": 60606,
   "dropped_contaminated": 0,
-  "train_tokens": 81008794,
-  "valid_tokens": 811593
+  "train_tokens": 80873726,
+  "valid_tokens": 808309
  },
  "fineweb": {
   "docs": 169696,
@@ -42,9 +42,9 @@
   "valid_tokens": 1999666
  },
  "python": {
-  "docs": 40077,
-  "dropped_contaminated": 0,
-  "train_tokens": 22361689,
-  "valid_tokens": 214495
+  "docs": 40075,
+  "dropped_contaminated": 2,
+  "train_tokens": 22356471,
+  "valid_tokens": 218057
  }
 }

@@ -39,7 +39,7 @@ for f in EVAL_FILES:
         w = WORD.findall(s.lower())
         if len(w) >= 8:
             GRAMS.update(hash(tuple(w[i:i + 8])) for i in range(len(w) - 7))
-        elif len(w) >= 5:
+        elif len(w) >= 4:
             SHORT.add(" ".join(w))
 print(f"decontamination: {len(GRAMS):,} 8-grams, {len(SHORT)} short questions", flush=True)
 
@@ -48,9 +48,9 @@ def clean(text, chat=False):
     w = WORD.findall(text.lower())
     if any(hash(tuple(w[i:i + 8])) in GRAMS for i in range(len(w) - 7)):
         return False
-    if chat and SHORT:
-        joined = " ".join(w)
-        if any(q in joined for q in SHORT):
+    if SHORT:
+        joined = " " + " ".join(w) + " "
+        if any(" " + q + " " in joined for q in SHORT):
             return False
     return True
 
@@ -80,15 +80,36 @@ def python():
         yield f"# {r['path'].lstrip('/')}\n{r['text'].strip()}"
 
 
+# Articles of the v2 reading test/validation splits stay out of pre-training (Codex review #7).
+HELD = {json.loads(l)["title"] for d in ("data", "data-v21") for s in ("test", "valid")
+        if (V2 / d / f"{s}.jsonl").exists() for l in (V2 / d / f"{s}.jsonl").open(encoding="utf8")}
+
+
 def frwiki():
     for r in parquet("wiki-fr/*.parquet", cols=("title",)):
+        if r["title"] in HELD:
+            continue
         if len(r["text"]) > 400:
             yield r["title"] + "\n\n" + r["text"].strip()
 
 
 def chat(messages, role="role", content="content", limit=2400):
-    out = "".join((USER if m[role] == "user" else BOT) + m[content].strip() for m in messages if m[role] in ("user", "assistant"))
-    return out if out.startswith(USER) and BOT in out and len(out) < limit else None
+    # Inference has no system role: the task instruction (e.g. "Rewrite ... concisely") goes into the first user turn.
+    # (Fix found by the Codex review, 28 Dec 2026: the first version dropped it.)
+    prefix = ""
+    if messages and messages[0][role] == "system":
+        prefix = messages[0][content].strip() + "\n\n"
+        messages = messages[1:]
+    if not messages or len(messages) % 2:
+        return None
+    parts = []
+    for i, m in enumerate(messages):
+        text = (prefix if i == 0 else "") + m[content].strip()
+        if m[role] != ("user" if i % 2 == 0 else "assistant") or not text.strip() or any(t in text for t in (END, USER, BOT)):
+            return None
+        parts.append((USER if i % 2 == 0 else BOT) + text)
+    out = "".join(parts)
+    return out if len(out) < limit else None
 
 
 def smoltalk():
@@ -99,13 +120,17 @@ def smoltalk():
                 yield c
 
 
-FR_KEEP = {"Dolly (translated)", "Aya Dataset", "Open Assistant Conversations FR", "Human ChatGPT Comparison Corpus (translated)"}
+# HC3 dropped after review: its card keeps stricter upstream licences (Codex review #12).
+FR_KEEP = {"Dolly (translated)", "Aya Dataset", "Open Assistant Conversations FR"}
 
 
 def french():
-    for r in parquet("french-instruct/dataset.parquet", column="conversation", cols=("source", "author", "code")):
+    for r in parquet("french-instruct/dataset.parquet", column="conversation", cols=("source", "author", "code", "context")):
         if r["source"] in FR_KEEP and r["author"] == "human" and not r["code"]:
-            c = chat(r["conversation"], content="text", limit=2000)
+            conv = list(r["conversation"])
+            if r["context"] and conv:  # Dolly's passage belongs with the question
+                conv[0] = dict(conv[0], text=r["context"].strip() + "\n\n" + conv[0]["text"])
+            c = chat(conv, content="text", limit=2000)
             if c:
                 yield c
 
