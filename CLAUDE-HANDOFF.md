@@ -1,3 +1,7 @@
+# Read first: docs/elfy/CONTINUATION-v2.md (Claude, 27 Dec 2026)
+
+The v2 work after this note is summarised there: branches, artifacts, results, rollback and next steps. The text below is the earlier pause note, kept as it was.
+
 # Claude continuation | Souhail asked to pause here
 
 Read ../elfy-acceptance/ORIGINAL-REQUEST.txt, then docs/elfy/browser.md. Work in C:/Users/souha/projects/elfy-release on feature/elfy-27m. The older souhail-elfahi.github.io sibling is stale and supplies only a shared browser harness. Nothing deployed. First save 448ef05, rollback base 6aed474. Keep the existing website and original weights. Do not overwrite the v1 runs or original logs.
