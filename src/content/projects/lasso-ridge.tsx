@@ -17,6 +17,7 @@ export const project: Project = {
   id: "001", slug: "lasso-ridge", order: 3, title: "Why cross-validated LASSO misses the true model", shortTitle: "LASSO and Ridge", category: "Econometrics",
   description: "LASSO is often used to pick the right variables automatically. In my simulations, tuned by cross-validation, it found exactly the right ones in only 3% to 9% of samples.",
   question: "Can LASSO and Ridge find the variables that matter when the candidates are correlated with each other?",
+  metric: "5,600 simulated samples",
   result: "Tuned by cross-validation, LASSO found exactly the right variables in only 3% to 9% of samples.",
   assumption: { label: "Key assumption", text: "The data is simulated, so the true model is known: 4 relevant variables, all with a coefficient of 1, among 9 candidates." },
   dataset: "Simulated, 50 or 500 observations per sample", provenance: { label: "Results of the 14 configurations", url: `${github}/blob/main/results/main_grid.csv` },

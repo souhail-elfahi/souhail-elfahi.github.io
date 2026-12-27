@@ -7,6 +7,7 @@ export type Project = {
   /** For search engines and link previews. */
   description: string;
   question: string; result: string;
+  metric?: string;
   /** The assumption or limit a reader must know before using the result. */
   assumption: { label: "Key assumption" | "Main limit"; text: string };
   dataset: string; provenance?: Resource;

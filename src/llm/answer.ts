@@ -4,6 +4,7 @@ import notesJson from "./notes.json" with { type: "json" };
 import { calculate } from "./calculator.ts";
 import { conceptQuestion, conceptText, type ConceptContext } from "./concepts.ts";
 import { conversation, unknownReply } from "./conversation.ts";
+import { profileReply } from "./profile.ts";
 import { facts, lassoStageHuntComparison, say, source, type Lang, type Note } from "./facts.ts";
 import { project, readQuestion, words, type Reader } from "./reader.ts";
 import { normalize, unsupported, compare, projectMentions, explicitFacets, specificPassage, subjectCue, detailCue } from "./grounding.ts";
@@ -71,6 +72,12 @@ export function localAnswer(asked: string, previous?: Context) {
   const inLanguage = q.match(/ (?:in (english|french|darija)|en (anglais|francais|darija)|b (darija))$/);
   const prompt = inLanguage ? q.slice(0, inLanguage.index) : q;
   const lang = inLanguage ? languageNames[inLanguage[1] ?? inLanguage[2] ?? inLanguage[3]] : language(q, previous?.lang);
+  const profile = profileReply(prompt, lang, notes);
+  if (profile) {
+    const { reply, found, details } = profile;
+    const context: Context = { topics: found.map(n => n.id), seen: previous?.seen ?? [], lang };
+    return { asked, lang, replies: [reply], found, list: false, context, details, trace: null };
+  }
   const casual = conversation(prompt, lang, previous?.casualCount);
   if (casual) {
     const note = notes.find(n => n.id === casual.noteId);

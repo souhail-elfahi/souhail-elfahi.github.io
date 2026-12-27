@@ -3,9 +3,10 @@ import { projects } from "../content/index.ts";
 import { scene } from "../engine/scene.ts";
 import { Paper } from "./Paper.tsx";
 import { Desk } from "./Desk.tsx";
+import { Overview } from "./Profile.tsx";
 import "./studio.css";
 
-type Panel = "paper" | "test" | "commands" | "desk";
+type Panel = "paper" | "test" | "commands" | "desk" | "overview";
 type Request = { panel: Panel; slug?: string };
 export function openStudio(panel: Panel, slug?: string) {
   window.dispatchEvent(new CustomEvent<Request>("studio:open", { detail: { panel, slug } }));
@@ -39,16 +40,22 @@ export function Studio({ path }: { path: string }) {
     d.querySelector<HTMLElement>("[data-start]")?.focus({ preventScroll: true });
     return () => { scene.covered=false; scene.wake(200); };
   }, [view]);
-  const close = () => dialog.current?.close();
+  const close = () => {
+    const d = dialog.current!;
+    if (view?.panel !== "overview" || matchMedia("(prefers-reduced-motion: reduce)").matches) return d.close();
+    const exit = d.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(8px)" }], { duration: 160, easing: "ease-in" });
+    exit.onfinish = () => { if (d.dataset.panel === "overview") d.close(); };
+  };
   return <>
     <div className="tools live">
       <button className="napkin-trigger" aria-label="Open napkin" onClick={() => openStudio("paper")}><i aria-hidden="true" /><span>Napkin</span></button>
       <button className="keycap" title="Commands (Ctrl or ⌘ K)" aria-label="Open commands" aria-keyshortcuts="Control+K Meta+K" onClick={() => openStudio("commands")}><span>Ctrl K</span></button>
     </div>
-    <dialog ref={dialog} aria-label={view?.panel === "commands" ? "Commands" : view?.panel === "desk" ? "On my desk" : "Project notebook"}
+    <dialog ref={dialog} aria-label={view?.panel === "commands" ? "Commands" : view?.panel === "desk" ? "On my desk" : view?.panel === "overview" ? "Quick overview" : "Project notebook"}
       className="studio" data-panel={view?.panel} data-lenis-prevent="" onClose={() => { if (!dialog.current?.open) setView(undefined); }}
+      onCancel={e => { if (view?.panel === "overview") { e.preventDefault(); close(); } }}
       onClick={e => { if (e.target === dialog.current) close(); }}>
-      {view && (view.panel === "commands" ? <Commands close={close} coin={view.slug==="coin"} /> : view.panel === "desk" ? <Desk close={close} /> :
+      {view && (view.panel === "commands" ? <Commands close={close} coin={view.slug==="coin"} /> : view.panel === "desk" ? <Desk close={close} /> : view.panel === "overview" ? <Overview close={close} /> :
         <Paper key={view.slug ?? view.panel} initial={view.slug ?? current?.slug} test={view.panel === "test"} close={close} />)}
     </dialog>
   </>;
@@ -80,7 +87,9 @@ function Commands({ close, coin }: { close(): void; coin:boolean }) {
     ["run experiment", "Teach a transformer", () => go("/lab/?view=train")],
     ["simulate coin --flips " + n, "Fair coin · 1 to 100,000", () => result(toss(n))],
     ["inspect transformer", "Change attention", () => go("/lab/")],
-    ["explore", "Selected work", () => go("/#experiments")],
+    ["quick overview", "Souhail in 30 seconds", () => openStudio("overview")],
+    ["explore", "Selected projects", () => go("/#experiments")],
+    ["experience", "Internship and education", () => go("/#experience")],
     ["whoami", "About Souhail", () => go("/about/")],
     ["contact", "Get in touch", () => go("#contact")],
     ...projects.map((p): [string, string, () => void] => ["break " + p.shortTitle, "Test an assumption", () => openStudio("test", p.slug)]),

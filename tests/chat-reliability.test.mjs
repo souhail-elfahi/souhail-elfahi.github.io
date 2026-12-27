@@ -7,6 +7,24 @@ import { loadReader } from "../src/llm/reader.ts";
 
 const net = loadReader(readFileSync(new URL("../src/llm/elfy.bin", import.meta.url)));
 const ask = (q, last) => answer(q, net, last?.context);
+test("recruiter prompts cite the relevant projects or internship", () => {
+  for (const [q, match, links] of [
+    ["Why hire Souhail?", /9,658.*167.*228/, ["/projects/fremtpl2-insurance/", "/about/"]],
+    ["What experience does he have?", /August 2024.*Société Générale Assurances.*Python/, ["/about/"]],
+    ["Which projects use Python?", /Python.*LightGBM.*StageHunt.*pytest/, ["/projects/fremtpl2-insurance/", "/projects/stagehunt/"]],
+    ["What has he researched?", /M1 thesis.*LASSO.*3% to 9%/, ["/projects/lasso-ridge/"]],
+    ["Explain his research in 30 seconds", /M1 thesis.*LASSO/, ["/projects/lasso-ridge/"]],
+    ["What can he build with Python?", /Python.*LightGBM.*StageHunt/, ["/projects/fremtpl2-insurance/", "/projects/stagehunt/"]],
+    ["Show me his strongest project", /I’d start with insurance pricing.*678,013/, ["/projects/fremtpl2-insurance/"]],
+    ["Pourquoi le recruter ?", /9 658.*167.*228/, ["/projects/fremtpl2-insurance/", "/about/"]],
+  ]) {
+    const {replies} = ask(q);
+    assert.match(replies[0].text, match);
+    assert.deepEqual(replies[0].links?.map(l=>l.url) ?? [replies[0].note?.link],links);
+  }
+  assert.match(ask("Limitations?", ask("Research")).replies[0].text, /Weaker effects/);
+  assert.equal(ask("Why hire him for my company next month?").trace?.topic,"Unknown");
+});
 const text = turn => turn.replies.map(r => r.text).join(" ");
 function check(cases, run) {
   const failures = [];

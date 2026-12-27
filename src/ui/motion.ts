@@ -24,6 +24,8 @@ export function useExhibitionMotion() {
       // Animate contents, never the fragment targets themselves.
       gsap.fromTo(".work > h2",{letterSpacing:".025em",opacity:.55},{letterSpacing:"-.028em",opacity:1,
         ease:"none",scrollTrigger:{trigger:".work",start:"top bottom",end:"top 58%",scrub:true}});
+      gsap.fromTo(".timeline li:not(:last-child)",{"--draw":0},{"--draw":1,duration:1,stagger:1,ease:"none",
+        scrollTrigger:{trigger:".timeline",start:"top 88%",endTrigger:".timeline li:last-child",end:"top 68%",scrub:true}});
       document.querySelectorAll(".index > li").forEach(row=>{
         const enter={trigger:row,start:"top 98%",end:"top 56%",scrub:.35};
         gsap.from(row.querySelector(".say"),{y:38,opacity:.62,ease:"power1.out",scrollTrigger:enter});

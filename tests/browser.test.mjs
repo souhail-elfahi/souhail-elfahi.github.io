@@ -169,7 +169,7 @@ describe("pages", { concurrency: 3 }, () => { // without 3D, so they can share t
     await button(p, "Start fresh"); assert.ok(await p.until(ready)); await wait(650);
     assert.ok(await p.js("!document.querySelector('.rule-score') && !document.querySelector('.play progress')"));
   }, flat);
-  it("Work moves focus to a visible heading, and Tab enters the projects", async (p, go) => {
+  it("Projects moves focus to a visible heading, and Tab enters the projects", async (p, go) => {
     for (const from of ["/about/", "/projects/lasso-ridge/", "/"]) {
       await go(from); await press(p, "header nav.wide a"); assert.ok(await p.until(`${path}==='/#experiments'&&document.activeElement?.id==='experiments'`), from); await wait(500);
       const [top, bar] = await p.js("[document.getElementById('experiments').getBoundingClientRect().top,document.querySelector('header.top').getBoundingClientRect().bottom]"); assert.ok(top >= Math.max(0, bar) && top < 500, `heading at ${top}, header ends at ${bar}`);
@@ -203,10 +203,60 @@ describe("pages", { concurrency: 3 }, () => { // without 3D, so they can share t
   it("the phone menu works by touch and keyboard", async (p, go) => {
     await p.size(390, 844, true); await go("/about/"); const menu = "document.querySelector('header details').open", c = await p.center("header summary");
     await p.tap(c.x, c.y); assert.ok(await p.until(menu)); await p.key("Escape"); assert.ok(!await p.js(menu)); assert.equal(await p.js("document.activeElement.tagName"), "SUMMARY");
-    await p.key("Enter"); assert.ok(await p.until(menu)); await p.key("Tab"); assert.equal(await p.js("document.activeElement.textContent"), "Lab"); await p.tap(195, 700); assert.ok(await p.until(`!${menu}`));
+    await p.key("Enter"); assert.ok(await p.until(menu)); await p.key("Tab"); assert.equal(await p.js("document.activeElement.textContent"), "Experience"); await p.tap(195, 700); assert.ok(await p.until(`!${menu}`));
     await p.key("Enter"); await p.js("document.querySelector('header summary').click()"); const lab = await p.center("header details a[href='/lab/']"); if (await p.js(menu)) { await p.tap(lab.x, lab.y); assert.ok(await p.until("location.pathname==='/lab/'")); }
     assert.ok(await p.js("[...document.querySelectorAll('header nav.narrow>a')].every(a=>a.getBoundingClientRect().height>=44)"));
   }, flat);
+  it("Quick overview preserves Elfy, the draft and keyboard focus", async (p, go) => {
+    await go("/");
+    await press(p, ".ideas .chip");
+    assert.ok(await p.until("document.querySelectorAll('.theirs a').length===2"));
+    await p.js("document.querySelector('.composer input').focus()");
+    await p.send("Input.insertText", {text:"Tell me more"});
+    await p.js("document.querySelector('.overview-trigger').focus()");
+    await p.key("Enter");
+    assert.ok(await p.until("document.activeElement.matches('.overview-bar button')"));
+    assert.deepEqual(await p.js("[...document.querySelectorAll('.overview-body li a')].map(a=>a.pathname)"),cases.map(s=>"/projects/"+s+"/"));
+    assert.equal(await p.js("document.querySelector('.overview-links a').protocol"),"mailto:");
+    await p.key("Escape");
+    assert.ok(await p.until("!document.querySelector('dialog[open]')&&document.activeElement.matches('.overview-trigger')"));
+    assert.equal(await p.js("document.querySelector('.composer input').value"), "Tell me more");
+    assert.equal(await p.js("document.querySelectorAll('.turn').length"), 1);
+    await press(p, "nav.wide [href='#experience']");
+    assert.ok(await p.until("document.activeElement.id==='experience'"));
+    assert.ok(await p.until("parseFloat(getComputedStyle(document.querySelector('.timeline li')).getPropertyValue('--draw'))>.95"));
+  }, { ...flat, noise: true });
+  it("Elfy’s question row reveals clipped suggestions and keeps keyboard focus", async (p, go) => {
+    await p.media({"prefers-reduced-motion":"reduce"});
+    await p.size(320,640,true);
+    await go("/");
+    assert.ok(await p.until("document.querySelector('.idea-strip .later')"));
+    await p.js("document.querySelector('.idea-strip .later').focus()");
+    await p.key("Enter");
+    assert.ok(await p.until("document.querySelector('.ideas').scrollLeft>0 && document.activeElement.matches('.ideas .chip') && document.querySelector('.idea-strip .earlier')"));
+    await press(p,".idea-strip .earlier");
+    assert.ok(await p.until("document.querySelector('.ideas').scrollLeft===0 && !document.querySelector('.idea-strip .earlier')"));
+    await press(p,".ideas .chip");
+    assert.ok(await p.until("document.querySelector('.theirs a')"));
+    assert.match(await text(p,".theirs"),/9,658/);
+  }, { ...flat, noise: true });
+  it("the overview scrolls on small screens, and the static timeline remains visible", async (p, go) => {
+    await p.media({"prefers-reduced-motion":"reduce"});
+    await p.size(320,568,true);
+    await go("/");
+    for (const selector of [".overview-trigger", ".overview-bar button", "nav.narrow summary", "nav.narrow [href='#experience']"]) {
+      const {x,y} = await p.center(selector);
+      await p.tap(x,y);
+      await wait(120);
+      if (selector === ".overview-trigger") {
+        assert.ok(await p.js("document.querySelector('dialog[open]').scrollWidth<=document.querySelector('dialog').clientWidth"));
+        await p.js("document.querySelector('dialog').scrollTop=1e5");
+        assert.ok(await p.js("document.querySelector('dialog').scrollTop>0 && document.querySelector('.overview-bar button').getBoundingClientRect().top>=0"));
+      }
+    }
+    assert.ok(await p.until("location.hash==='#experience'&&!document.querySelector('dialog[open]')"));
+    assert.equal(await p.js("getComputedStyle(document.querySelector('.timeline li'),'::before').transform"),"matrix(1, 0, 0, 1, 0, 0)");
+  }, { ...flat, noise: true });
   it("the skip link is first and leads to the content", async (p, go) => {
     await go("/projects/lasso-ridge/"); await p.key("Tab"); assert.equal(await p.js("document.activeElement.textContent"), "Skip to content"); assert.ok(await p.js("document.activeElement.getBoundingClientRect().top>=0")); await p.key("Enter"); await wait(150); assert.equal(await p.js("document.activeElement.id"), "main");
   }, flat);

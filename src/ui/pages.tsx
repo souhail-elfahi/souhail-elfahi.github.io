@@ -11,6 +11,7 @@ import { Gallery } from "./Gallery.tsx";
 import { Break, openStudio } from "./Studio.tsx";
 import { hasPaper } from "./Paper.tsx";
 import { useExhibitionMotion } from "./motion.ts";
+import { Availability, EducationList, Experience, Internship } from "./Profile.tsx";
 
 export default function App({ page }: { page: Page }) {
   return <Shell path={page.path}>{page.kind === "home" ? <Home /> : page.kind === "work" ? <><header className="plain"><h1>Selected work</h1></header><Work h="h2" /></> : page.kind === "lab" ? <Lab /> : page.kind === "about" ? <About />
@@ -25,6 +26,10 @@ function Home() {
       <div className="id">
         <h1 id="name"><span>Souhail</span> <span>Elfahi</span></h1>
         <p className="role">Data scientist and econometrician.</p>
+        <div className="profile-meta">
+          <Availability />
+          <button className="link live overview-trigger" aria-haspopup="dialog" onClick={() => openStudio("overview")}>Quick overview <span aria-hidden="true">↗</span></button>
+        </div>
         <p className="line">I’m fluent in “hear me out.”</p>
         <p className="span">My favorite conversations start with “quick question” and end with someone drawing on a <span className="plain-word">napkin</span><button className="ink-word live" onClick={() => openStudio("paper")}>napkin</button>.</p>
         <p className="acts"><a className="btn solid" href="#experiments">Explore my work</a>{cv ? <a className="btn" href={cv.file}>View CV</a> : <a className="btn" href="#contact">Contact me</a>}</p>
@@ -34,14 +39,15 @@ function Home() {
         <Stage mode="home" still="home" alt="Elfy reading a question. Four levels show the input and three transformer layers, joined by threads of attention. Each block averages five activations." />
       </Chat>
     </section>
-    <section className="work" aria-labelledby="experiments"><h2 id="experiments" tabIndex={-1}>Selected work</h2><Gallery /><Work h="h3" /></section>
+    <section className="work" aria-labelledby="experiments"><h2 id="experiments" tabIndex={-1}>Selected projects</h2><Gallery /><Work h="h3" /></section>
+    <Experience />
   </>;
 }
 
 const Out = ({ r }: { r: Resource }) => <a href={r.url}>{r.label}{r.language && <French />}</a>;
 function Work({ h: H }: { h: "h2" | "h3" }) {
   return <ol className="index">{projects.map(p => <li key={p.slug} id={"work-"+p.slug} tabIndex={-1}>
-    <div className="say"><p className="no">{p.id}<span>{p.category}</span></p><H><a href={`/projects/${p.slug}/`}>{p.title}</a></H>
+    <div className="say"><div className="project-meta"><p className="no">{p.id}<span>{p.category}</span></p>{p.metric && <p className="metric">{p.metric}</p>}</div><H><a href={`/projects/${p.slug}/`}>{p.title}</a></H>
       <p className="ask">{p.question}</p><p className="res">{p.result}</p><p className="but"><b>{p.assumption.label}.</b> {p.assumption.text}</p>
       <p className="stack">{p.stack.join(", ")}</p>
       <p className="acts"><a className="btn" href={`/projects/${p.slug}/`}>Read case study<span className="sr">: {p.title}</span></a>{hasPaper(p.slug) && <Break slug={p.slug}/>}<a href={p.github}>GitHub<span className="sr">: {p.shortTitle}</span></a></p></div>
@@ -71,8 +77,8 @@ const About = () => <article className="case about">
   <header className="open"><div><h1>I came to machine learning through econometrics.</h1>
     <p className="res">I'm studying Data Science for Economics at Université de Lille. I'm interested in how models learn, where their predictions fail, and how to build systems that make those limitations visible.</p>
     <p className="outs"><a href="/projects/">See my work</a><a href={contact.github}>GitHub</a><a href={contact.linkedin}>LinkedIn</a></p></div></header>
-  <Part h="Education"><ul className="dated"><li><b>M2 Data Science for Economics</b>, Université de Lille<span>2026 to 2027</span></li><li><b>M1 Applied Econometrics</b>, Université de Lille<span>2025 to 2026</span></li></ul></Part>
-  <Part h="Experience"><ul className="dated"><li><b>Intern, Société Générale Assurances</b>, Rabat<span>August 2024</span></li></ul><p>I prepared contract and claims data in Python, checked that the two were consistent, and delivered the monitoring indicators in a report.</p></Part>
+  <Part h="Education"><EducationList /></Part>
+  <Part h="Experience"><Internship /></Part>
   <Part h="What I work with"><ul>
     <li><b>Machine learning:</b> scikit-learn, gradient boosting, Ridge and LASSO, model evaluation. In <a href="/projects/fremtpl2-insurance/">insurance pricing</a>, LightGBM checks the GLMs.</li>
     <li><b>Deep learning:</b> PyTorch, which I'm teaching myself. The <a href="/projects/live-model/">transformer on this site</a> is where I practise.</li>

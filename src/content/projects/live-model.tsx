@@ -27,6 +27,7 @@ export const project: Project = {
   id: "005", slug: "live-model", order: 1, title: "Inside a transformer running in your browser", shortTitle: "Live transformer", category: "Deep learning",
   description: `A ${model.params.toLocaleString("en")}-parameter transformer running in your browser. Push its attention toward one word and the predicted next word changes from “${first.label}” to “${last.label}”.`,
   question: "If you push a model's attention toward one word, does its prediction change?",
+  metric: `${model.params.toLocaleString("en")} parameters`,
   result: `Yes. On one fixed sentence, the predicted next word goes from “${first.label}” at ${pct(first.value)} to “${last.label}” at ${pct(last.value)}.`,
   assumption: { label: "Main limit", text: `The model has memorised its ${model.words} training words. There is no held-out test, so this shows how attention works, not how well the model writes.` },
   dataset: `${model.words} words and punctuation marks, the text of an earlier version of this site`, provenance: { label: "Training text", url: `${github}/blob/main/model/corpus.txt` },

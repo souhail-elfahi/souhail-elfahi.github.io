@@ -16,6 +16,7 @@ export const project: Project = {
   id: "003", slug: "fremtpl2-insurance", order: 2, title: "Pricing 678,013 car insurance policies", shortTitle: "Insurance pricing", category: "Insurance pricing and data engineering",
   description: "26.8% of claims have no recorded amount. Two plausible assumptions produce annual pure premiums of 167 and 228 in the dataset's unspecified monetary units.",
   question: "More than one claim in four has no recorded amount. So what should the insurance cost?",
+  metric: "9,658 claims without amounts",
   result: "26.8% of claims have no recorded amount. Two plausible assumptions produce annual pure premiums of 167 and 228 in the dataset's unspecified monetary units.",
   assumption: { label: "Key assumption", text: "Whether a claim with no amount cost nothing, or as much as the others. This data can't settle it, so I report both." },
   dataset: "freMTPL2, 678,013 French motor policies covering 358,360 policy-years", provenance: { label: "freMTPL2 on OpenML", url: "https://www.openml.org/d/41214" },

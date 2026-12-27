@@ -14,6 +14,7 @@ export const project: Project = {
   id: "002", slug: "stagehunt", order: 5, title: "StageHunt, an internship search pipeline", shortTitle: "StageHunt", category: "Data engineering",
   description: "A pipeline that collects internship offers in France, recognises the same offer across job sites, scores each one and keeps a Google Sheet in sync. A person sends every application.",
   question: "The same offer appears on several job sites under different titles. Can a pipeline tell which ones match?",
+  metric: "Scheduled every 3 hours",
   result: "It merges matching offers, flags possible reposts instead of guessing, and never sends an application by itself.",
   assumption: { label: "Main limit", text: "It relies on unofficial endpoints, and scraping LinkedIn and Indeed is against their terms of use. I keep it to personal use at low volume." },
   dataset: "Internship offers from LinkedIn and Indeed, France",

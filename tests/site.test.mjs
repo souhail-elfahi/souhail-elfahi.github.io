@@ -45,11 +45,22 @@ test("nothing private, outdated or unapproved is published", () => {
   for (const [f,s] of files) assert.doesNotMatch(s,/pay[-_ ]?gap|gender pay|lkhelsa/i,f);
   for (const [f, s] of files) {
     const remaining = s.replace(/(?:mailto:)?(?<![\w.+%@-])souhailelfahi@gmail\.com(?![\w.+%@-])/g, "");
-    assert.doesNotMatch(remaining, /mailto:[a-z0-9]|@gmail|Surprise me|refusal is an answer|Following up once|In the other modes/i, f);
+    assert.doesNotMatch(remaining, /mailto:[a-z0-9]|@gmail|refusal is an answer|Following up once|In the other modes/i, f);
   }
   const css = files.filter(([f]) => f.endsWith(".css")).map(f => f[1]).join() + walk("src").filter(f => /\.(tsx?|css)$/.test(f)).map(f => readFileSync(f, "utf8")).join();
   for (const [, h] of css.matchAll(/#([0-9a-f]{6})\b/gi)) { const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); assert.ok(!(r > 120 && r > g * 1.6 && r > b * 1.6), `red: #${h}`); }
   assert.ok(!existsSync("dist/CNAME")); assert.ok(!existsSync("static/CNAME"));
+});
+test("the home page preserves playful chat alongside project evidence and the dated timeline", () => {
+  const home = html("/");
+  assert.match(home, /class="chip"[^>]*>Surprise me</);
+  assert.match(home, /Why hire him\?/);
+  assert.match(home, /Open to opportunities/);
+  assert.match(home, /id="experience"/);
+  assert.doesNotMatch(home, /Lille, France/);
+  assert.match(text(home), /M2 Data Science for Economics.*Université de Lille.*M1 Applied Econometrics.*August 2024.*Société Générale Assurances/);
+  assert.deepEqual([...home.matchAll(/<p class="metric">([^<]+)<\/p>/g)].map(m=>m[1]),
+    ["35,264 parameters", "9,658 claims without amounts", "5,600 simulated samples", "Scheduled every 3 hours"]);
 });
 test("contact details and the address come from one file", () => {
   for (const p of [...paths, "/404"]) {

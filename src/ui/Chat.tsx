@@ -8,7 +8,17 @@ import notes from "../llm/notes.json";
 // Elfy's logo, the file as supplied: placed in the page as it is, so it stays sharp and its eyes and brackets can move.
 import logo from "./Elfy-Terminal.svg?raw";
 
-const ASK = ["What is machine learning?", "Surprise me", "Compare LASSO and StageHunt", "Tell me a joke"];
+const ASK = [
+  ["Why hire him?", "Why hire Souhail?"],
+  ["Experience", "What experience does he have?"],
+  ["Surprise me", "Surprise me"],
+  ["Python projects", "Which projects use Python?"],
+  ["Research", "What has he researched?"],
+  ["Strongest project", "Show me his strongest project"],
+  ["Tell me a joke", "Tell me a joke"],
+  ["Machine learning", "What is machine learning?"],
+  ["Compare projects", "Compare LASSO and StageHunt"],
+];
 const DEMOS = ["Missing claims?", "Duplicate offers?", "Why LASSO?", "Push attention?", "Young drivers?", "Which university?"];
 const code = { en: "en", darija: "ary-Latn", fr: "fr" };
 const topics = notes.filter(n => "ask" in n) as Note[];
@@ -19,6 +29,47 @@ const follow = {
 };
 const examples = { en: "Give me an example", darija: "3tini chi mital", fr: "Donne-moi un exemple" };
 const Face = ({ nod }: { nod?: boolean }) => <span className={nod ? "face nod" : "face"} aria-hidden="true" dangerouslySetInnerHTML={{ __html: logo }} />;
+
+type Suggestion = { key: string; label: string; question: string };
+function Ideas({ chips, ask, busy }: { chips: Suggestion[]; ask(question: string): void; busy: boolean }) {
+  const row = useRef<HTMLDivElement>(null);
+  const [before, setBefore] = useState(false), [after, setAfter] = useState(false);
+  const order = chips.map(c => c.key).join("|");
+  useEffect(() => {
+    const el = row.current!;
+    const measure = () => {
+      setBefore(el.scrollLeft > 1);
+      setAfter(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    };
+    el.scrollLeft = 0;
+    el.addEventListener("scroll", measure);
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    for (const chip of el.children) observer.observe(chip);
+    measure();
+    return () => { observer.disconnect(); el.removeEventListener("scroll", measure); };
+  }, [order]);
+  function move(direction: number, keyboard: boolean) {
+    const el = row.current!;
+    const buttons = Array.from(el.querySelectorAll("button"));
+    const next = direction > 0
+      ? buttons.find(b => b.offsetLeft + b.offsetWidth > el.scrollLeft + el.clientWidth - 60)
+      : buttons.reverse().find(b => b.offsetLeft < el.scrollLeft + 60);
+    if (!next) return;
+    if (keyboard) next.focus({ preventScroll: true });
+    const target = direction > 0 ? next.offsetLeft - 72 : next.offsetLeft + next.offsetWidth + 72 - el.clientWidth;
+    const end = el.scrollWidth - el.clientWidth;
+    const left = direction > 0 ? (target > end - 72 ? end : target) : (target < 72 ? 0 : target);
+    el.scrollTo({ left, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
+  return <div className="idea-strip live" role="group" aria-label="Questions to try">
+    {before && <button className="earlier" aria-label="Previous questions" onClick={e => move(-1, e.detail === 0)}>‹</button>}
+    <div className="ideas" ref={row}>
+      {chips.map(c => <button type="button" className="chip" key={c.key} disabled={busy} onClick={() => ask(c.question)}>{c.label}</button>)}
+    </div>
+    {after && <button className="later" aria-label="More questions" onClick={e => move(1, e.detail === 0)}>›</button>}
+  </div>;
+}
 
 export function Chat({ children }: { children: ReactNode }) {
   const [turns, setTurns] = useState<Turn[]>([]), [draft, setDraft] = useState("");
@@ -40,7 +91,8 @@ export function Chat({ children }: { children: ReactNode }) {
           scene.reader = data.trace;
           scene.wake(1700);
         }
-        const source = data.turn.replies[0]?.source;
+        const reply = data.turn.replies[0];
+        const source = reply?.source ?? reply?.note?.title ?? reply?.links?.map(l => l.label).join(" + ");
         const label = data.trace ? "Topic" : source ? "Source" : data.calculator ? "Tool" : "Chat";
         tellNext({ question: data.demo ? data.turn.asked : label, topic: data.trace?.topic ?? source ?? (data.calculator ? "Calculator" : "Elfy") });
         setFailed(false);
@@ -78,7 +130,7 @@ export function Chat({ children }: { children: ReactNode }) {
   const chips = talking ? [
     ...prompts.filter(q => q !== turns.at(-1)?.asked).map(q => ({ key: q, label: q, question: q })),
     ...topics.filter(n => !read.has(n.id)).map(n => ({ key: n.id, label: n.chip!, question: n.ask![lang] })),
-  ].slice(0, 5) : ASK.map(q => ({ key: q, label: q, question: q }));
+  ].slice(0, 5) : ASK.map(([label, question]) => ({ key: label, label, question }));
 
   return <section className="elfy" ref={panel} data-talking={talking || undefined} aria-labelledby="model-name">
     <div className="elfy-head">
@@ -107,7 +159,7 @@ export function Chat({ children }: { children: ReactNode }) {
         </div>)}
       </div>)}
     </div>
-    <div className="ideas live" role="group" aria-label="Questions to try">{chips.map(c => <button type="button" className="chip" key={c.key} disabled={busy} onClick={() => ask(c.question)}>{c.label}</button>)}</div>
+    <Ideas chips={chips} ask={ask} busy={busy} />
     <form className="composer live" onSubmit={submit}>
       <input ref={field} name="question" autoComplete="off" enterKeyHint="send" aria-label={`Ask ${MODEL.name} a question`} placeholder={`Message ${MODEL.name}`} value={draft} readOnly={busy} maxLength={300} onChange={e => setDraft(e.target.value)} />
       <button type="submit" aria-label="Send" disabled={busy || !draft.trim()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg></button>

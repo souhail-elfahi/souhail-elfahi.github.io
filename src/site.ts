@@ -12,7 +12,7 @@ export const contact: Contact = {
   github: "https://github.com/souhail-elfahi",
   email: "souhailelfahi@gmail.com",
   cv: [],
-  location: "Lille, France",
+  location: null,
 };
 export const site = {
   /** No trailing slash. Canonical links, previews, sitemap, robots.txt and structured data all read this. */
