@@ -105,3 +105,57 @@ copied from the card, no new numbers, same language, no loops) and would have re
 
 v2.1 targets the shortcut: 30% of examples ask about a *property* inside one long passage, with a keyword chosen to occur
 in exactly one sentence, and 10% ask about something absent from a single passage (see `ground_data_v21.py`).
+
+## 3. Quantization (FP32 vs int8, same checkpoint, same 160 test prompts, greedy)
+
+`tools/elfy/v2/quant_compare.py full-replay-4000 …/step-4000.pt` (FP32 PyTorch on CPU vs the browser engine's int8):
+
+| | F1 | exact | faithful | abstain (absent) | loops |
+|---|---|---|---|---|---|
+| FP32 | 0.885 | 0.543 | 0.861 | 1.00 | 0.019 |
+| int8 (browser engine) | 0.898 | 0.574 | 0.868 | 1.00 | 0.044 |
+
+81% of the 160 answers are identical text. The difference is within noise in both directions; int8 row-wise
+quantization costs nothing measurable on this task. Loops are slightly higher in int8 (7 vs 3 of 160).
+
+## 4. Hybrid router: final frozen holdout (run once, no tuning afterwards)
+
+`elfy-acceptance/v2/recruiter-holdout.json` (30 published-fact questions + 30 questions the portfolio does not answer,
+SHA-256 `ee027b84…`, written before any of this work, never run before). Scored mechanically by `recruiter-score.mjs`.
+
+| router | known answered | unknown declined |
+|---|---|---|
+| older router (`answer.ts`) | 29/30 | 23/30 |
+| current hybrid (`compose`, with retrieval and focus check) | **26/30** | **24/30** |
+
+On the development set (`recruiter-blind.json`) the current hybrid scored 40/40 and 40/40; the holdout shows that part
+of that was fitted to the development questions. Failures on the holdout:
+- 3 insurance questions that the published card answers in other words (Gini significance, stability across splits,
+  premium excluding taxes and margin) fall to the generic "I don't have evidence" reply.
+- 4 unknowns get an on-topic but non-answering reply (R-squared → Gini paragraph; thesis co-author → LASSO results;
+  "has he taught" → education). They are not fabrications, but a recruiter could read them as evasive.
+Remaining work is a new development set for these patterns and a **new** frozen holdout; this one is now spent.
+
+## 5. v2.1 (diversified curriculum against the title shortcut)
+
+Same recipe as v2 (full model, replay, lr 5e-5, same length), new data `elfy-runs/v2/data-v21` (64,865 rows: 30%
+property questions inside one long passage, 10% absent-property questions, 60% v2 tasks). Selected step 4000 by
+validation generation (valid F1 0.83 on the harder v2.1 validation set; not comparable with v2's 0.89).
+int8 export SHA-256 `8f1fc45c…`.
+
+| int8, browser engine, greedy | original | v2 step 4000 | v2.1 step 4000 |
+|---|---|---|---|
+| Elfy cards, 2 cards: correct /50 | 0 | 24 | 24 |
+| Elfy cards, 1 card (production): correct /50 | 1 | **26** | 23 |
+| anchor probes (forgetting) | 12/24 | 10/24 | **12/24** |
+| product verifier, 1 card: shown / wrong | — | 10 / **0** | 15 / 3 |
+| product verifier, 2 cards: shown / wrong | 0 / 0 | 11 / 1 | 14 / 2 |
+
+Reading the v2.1 "wrong" replies: none is invented (the verifier guarantees every phrase is copied from the card), but
+they are **true sentences that don't answer the question** or answer half of it ("Le rappel mesure la part des vrais cas
+détectés." for "precision vs recall"). v2.1 answers more often and with less forgetting, but its extra answers are
+lower quality. Prediction (b) is only partly met: transfer did not improve overall.
+
+**Decision:** v2 step 4000 is the candidate for the product's grounded path (shown 10/40, wrong 0/10 in the production
+condition). v2.1 is kept for the record; the next curriculum should grade *completeness* (multi-part questions whose
+answer spans two sentences), not only selection.
