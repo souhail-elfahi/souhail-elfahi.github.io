@@ -257,7 +257,7 @@ pre { overflow-x: auto; background: var(--second); border: 1px solid var(--rule)
 .face path[stroke-width="4.2"], .face path[stroke-width="8.5"] { transform-box: fill-box; transform-origin: center; }
 .theirs .face { width: 36px; height: 36px; margin-top: -5px; }
 .elfy .stage { flex: none; position: relative; border: 0; }
-.elfy .view { flex: none; height: var(--big); min-height: 0; }
+.elfy .view { flex: 0 1 auto; height: var(--big); min-height: 0; }
 .fit { position: absolute; inset: 0 0 auto; height: 100%; transform-origin: 50% 0; }
 .elfy .fit { height: var(--big); mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); }
 .elfy[data-talking] .view { height: calc(var(--big) * var(--small)); }
@@ -271,6 +271,8 @@ pre { overflow-x: auto; background: var(--second); border: 1px solid var(--rule)
 .elfy .bar .spec { font: .6875rem/1.5 var(--mono); color: var(--muted); }
 .talk { position: relative; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; padding: 0 clamp(16px, 2.2vw, 30px); border-top: 1px solid transparent; line-height: 24px; }
 .elfy[data-talking] .talk { border-top-color: var(--rule); }
+/* Before the first question the greeting takes its own height and the model gives way: one pixel of overflow here would swallow the mouse wheel. */
+.elfy:not([data-talking]) .talk { flex: 1 0 auto; }
 .greet { padding-top: 2px; text-align: center; }
 .greet .big { font-size: clamp(1.55rem, 2vw, 2.1rem); line-height: 1.15; }
 .greet p + p { max-width: 34em; margin: 2px auto 0; font-size: 1.0625rem; line-height: 1.4; color: var(--soft); text-wrap: balance; }
@@ -296,7 +298,8 @@ pre { overflow-x: auto; background: var(--second); border: 1px solid var(--rule)
 .elfy-small { flex: none; padding: 6px clamp(16px, 2.2vw, 30px) 8px; font: .6875rem/1.4 var(--mono); color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: no-preference) {
   .elfy .view { transition: height .5s cubic-bezier(.4, 0, .2, 1); } .elfy .fit { transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
-  .greet, .turn > * { animation: rise .3s ease-out both; }
+  .turn > * { animation: rise .3s ease-out both; }
+  .greet { animation: fade .3s ease-out both; } /* no slide: moving it down would make the box scrollable */
   /* Elfy: a blink now and then, ears up while you type, a nod when you send, one blink with a new answer */
   .elfy-head .face path[stroke-width="4.2"] { animation: blink 7s 3s infinite; }
   .face path[stroke-width="8.5"] { transition: transform .25s ease-out; }
@@ -305,6 +308,7 @@ pre { overflow-x: auto; background: var(--second); border: 1px solid var(--rule)
   .turn:last-child .face path[stroke-width="4.2"] { animation: wink .5s .3s; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes fade { from { opacity: 0; } }
 @keyframes blink { 0%, 2.5%, 100% { transform: none; } 1.25% { transform: scaleY(.12); } }
 @keyframes wink { 40% { transform: scaleY(.12); } }
 @keyframes nod { 45% { transform: translateY(2.5px); } }
