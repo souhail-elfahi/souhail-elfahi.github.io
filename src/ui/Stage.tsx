@@ -71,7 +71,7 @@ export function Stage({ mode, lab, alt, still, children, reading }: { mode: Mode
   }, [mode]);
   const live = status === "live";
   return <div className={`stage in-${mode}`} data-status={status} data-tracing={reading !== undefined || undefined}>
-    {mode === "home" && <div className="bar top-note"><p className="spec">Transformer · {reader.params.toLocaleString("en")} parameters</p></div>}
+    {mode === "home" && <div className="bar top-note"><p className="spec">Fact reader · {reader.params.toLocaleString("en")} parameters</p></div>}
     <div className="view" ref={box} role="img" aria-label={alt}>
       <div className="fit">
       <picture className="poster"><source media="(max-width: 899px)" srcSet={`/img/still-${still}-wide.webp`} /><img src={`/img/still-${still}-tall.webp`} alt="" width="1000" height="900" fetchPriority="high" /></picture>

@@ -63,7 +63,7 @@ export function Overview({ close }: { close(): void }) {
             {p.metric && <span className="metric">{p.metric}</span>}
           </a>
         </li>)}</ul>
-        <p className="overview-note">Elfy, my chat guide, runs a separate model with 1M parameters.</p>
+        <p className="overview-note">Elfy, my chat guide, has a 27.5M-parameter model I trained from scratch. It runs in your browser.</p>
       </div>
     </div>
     <div className="overview-links">

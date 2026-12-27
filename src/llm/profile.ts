@@ -1,4 +1,5 @@
 import { say, type Lang, type Note } from "./facts.ts";
+import { recruiterReply } from "./recruiter.ts";
 
 // Short, editorial answers to the homepage prompts. Match whole questions so
 // requests for unpublished details still go through the ordinary checks.
@@ -23,6 +24,15 @@ export function profileReply(prompt: string, lang: Lang, notes: Note[]) {
   if (/^(?:(?:what is |tell me about |did he study |did souhail study |was he trained in |is he an? )?(?:his |souhail s )?agricultural economics(?: engineer(?:ing)?| training| background)?|(?:quelle est sa formation en |a t il etudie l )?economie agricole|(?:wach 9ra |chno 9ra f )?l? ?economie agricole)$/.test(prompt)) {
     const studies = note("education");
     return { found: [studies], details: ["profile"], reply: { text: studies[lang], note: studies } };
+  }
+  if (/^3awd li(?:ya|a) 3la (?:l )?projet (?:d |dyal )?(?:l )?assurance$/.test(prompt)) {
+    const project = note("insurance-pricing");
+    return { found: [project], details: ["result"], reply: { text: project[lang], note: project } };
+  }
+  const written = recruiterReply(prompt);
+  if (written) {
+    const evidence = [note("insurance-pricing"), note("lasso-ridge")];
+    return { found: [], details: ["recruiter"], reply: { text: written[lang], links: evidence.map(n => ({ label: n.title, url: n.link })) } };
   }
   if (/^(?:why (?:(?:should|would) (?:we|i) )?hire (?:him|souhail)|pourquoi (?:le recruter|l embaucher|recruter souhail)|3lach nkhdmo m3ah)$/.test(prompt)) {
     const found = [note("insurance-pricing"), note("experience")];

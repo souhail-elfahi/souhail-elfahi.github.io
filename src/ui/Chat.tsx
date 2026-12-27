@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { scene, tellNext } from "../engine/scene.ts";
 import type { Note, Turn } from "../llm/answer.ts";
 import type { Request, Response } from "../llm/reader.worker.ts";
+import type { VoiceRequest, VoiceResponse } from "../llm/voice/voice.worker.ts";
 import { MODEL } from "../llm/config.ts";
 import notes from "../llm/notes.json";
 // Elfy's logo, the file as supplied: placed in the page as it is, so it stays sharp and its eyes and brackets can move.
@@ -26,6 +27,11 @@ const follow = {
   en: ["Which tools?", "Limitations?", "Tell me more"],
   darija: ["Chno sta3mel?", "Chno lmochkil?", "Zid fesser lia"],
   fr: ["Quels outils ?", "Quelles limites ?", "Plus de détails"],
+};
+const own = {
+  en: "In Elfy’s own words. She can be wrong.",
+  darija: "B klam Elfy. Y9der ykoun ghalet.",
+  fr: "Avec les mots d’Elfy. Elle peut se tromper.",
 };
 const examples = { en: "Give me an example", darija: "3tini chi mital", fr: "Donne-moi un exemple" };
 const Face = ({ nod }: { nod?: boolean }) => <span className={nod ? "face nod" : "face"} aria-hidden="true" dangerouslySetInnerHTML={{ __html: logo }} />;
@@ -74,9 +80,30 @@ function Ideas({ chips, ask, busy }: { chips: Suggestion[]; ask(question: string
 export function Chat({ children }: { children: ReactNode }) {
   const [turns, setTurns] = useState<Turn[]>([]), [draft, setDraft] = useState("");
   const panel = useRef<HTMLElement>(null), box = useRef<HTMLDivElement>(null), field = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false), [writing, setWriting] = useState(false);
+  const voice = useRef<Worker | null>(null), written = useRef<Turn | null>(null), latest = useRef<Turn[]>([]);
   const worker = useRef<Worker | null>(null), serial = useRef(0), idle = useRef(true);
   const talking = turns.length > 0;
+  latest.current = turns;
+  const replaceLast = (turn: Turn) => setTurns(before => [...before.slice(0, -1), turn]);
+  // Elfy's own model is a large download, so it starts only when someone reaches for the chat.
+  function wake() {
+    if (voice.current) return voice.current;
+    const w = new Worker(new URL("../llm/voice/voice.worker.ts", import.meta.url), { type: "module" });
+    const fallBack = () => { if (written.current) replaceLast(written.current); written.current = null; setWriting(false); setBusy(false); };
+    w.onerror = () => { fallBack(); w.terminate(); voice.current = null; };
+    w.onmessage = ({ data }: MessageEvent<VoiceResponse>) => {
+      const turn = written.current;
+      if (data.serial !== serial.current || !turn) return;
+      if ("failed" in data) { fallBack(); return; }
+      const reply = { text: data.text, source: own[turn.lang] };
+      replaceLast({ ...turn, replies: [reply] });
+      if (data.done) { written.current = null; setWriting(false); setBusy(false); }
+    };
+    w.postMessage({ warm: true } satisfies VoiceRequest);
+    return voice.current = w;
+  }
+  useEffect(() => () => voice.current?.terminate(), []);
   useEffect(() => {
     let index = 0;
     const fail = () => { setFailed(true); setBusy(false); };
@@ -93,10 +120,20 @@ export function Chat({ children }: { children: ReactNode }) {
         }
         const reply = data.turn.replies[0];
         const source = reply?.source ?? reply?.note?.title ?? reply?.links?.map(l => l.label).join(" + ");
-        const label = data.trace ? "Topic" : source ? "Source" : data.calculator ? "Tool" : "Chat";
-        tellNext({ question: data.demo ? data.turn.asked : label, topic: data.trace?.topic ?? source ?? (data.calculator ? "Calculator" : "Elfy") });
+        const label = data.voice ? "Chat" : data.trace ? "Topic" : source ? "Source" : data.calculator ? "Tool" : "Chat";
+        tellNext({ question: data.demo ? data.turn.asked : label, topic: data.voice && !data.demo ? "Elfy’s own model" : data.trace?.topic ?? source ?? (data.calculator ? "Calculator" : "Elfy") });
         setFailed(false);
-        if (!data.demo) { setTurns(before => [...before, data.turn]); setBusy(false); setDraft(""); }
+        if (data.demo) return;
+        setDraft("");
+        if (!data.voice) { setTurns(before => [...before, data.turn]); setBusy(false); return; }
+        // Her own model answers. The written reply stays ready in case she cannot, or is only guessing.
+        const { asked, lang } = data.turn;
+        const last = latest.current.at(-1);
+        const quiz = last?.replies[0].text.includes("Here is one:") ? [last.asked, last.replies[0].text] : [];
+        written.current = data.turn;
+        setWriting(true);
+        setTurns(before => [...before, { ...data.turn, replies: [{ text: "…" }] }]);
+        wake().postMessage({ serial: data.serial, history: [...quiz, asked], creative: data.creative } satisfies VoiceRequest);
       };
       const demo = () => {
         if (!idle.current || (scene.reader && (scene.paused || scene.still || !scene.visible || scene.covered || document.hidden))) return;
@@ -110,18 +147,19 @@ export function Chat({ children }: { children: ReactNode }) {
   useEffect(() => { // bring the newest question to the top, so its answer reads from the start
     const last = box.current!.querySelector<HTMLElement>(".turn:last-child");
     box.current!.scrollTo({ top: last ? last.offsetTop : 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-  }, [turns]);
+  }, [turns.length]);
   useEffect(() => { // on a phone, the first question brings the whole panel into view
     if (talking && matchMedia("(max-width: 899px)").matches) panel.current!.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }, [talking]);
   const ask = (question: string) => {
     if (!question.trim() || !worker.current || busy) return;
     idle.current = false;
+    wake();
     setBusy(true);
     worker.current.postMessage({ asked: question.trim(), previous: turns.at(-1)?.context, demo: false, serial: ++serial.current } satisfies Request);
   };
   const submit = (e: FormEvent) => { e.preventDefault(); ask(draft); };
-  const restart = () => { serial.current++; idle.current = true; setBusy(false); setTurns([]); setDraft(""); if (matchMedia("(pointer: fine)").matches) field.current!.focus({ preventScroll: true }); };
+  const restart = () => { serial.current++; idle.current = true; written.current = null; setWriting(false); setBusy(false); setTurns([]); setDraft(""); if (matchMedia("(pointer: fine)").matches) field.current!.focus({ preventScroll: true }); };
   const lang = turns.at(-1)?.lang ?? "en";
   const read = new Set(turns.flatMap(t => t.context.topics));
   const project = topics.some(n => n.link.startsWith("/projects/") && turns.at(-1)?.context.topics.includes(n.id));
@@ -136,14 +174,14 @@ export function Chat({ children }: { children: ReactNode }) {
     <div className="elfy-head">
       <Face key={turns.length} nod={talking} />
       <h2 id="model-name">{MODEL.name}</h2>
-      <p className="elfy-state" role="status">{failed ? "Model unavailable" : busy ? "Reading…" : "On device"}</p>
+      <p className="elfy-state" role="status">{failed ? "Model unavailable" : writing ? "Writing…" : busy ? "Reading…" : "On device"}</p>
       {talking && <button type="button" className="link" onClick={restart}>New chat</button>}
     </div>
     {children}
     <div className="talk" ref={box} tabIndex={0} role="log" aria-label={`Conversation with ${MODEL.name}`}>
       {!talking && <div className="greet">
         <p className="big">Hey, I'm {MODEL.name}.</p>
-        <p>Souhail built me from scratch. I’m a 1M-parameter language model. He’s training my 500M+ successor.</p>
+        <p>Souhail built me from scratch. I’m a 27.5M-parameter language model running in your browser. He’s training my 500M+ successor.</p>
         <p>What are you curious about?</p>
       </div>}
       {turns.map((t, i) => <div className="turn" key={i}>
@@ -161,7 +199,7 @@ export function Chat({ children }: { children: ReactNode }) {
     </div>
     <Ideas chips={chips} ask={ask} busy={busy} />
     <form className="composer live" onSubmit={submit}>
-      <input ref={field} name="question" autoComplete="off" enterKeyHint="send" aria-label={`Ask ${MODEL.name} a question`} placeholder={`Message ${MODEL.name}`} value={draft} readOnly={busy} maxLength={300} onChange={e => setDraft(e.target.value)} />
+      <input ref={field} onFocus={() => { wake(); }} name="question" autoComplete="off" enterKeyHint="send" aria-label={`Ask ${MODEL.name} a question`} placeholder={`Message ${MODEL.name}`} value={draft} readOnly={busy} maxLength={300} onChange={e => setDraft(e.target.value)} />
       <button type="submit" aria-label="Send" disabled={busy || !draft.trim()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg></button>
     </form>
     <p className="elfy-small">{failed ? "I couldn’t load the model. Try again." : "Runs locally. I can make mistakes."}</p>

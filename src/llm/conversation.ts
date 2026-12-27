@@ -21,6 +21,7 @@ const capabilities = say(
   "I can explain machine learning, compare Souhail’s projects, or do quick calculations. Try “Why did LASSO fail?”",
   "N9der nfesser machine learning, n9aren projets dyal Souhail wla n7seb chi 7aja. Jerrab « 3lach LASSO ma khdemch ? ».",
   "Je peux expliquer l’apprentissage automatique, comparer les projets de Souhail ou faire un calcul rapide. Essaie « Pourquoi le LASSO a échoué ? »." );
+const goodbye = say("Goodbye! I’ll keep my ears warm for you.", "Bslama! Rje3 3ndi.", "À bientôt !");
 const surprised = say("Here’s a good one. ", "Hadi zwina. ", "En voilà une qui surprend. ");
 const howAreYou = say("Ready for a good question. How are you?", "Labas, mwejjed l chi sou2al zwin. W nta?", "Prêt pour une bonne question. Et toi, ça va ?");
 
@@ -34,8 +35,11 @@ export function conversation(q: string, lang: Lang, count = 0) {
   if (/^(hi|hello|hey|yo|hey there|hi there|good morning|good evening|salam|slm|salut|bonjour|coucou)$/.test(prompt)) {
     return { text: pick(greetings, prompt, count)[lang], noteId: "hello" };
   }
-  if (/^(what s up|whats up|how are you|how s it going|how are you doing|ca va|comment ca va|labas|kidayr|kidayra)$/.test(prompt)) {
+  if (/^(what s up|whats up|how are you|how s it going|how are you doing|ca va|comment ca va|labas|kidayr|kidayra|salam labas)$/.test(prompt)) {
     return { text: howAreYou[lang], noteId: "hello" };
+  }
+  if (/^(bslama|nchoufek|tsbah 3la khir|au revoir|a bientot)$/.test(prompt)) {
+    return { text: goodbye[lang], noteId: "thanks" };
   }
   if (/^(thanks|thank you|thanks a lot|thanks so much|merci|merci beaucoup|chokran|shukran|chokran bzaf|shukran bzaf)$/.test(prompt)) {
     return { text: pick(thanks, prompt, count)[lang], noteId: "thanks" };
@@ -71,9 +75,9 @@ const otherUnknown = [
     "Ma n9derch njawb 3la hadchi hna. Kan3ref kter les modèles w les projets.",
     "Ça dépasse ce à quoi je peux répondre ici. Je suis plus à l’aise avec les modèles et les projets."),
 ];
-const playfulUnknown = say("I’m stumped. A million parameters and you found the gap.",
-  "Hna 7best. Melyoun paramètres w l9iti fin ma 3ndich jawab.",
-  "Tu m’as posé une colle. Un million de paramètres et tu as trouvé la faille.");
+const playfulUnknown = say("I’m stumped. 27 million parameters and you found the gap.",
+  "Hna 7best. 27 melyoun paramètres w l9iti fin ma 3ndich jawab.",
+  "Tu m’as posé une colle. 27 millions de paramètres et tu as trouvé la faille.");
 const lowStakes = /^(?:(?:what is|c est quoi|chno howa) (?:a |an |l |le |la )?(?:3d printing|origami|a washing machine|washing machine|toaster|trombone)|which is better (?:python|java|ruby|javascript|r) or (?:python|java|ruby|javascript|r)|xyzzy bleurg)$/;
 
 export function unknownReply(q: string, lang: Lang, aboutPortfolio: boolean) {
