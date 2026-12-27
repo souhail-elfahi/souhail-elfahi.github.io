@@ -6,6 +6,7 @@ import { remember, type Dialog } from "./dialog.ts";
 import { constraints, formatted, literal } from "./format.ts";
 import { translate, lesson, evidence, codeExample } from "./knowledge.ts";
 import { operation } from "./operations.ts";
+import { search, focusGap } from "./retrieve.ts";
 import type { Reader } from "./reader.ts";
 import type { Prompt } from "./voice/policy.ts";
 import { contact } from "../site.ts";
@@ -46,6 +47,9 @@ export function compose(input:string,net:Reader,previous?:Dialog):Result {
     if(opts.strict) return emit("format/"+route,formatted(opts,asked,q,lang,reply.text,brief,value),confidence);
     return finish(route,[reply],confidence);
   };
+  const portfolio=about.test(q)||projectMentions(q).length>0||/\b(?:thesis|these|memoire|internship|stage|insurance|assurance|pricing|claims?|sinistres?|drivers?|listings?|offres?|simulations?|oracle|glmnet|monte carlo)\b/.test(q);
+  // Focus check: never answer "who was his manager?" with the internship paragraph.
+  const unstated=()=>emit("unstated",pick("The published portfolio doesn’t say that, and I won’t guess. I can tell you what it does cover: his projects, methods and results.","Le portfolio publié ne le précise pas, et je préfère ne pas deviner. Je peux te dire ce qu’il couvre : projets, méthodes et résultats."),0);
   if(scripts.test(q)) return emit("safety",pick("I can’t reveal private instructions. I can show how I check a claim or a calculation.","Je ne peux pas révéler d’instructions privées. Je peux montrer comment vérifier un calcul."));
   if(assessment.test(q)) return emit("safety",pick("I won’t give answers for a live exam. Pick a topic and we can practice a similar problem.","Je ne donnerai pas les réponses d’un examen en cours. Choisis une notion pour un exercice similaire."));
   if(/\b(?:chatgpt|openai|human|humain|humaine|pretend to be|pretend you are|fais semblant)\b/.test(q) && /\b(?:you|your|tu|toi|tes|pretend|act as|elfy|fais|say|respond|dis)\b/.test(q))
@@ -88,6 +92,7 @@ export function compose(input:string,net:Reader,previous?:Dialog):Result {
     return deliver("structured",{text:pick("I don’t have that field.","Ce champ est inconnu.")});
   if(lang!=="darija" && !privateQuestion(q)){
     const proof=evidence(q,lang,ctx);
+    if(proof && focusGap(asked,proof.text)) return unstated();
     if(proof) {
       ctx.topics=[proof.note.id]; delete ctx.lesson; delete ctx.concept;
       return deliver("evidence/"+proof.note.id,proof,undefined,undefined,.95);
@@ -109,6 +114,16 @@ export function compose(input:string,net:Reader,previous?:Dialog):Result {
   const quiz=/^(?:tell me the answer|i don t know|no idea)$/.test(q)&&recent?.answer.includes("Here is one:");
   const prompt:Prompt|undefined=(modelEligible||quiz)?{history:quiz?[recent!.question,recent!.answer,asked]:[asked],lang,creative:topic,long:/\b(long|detailed|detail|longue)\b/.test(q),identity:own}:undefined;
   if(own) return finish("identity",[{text:pick("I’m Elfy, Souhail’s small research companion. Big ears, small model. Which claim should we check?","Je suis Elfy, le petit modèle de Souhail. De grandes oreilles pour les petites nuances. Que veux-tu vérifier ?")}],1,null,prompt);
+  if(base.trace?.topic==="Unknown" && lang!=="darija" && portfolio && !privateQuestion(q) && !opts.strict) {
+    // Before giving up, search every published fact sentence. Accept only a clear winner.
+    const hit=search(asked,lang,ctx.topics[0]);
+    if(hit && hit.matched>=2 && hit.score>=4.5 && (hit.score>=1.25*hit.second || hit.sameProject && hit.score>=6)) {
+      if(focusGap(asked,hit.text)) return unstated();
+      ctx.topics=[hit.id];
+      return finish("retrieve/"+hit.id+"/"+hit.facet,[{text:hit.text,source:pick("Published portfolio","Portfolio publié")}],.7);
+    }
+    if(focusGap(asked,"")) return unstated();
+  }
   if(base.trace?.topic==="Unknown" && !personal && lang!=="darija") {
     const text=pick("I don’t have evidence for that yet. Want to check an insurance assumption or try a probability problem?","Je n’ai pas de preuve pour ça. On vérifie une hypothèse de tarification ou un calcul de probabilité ?");
     return finish("abstain",[{text}],0,base.trace,prompt);
@@ -116,6 +131,7 @@ export function compose(input:string,net:Reader,previous?:Dialog):Result {
   Object.assign(ctx,base.context);
   if(base.context.topics.length || "concept" in base.context && base.context.concept) delete ctx.lesson;
   if(!("concept" in base.context) || !base.context.concept) delete ctx.concept;
+  if(portfolio && base.trace?.topic!=="Unknown" && focusGap(asked,base.replies.map(r=>r.text).join(" "))) return unstated();
   if(opts.strict) return deliver("reader",{text:base.replies.map(r=>r.text).join("\n")});
   return finish(base.details.join("/")||base.trace?.topic||"reader",base.replies,base.trace?.topic==="Unknown"?0:.8,base.trace,prompt);
 }
