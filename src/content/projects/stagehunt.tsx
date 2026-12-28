@@ -22,7 +22,7 @@ export const project: Project = {
   limitations: ["It runs on Windows only and is built for the French market.", "Scraping LinkedIn and Indeed is against their terms of use. I keep it to personal use at low volume.", "It depends on unofficial endpoints, so a change on a job site can break a search."],
   stack: ["Python", "Google Sheets API", "Apify", "Telegram", "pytest"], github, links: [{ label: "Matching rules", url: `${github}/blob/main/dedup.py` }], references: [{ label: "JobSpy, the open-source scraping library it uses", url: "https://github.com/speedyapply/JobSpy" }],
   reproduce: { text: "The tests run offline. The README explains the full setup.", code: "pip install -r requirements.txt\npython -m playwright install chromium\npython -m pytest -q" },
-  disclosure: "Built with Claude Code.", share: "/img/share-stagehunt.png",
+  share: "/img/share-stagehunt.png",
   Row, Figure, Demo: DedupDemo,
   Body: () => <>
     <Part h="The problem"><p>I built this for my own internship search. It started as a spreadsheet with thirteen statuses and five house rules. The same offer often showed up on two sites, most offers didn't fit, and follow-ups got forgotten.</p></Part>

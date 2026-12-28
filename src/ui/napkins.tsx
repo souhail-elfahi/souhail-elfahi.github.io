@@ -202,7 +202,7 @@ export const napkins: Record<string, Napkin> = {
   "live-model": {
     what: "A tiny language model in your browser that you can poke.", Sketch: AttentionSketch,
     notes: [["Why", "Pictures of “attention” are usually cartoons. I wanted to watch a real model look back, and push it."],
-      ["My part", `Trained it in PyTorch, rewrote it in plain JavaScript, checked ${63} cases against the original. Built with Claude Code.`],
+      ["My part", `Trained it in PyTorch, rewrote it in plain JavaScript, checked ${63} cases against the original.`],
       ["The twist", `It only memorised ${figures.model.words} words. So it shows how attention works, not good writing.`]],
     dare: "Can you change its mind?", Try: Attention,
   },
@@ -223,7 +223,7 @@ export const napkins: Record<string, Napkin> = {
   stagehunt: {
     what: "A robot that hunts data internships and keeps one clean list.", Sketch: HuntSketch,
     notes: [["Why", "For my own search: the same offer on two sites, most not a fit, follow-ups forgotten."],
-      ["My part", "Python that searches, merges doubles, scores each offer against my real skills, and nags me a week after silence. Built with Claude Code."],
+      ["My part", "Python that searches, merges doubles, scores each offer against my real skills, and nags me a week after silence."],
       ["The twist", "It knows when to stop. Look-alikes from two companies are flagged, not merged, and it never presses Send."]],
     dare: "Can you make it count one job twice?", Try: Hunt,
   },

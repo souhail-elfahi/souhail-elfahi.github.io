@@ -43,7 +43,7 @@ export const project: Project = {
   links: [{ label: "Attention experiment", url: "/lab/" }],
   references: [{ label: "Vaswani et al., 2017, Attention Is All You Need", url: "https://arxiv.org/abs/1706.03762" }, { label: "Li et al., 2018, Visualizing the Loss Landscape of Neural Nets", url: "https://arxiv.org/abs/1712.09913" }],
   reproduce: { text: "The first two commands train the model and rebuild the PyTorch references. The third compares the browser version with them.", code: "python model/train.py\npython model/references.py\nnpm test" },
-  disclosure: "This site and its model were built with Claude Code.", share: "/img/share-live-model.png",
+  share: "/img/share-live-model.png",
   Row, Figure, Demo,
   Body: () => <>
     <Part h="Why I built it"><p>Attention diagrams usually show a cartoon. I wanted to see the real thing: which words a model looks at while it predicts the next one, and what happens when you push it.</p></Part>

@@ -162,7 +162,7 @@
     "title": "StageHunt",
     "link": "/projects/stagehunt/",
     "en": "StageHunt collects internship listings in France, merges duplicates, ranks the offers and updates a Google Sheet. It can pre-fill a form, but a person sends every application.",
-    "darija": "StageHunt wahd pipeline dyal Souhail kayjme3 les offres de stage f Fransa, kay3ref nafs l'offre wakha tkoun f bzaf dyal les sites, kay3ti note l koul wahda, w kaykhelli Google Sheet m7eyna. Bnadem howa li kaysift koul candidature. Bnah b Python, b Claude Code.",
+    "darija": "StageHunt wahd pipeline dyal Souhail kayjme3 les offres de stage f Fransa, kay3ref nafs l'offre wakha tkoun f bzaf dyal les sites, kay3ti note l koul wahda, w kaykhelli Google Sheet m7eyna. Bnadem howa li kaysift koul candidature. Bnah b Python.",
     "chip": "StageHunt",
     "ask": {
       "en": "Tell me about the StageHunt project",
@@ -176,7 +176,7 @@
     "title": "Live transformer",
     "link": "/projects/live-model/",
     "en": "In the Lab, pushing attention toward “model” flips the next word from “it” to “ridge”. That 35,264-parameter transformer memorized its training passage. It’s a way to inspect attention, separate from this chat.",
-    "darija": "Wahd transformer sghir khddam f navigateur dyalk. Dfe3 l'attention dyalo l chi kelma w chouf kifach katbeddel lkelma li kaytwe93 mn be3d. 7afed nass sghir, ya3ni kaywrrik kifach khddama l'attention, machi ch7al modèle kay3ref ykteb. Souhail bnah b Claude Code.",
+    "darija": "Wahd transformer sghir khddam f navigateur dyalk. Dfe3 l'attention dyalo l chi kelma w chouf kifach katbeddel lkelma li kaytwe93 mn be3d. 7afed nass sghir, ya3ni kaywrrik kifach khddama l'attention, machi ch7al modèle kay3ref ykteb.",
     "chip": "Live transformer",
     "ask": {
       "en": "Tell me about the Live transformer project",
