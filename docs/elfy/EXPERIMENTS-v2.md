@@ -159,3 +159,43 @@ lower quality. Prediction (b) is only partly met: transfer did not improve overa
 **Decision:** v2 step 4000 is the candidate for the product's grounded path (shown 10/40, wrong 0/10 in the production
 condition). v2.1 is kept for the record; the next curriculum should grade *completeness* (multi-part questions whose
 answer spans two sentences), not only selection.
+
+## v3 night2: continued pre-training + SFT on the priority datasets (28 Dec 2026)
+
+Start: v2 step 4000. 515.8M tokens in 5.9 h (4.6 h read phase on FineWeb-Edu / Cosmopedia / FineMath / Python-Edu /
+frwiki / Elfy, then 1.3 h chat phase on SmolTalk / French Instruct / GSM8K train / reading / Elfy). Run folder:
+`elfy-runs/v3/night2` (pre.pt = end of reading, final.pt, int8 SHA e8651c71…). 1,143 legacy replay documents that
+contained frozen questions were excluded at training time; the v2 start weights had already seen them, so prior
+exposure is possible. Nothing deployed.
+
+Frozen skills test (90 questions, same grader):
+
+| skill | deployed | v2 candidate | v3 after reading | v3 final |
+|---|---|---|---|---|
+| math /20 | 2 | 1 | 1 | 1 |
+| format /15 | 1 | 1 | 1 | 1 |
+| french /15 | 5 | 8 | 6 | 2 |
+| python /10 | 0 | 0 | 0 | 2 |
+| knowledge /30 | 15 | 14 | 11 | 15 |
+| loops /90 (lower better) | 26 | 19 | 22 | 38 |
+
+Browser engine (int8):
+
+| | v2 step 4000 | v3 night2 |
+|---|---|---|
+| wiki F1 (raw) / faithful | 0.898 / 0.868 | 0.875 / 0.977 |
+| wiki abstain when answer missing | 1.00 | 0.97 |
+| Elfy cards, 2 cards /50 | 24 | 27 |
+| Elfy cards, 1 card (production) /50 | 26 | **32** |
+| anchor probes /24 | 10 | 11 |
+| product verifier, 1 card: shown / wrong | 10 / **0** | 20 / 4 |
+
+Held-out loss fell on every pre-training source during the read phase (FineMath 4.04→2.52, Python 4.59→1.89,
+frwiki 4.69→2.50) and on every chat source in the chat phase (SmolTalk 2.70→1.52), but this did not turn into
+skills: math, format and the free-form French answers did not improve, and repetition loops got worse.
+
+**Decision:** v3 night2 is *not* promoted. It grounds more Elfy answers (32/50 vs 26) but the product verifier now
+lets 4 wrong answers through (vs 0), the same pattern as v2.1, and free generation loops more. v2 step 4000 stays
+the candidate. Honest reading: at 27M parameters, ~0.5B extra tokens lowered loss but did not buy reasoning;
+the next lever is the data mix of the chat phase (shorter, verified answers; round-2 Codex data in
+`story-model/data/elfy-r2`) and decoding (repetition penalty), measured on the same frozen tests.
