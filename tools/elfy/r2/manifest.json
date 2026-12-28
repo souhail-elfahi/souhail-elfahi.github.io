@@ -1,0 +1,159 @@
+{
+  "counts": {
+    "bilingual": 4500,
+    "format": 4500,
+    "math": 4500,
+    "portfolio": 4500,
+    "python": 4500
+  },
+  "dropped": {
+    "bilingual": {
+      "duplicate": 0,
+      "eight_gram": 0,
+      "question_4_to_7": 0,
+      "surplus": 900,
+      "too_long": 0
+    },
+    "format": {
+      "duplicate": 132,
+      "eight_gram": 0,
+      "question_4_to_7": 0,
+      "surplus": 768,
+      "too_long": 0
+    },
+    "math": {
+      "duplicate": 200,
+      "eight_gram": 0,
+      "question_4_to_7": 0,
+      "surplus": 700,
+      "too_long": 0
+    },
+    "portfolio": {
+      "duplicate": 0,
+      "eight_gram": 0,
+      "question_4_to_7": 0,
+      "surplus": 444,
+      "too_long": 0
+    },
+    "python": {
+      "duplicate": 623,
+      "eight_gram": 0,
+      "question_4_to_7": 0,
+      "surplus": 877,
+      "too_long": 0
+    }
+  },
+  "dropped_decontamination": 0,
+  "eval_sha256": "20dc57abb8a64a33c29acecc76cc4ac2ad569b0469a94a220d0d94c68c42b1c4",
+  "evaluation_files": {
+    "elfy-acceptance/v2/grounded-elfy.json": "0feb4dbfe0c9ddef2dfd1459e1f219382b542728b664ea5da2f58f5fedac4c31",
+    "elfy-acceptance/v3/skills.json": "20dc57abb8a64a33c29acecc76cc4ac2ad569b0469a94a220d0d94c68c42b1c4",
+    "elfy-acceptance/voice-tests.json": "b6a55531558336c2189a293532c25415c40fb39806544439d057a4a8711ad681",
+    "elfy-release/docs/elfy/anchor.json": "b8d7440429f20f49d4aba4deb90f80101dd676c50a9ee29bfa91c6fdaae209c4",
+    "elfy-runs/v2/data/test.jsonl": "b6ed50fc52494f6de858686ef2f5cb165709650bb47c6c169cb4bf8a2997fa37"
+  },
+  "evaluation_questions": {
+    "anchor": 24,
+    "elfy_and_elfy1": 50,
+    "skills": 90,
+    "voice": 18,
+    "wiki_full": 600
+  },
+  "python_verified": 4500,
+  "script_sha256": {
+    "arithmetic.py": "c1bb4ac5a0c0664d8eaf2befb5e8dd76089763ffb7c38adddb67eb16e5e10e3d",
+    "bilingual.py": "688f0e3bd9400f3c0bd0eb0cba350d3f18c10525a5e593a9b5ecd0bc7ff6c491",
+    "build_r2.py": "6f1a3c3a874029011e87fdba3908bb71ad2905884d5b4ba57f8f3faee3b6ce97",
+    "check_r2.py": "64d6a13bd8614fed9e8909d660902c57c6e040ca47e9761a75e4ff7f324452e4",
+    "evaluation.py": "bf24a40080090ed54294c7319cf79500c294b81fbcc1e3dee3f589fbbb40b2ca",
+    "formats.py": "9982fae079334e9f78b0363ba263513fb7fbebcaad37db021f65a24ef89d823e",
+    "portfolio.py": "1a20772553064439f3477ea173a82d9d0e427a3da67c6d4a5ad29a25b5ce6c97",
+    "programs.py": "e5955a16d8f03df62bcc0b11001b9b4b3ec5a0c6dc79921d5791ee17c24369cf"
+  },
+  "seeds": {
+    "bilingual": 982,
+    "format": 983,
+    "math": 984,
+    "portfolio": 981,
+    "python": 985,
+    "split": 986
+  },
+  "sha256": {
+    "train.jsonl": "5e2df04c014d2be5116e2cef9422ce78cab14f18ccb2da72173ae92a9dd8a595",
+    "valid.jsonl": "f05772479bae91da70307971cb2f99d3dd064187a3b6f12b2b6a112273a48144"
+  },
+  "source_sha256": {
+    "src/llm/facts.ts": "3365c0bd80d28600edf4954bcd6fff9d5aa5d181de3cd6aba8383a6c33f61359",
+    "src/llm/notes.json": "2a30a0a26922f7d26652f9e82171380638fb0ba7b44845259fb63e528e40217c"
+  },
+  "split_counts": {
+    "train": {
+      "bilingual": 4410,
+      "format": 4410,
+      "math": 4410,
+      "portfolio": 4410,
+      "python": 4410
+    },
+    "valid": {
+      "bilingual": 90,
+      "format": 90,
+      "math": 90,
+      "portfolio": 90,
+      "python": 90
+    }
+  },
+  "token_format": "<|endoftext|><|user|>{user}<|assistant|>{assistant}<|endoftext|>",
+  "token_limit": 480,
+  "token_stats": {
+    "max": 211,
+    "mean": 64.859,
+    "median": 57,
+    "min": 23,
+    "p95": 122,
+    "total": 1459322
+  },
+  "token_stats_by_kind": {
+    "bilingual": {
+      "max": 161,
+      "mean": 76.523,
+      "median": 65,
+      "min": 23,
+      "p95": 127,
+      "total": 344353
+    },
+    "format": {
+      "max": 84,
+      "mean": 45.863,
+      "median": 44,
+      "min": 25,
+      "p95": 66,
+      "total": 206385
+    },
+    "math": {
+      "max": 81,
+      "mean": 59.378,
+      "median": 56,
+      "min": 41,
+      "p95": 77,
+      "total": 267202
+    },
+    "portfolio": {
+      "max": 211,
+      "mean": 90.077,
+      "median": 84,
+      "min": 30,
+      "p95": 159,
+      "total": 405347
+    },
+    "python": {
+      "max": 76,
+      "mean": 52.452,
+      "median": 54,
+      "min": 29,
+      "p95": 70,
+      "total": 236035
+    }
+  },
+  "tokenizer_sha256": "fef921adab66c7fe566dad743b1af1306fa97df4686f3cc35de07b15c2b7aae9",
+  "total": 22500
+}

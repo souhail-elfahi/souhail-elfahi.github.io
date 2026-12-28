@@ -13,6 +13,7 @@ export ELFY_SITE="$PWD"
 if command -v cygpath >/dev/null 2>&1; then ELFY_SITE=$(cygpath -am "$PWD"); fi
 export PYTHONUTF8=1
 PY=../story-model/.venv/Scripts/python.exe
+case "${V3_TRAIN:-overnight_train.py}" in overnight_train.py|round2_train.py) TRAIN=${V3_TRAIN:-overnight_train.py} ;; *) echo "Unexpected trainer" >&2; exit 2 ;; esac
 R=../elfy-runs/v3/$RUN
 E=../elfy-runs/v2/eval
 [ -x "$PY" ] && [ -f tools/elfy/v2/engine_eval.mjs ] || { echo "Expected elfy-release and sibling story-model" >&2; exit 2; }
@@ -37,7 +38,7 @@ trap failed EXIT
 log "start $RUN"
 for attempt in 1 2 3 4 5; do
   log "training, try $attempt"
-  if "$PY" "$HERE/overnight_train.py" --run "$RUN" ${V3_ARGS:-} >> "$R/train.out" 2>&1; then
+  if "$PY" "$HERE/$TRAIN" --run "$RUN" ${V3_ARGS:-} >> "$R/train.out" 2>&1; then
     break
   fi
   [ "$attempt" -lt 5 ] || exit 1

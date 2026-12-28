@@ -199,3 +199,22 @@ lets 4 wrong answers through (vs 0), the same pattern as v2.1, and free generati
 the candidate. Honest reading: at 27M parameters, ~0.5B extra tokens lowered loss but did not buy reasoning;
 the next lever is the data mix of the chat phase (shorter, verified answers; round-2 Codex data in
 `story-model/data/elfy-r2`) and decoding (repetition penalty), measured on the same frozen tests.
+
+## Round 2 (r2a): chat-only practice with Codex's verified data (28 Dec 2026)
+
+Start: v2 step 4000. 0.7 h chat phase, no reading phase. Mix: 15% Codex round-2 data (22,018 verified examples
+after re-decontamination; generators and manifest in `tools/elfy/r2`), SmolTalk 18%, reading 18%, Elfy 30%,
+French 8%, GSM8K 6%, FineWeb 3%, FineMath 2%. Run folder `elfy-runs/v3/r2a`, int8 SHA b5a48df6…
+
+| | v2 step 4000 | r2a |
+|---|---|---|
+| skills math / format / french / python / knowledge | 1 / 1 / 8 / 0 / 14 | 1 / 2 / 8 / 0 / 12 |
+| loops /90 (lower better) | 19 | 22 |
+| wiki F1 raw | 0.898 | 0.856 |
+| Elfy cards, 1 card (production) /50 | 26 | 31 |
+| anchor probes /24 | 10 | **14** |
+| product verifier, 1 card: shown / wrong | 10 / **0** | 17 / 4 |
+
+**Decision:** not promoted, for the same reason as night2 and v2.1: more answers shown, but 4 wrong ones reach
+visitors. The rule for promotion is zero wrong answers through the product verifier, then quality. v2 step 4000
+remains the best model and is the one deployed.
