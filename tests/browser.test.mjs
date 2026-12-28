@@ -396,7 +396,7 @@ describe("3D", () => { // one at a time: they need the graphics chip
     await p.media({ "prefers-reduced-motion": "reduce" }); await go("/"); assert.ok(await p.until("document.querySelector('.composer input')"));
     await p.js("document.querySelector('.composer input').focus()"); await p.send("Input.insertText", { text: "Who are you?" }); await p.key("Enter");
     assert.ok(await p.until("document.querySelector('.turn')")); assert.equal(await p.js("getComputedStyle(document.querySelector('.elfy .view')).transitionDuration"), "0s");
-    assert.match(await text(p, ".theirs"), /Training isn't finished/); await p.js("document.querySelector('.elfy-head .link').focus()"); await p.key("Enter"); assert.ok(await p.until("!document.querySelector('.turn')"));
+    assert.ok(await p.until(`/I’m Elfy/.test(document.querySelector(".theirs")?.textContent||"")`), "Elfy introduces herself"); await p.js("document.querySelector('.elfy-head .link').focus()"); await p.key("Enter"); assert.ok(await p.until("!document.querySelector('.turn')"));
   }, flat);
   it("Elfy still answers when the 3D model can't be drawn", async (p, go) => {
     await go("/"); assert.ok(await p.until(`${status}==='failed'`)); await p.js("document.querySelector('.ideas .chip').click()"); assert.ok(await p.until("document.querySelector('.turn')")); assert.ok(await p.js("document.querySelector('.poster img').naturalWidth>0"));
