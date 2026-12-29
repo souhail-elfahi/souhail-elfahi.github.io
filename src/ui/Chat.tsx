@@ -235,7 +235,7 @@ export function Chat({ children }: { children: ReactNode }) {
     <div className="talk" ref={box} tabIndex={0} role="log" aria-label={t(`Conversation with ${MODEL.name}`, `Conversation avec ${MODEL.name}`)}>
       {!talking && <div className="greet">
         <p className="big">{t("Hey, I'm ", "Bonjour, moi c’est ")}{MODEL.name}.</p>
-        <p>{t("I’m an AI that Souhail built from scratch: a 27.5M-parameter language model running in your browser. He’s training my 500M+ successor.", "Souhail m’a créée de zéro. Je suis une IA de 27,5 millions de paramètres qui fonctionne dans votre navigateur. Il entraîne mon successeur, qui en compte plus de 500 millions.")}</p>
+        <p>{t("I’m an AI Souhail built from scratch: 27.5M parameters, in your browser. He’s training my 500M+ successor, open source when done.", "Souhail m’a créée de zéro : une IA de 27,5 millions de paramètres, dans votre navigateur. Il entraîne mon successeur (500M+), bientôt open source.")}</p>
         <p>{t("What are you curious about?", "Qu’aimeriez-vous savoir ?")}</p>
       </div>}
       {turns.map((t, i) => <div className="turn" key={i}>

@@ -489,3 +489,22 @@ describe("3D", () => { // one at a time: they need the graphics chip
     await p.send("Network.setBlockedURLs", { urls: ["*Scene-*"] }); await go("/"); assert.ok(await p.until(`${status}==='failed'`)); await press(p, "header nav.wide a[href='/about/']"); assert.ok(await p.until("location.pathname==='/about/'"));
   }, { noise: true });
 });
+
+describe("guided demos", () => {
+  it("every Lab view offers one, it can be walked through, and Escape closes it", async (p, go) => {
+    for (const view of ["", "?view=train", "?view=convolution", "?view=diffusion", "?view=regression"]) {
+      await go(`/lab/${view}`); assert.ok(await p.until("document.querySelector('.tour-start')"), view);
+      await p.js("document.querySelector('.tour-start').click()"); assert.ok(await p.until("document.querySelector('.tour-card h2')"), view);
+      const first = await text(p, ".tour-card h2"); await p.js("document.querySelector('.tour-acts .solid').click()"); await wait(200); assert.notEqual(await text(p, ".tour-card h2"), first, view);
+      await p.key("Escape"); await wait(100); assert.ok(!await p.js("!!document.querySelector('.tour-card')"), view);
+    }
+  }, flat);
+});
+
+describe("the regression table", () => {
+  it("stays in the page's flow and never covers it", async (p, go) => {
+    await go("/lab/?view=regression"); assert.ok(await p.until("document.querySelector('table.fit')"));
+    assert.equal(await p.js("getComputedStyle(document.querySelector('table.fit')).position"), "static");
+    assert.ok(await p.js("(()=>{const t=document.querySelector('table.fit').getBoundingClientRect(),c=document.querySelector('.controls').getBoundingClientRect();return t.left>=c.left-1&&t.right<=c.right+1&&t.height<400})()"), "the table sits inside its column");
+  }, flat);
+});

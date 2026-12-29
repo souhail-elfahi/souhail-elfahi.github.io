@@ -288,7 +288,7 @@ pre { overflow-x: auto; background: var(--second); border: 1px solid var(--rule)
 .theirs .face { width: 36px; height: 36px; margin-top: -5px; }
 .elfy .stage { flex: none; position: relative; border: 0; }
 .elfy .view { flex: 0 1 auto; height: var(--big); min-height: 0; }
-.fit { position: absolute; inset: 0 0 auto; height: 100%; transform-origin: 50% 0; }
+.view > .fit { position: absolute; inset: 0 0 auto; height: 100%; transform-origin: 50% 0; }
 .elfy .fit { height: var(--big); mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); }
 .elfy[data-talking] .view { height: calc(var(--big) * var(--small)); }
 .elfy[data-talking] .fit { transform: scale(var(--small)); }

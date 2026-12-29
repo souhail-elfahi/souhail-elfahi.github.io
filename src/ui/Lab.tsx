@@ -17,6 +17,7 @@ import { Stage, useMedia } from "./Stage.tsx";
 import { Passage } from "./Train.tsx";
 import { Rule } from "./Rule.tsx";
 import { Points } from "./Points.tsx";
+import { Tour } from "./Tour.tsx";
 import type { Reading } from "../model/rule.types.ts";
 
 type Runtime = typeof import("../model/runtime.ts");
@@ -66,6 +67,7 @@ export function Lab() {
         <button aria-pressed={passage} onClick={() => setPassage(true)}>{t("Memorize text", "Mémoriser un texte")}</button>
       </div>}</div>
       <nav aria-label={t("Lab views", "Vues du labo")} className="views live">{views.map(v => <a key={v.id} href={`/lab/${write(initial(v.id))}`} aria-current={v.id === s.view ? "true" : undefined} onClick={e => open(e, v.id)}>{t(v.label, frenchViews[v.id])}</a>)}</nav>
+      <Tour experiment={s.view === "train" ? passage ? "memorize" : "rule" : s.view} />
       {train && <label className="small-views live">{t("Lab view ", "Vue du labo ")}<select value={s.view} onChange={e => change(initial(e.target.value as View))}>{views.map(v => <option key={v.id} value={v.id}>{t(v.label, frenchViews[v.id])}</option>)}</select></label>}</header>
     <div className="bench">
       <Stage mode="lab" lab={s} still={train ? "transformer" : s.view} alt={description.alt} reading={train && !passage ? reading : undefined} />
