@@ -10,3 +10,10 @@ qa/
 .qa-dist/
 **/__pycache__/
 *.pyc
+
+# Decision Lab: local data and Python environment
+/data/
+.venv-lab/
+model/incontext/run/
+model/incontext/train.log
+model/incontext/__pycache__/

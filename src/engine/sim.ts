@@ -38,6 +38,7 @@ export function update(mode: Mode, lab: Lab, focus: number, k: number, yours: (S
   threads.fill(0); blocks.fill(0); labels = [];
   const view = mode === "home" ? "transformer" : lab.view;
   if (view === "train") { if (yours) transformer(mode, lab, focus, k, yours); return; }
+  if (view === "transformer" && mode === "lab") { if (yours) transformer(mode, lab, focus, k, yours); return; }
   if (view !== "transformer") { const to = image[lab.input]; for (let i = 0; i < 1024; i++) field[i] += (to[i] - field[i]) * k; }
   if (view === "transformer") transformer(mode, lab, focus, k); else if (view === "convolution") convolution(lab); else if (view === "diffusion") diffusion(lab); else regression(lab);
 }
@@ -108,7 +109,7 @@ function transformer(mode: Mode, lab: Lab, focus: number, k: number, yours: (See
       labels.push({ text: yours ? yours.words[t] : net.vocab[ids[t]], x: Math.cos(a) * out, y: level(0), z: Math.sin(a) * out, kind: t === (short ? source : token) ? "chosen" : "word" });
     }
     const a = angle(T - 1), r = INNER + D * PITCH * .5;
-    labels.push({ text: `next: ${best}`, x: Math.cos(a) * r, y: level(3) + .62, z: Math.sin(a) * r, kind: "next" });
+    labels.push({ text: best.startsWith("y ≈") ? best : `next: ${best}`, x: Math.cos(a) * r, y: level(3) + .62, z: Math.sin(a) * r, kind: "next" });
   }
 }
 

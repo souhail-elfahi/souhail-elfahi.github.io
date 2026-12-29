@@ -11,9 +11,9 @@ export const frenchViews: Record<View, string> = {
 
 export const frenchLab: Record<View, { h: string; p: string; alt: string }> = {
   transformer: {
-    h: "Modifier l’attention et observer la prédiction",
-    p: "Un petit transformer entraîné sur un corpus anglais lit 16 mots et prédit le suivant. Orientez son attention vers un de ces mots pour comparer les prédictions.",
-    alt: "Vue 3D du transformer. Les embeddings d’entrée sont en bas, sous les sorties des trois blocs. Chaque branche représente un mot et les fils matérialisent l’attention.",
+    h: "Un transformer qui fait des statistiques",
+    p: "Placez quelques points. Un petit transformer jamais entraîné sur eux prédit la courbe, et vous pouvez le comparer à la meilleure réponse possible.",
+    alt: "Vue 3D du transformer lisant vos points : un rayon par point, trois couches et son attention.",
   },
   train: {
     h: "Peut-il apprendre la règle ?",

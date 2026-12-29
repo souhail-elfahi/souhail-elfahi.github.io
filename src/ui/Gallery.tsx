@@ -24,7 +24,7 @@ function Projection({lines,yaw}:{lines:Stroke[]; yaw:number}) {
   </svg>;
 }
 const frenchLegends: Record<string, string> = {
-  "live-model": "Seize branches représentent les mots. Les deux contours tracent l’attention avant et après un biais vers « model ». Le rayon croît avec la racine carrée du poids d’attention.",
+  "live-model": "Sept points avec un saut. Chaque tranche est la probabilité de y prédite par le transformer pour un x. Là où il ne peut pas savoir de quel côté du saut il se trouve, la tranche se dédouble.",
   "fremtpl2-insurance": "Deux piles de sinistres. Chaque anneau représente environ 100 sinistres. Les 97 anneaux cyan signalent les montants manquants.",
   "lasso-ridge": "Deux façons de contraindre un modèle à trois coefficients. La surface unité du LASSO a des angles, celle de Ridge est arrondie.",
   stagehunt: "Deux flux d’offres se rejoignent. Les courbes représentent des correspondances possibles.",

@@ -2,11 +2,12 @@ import { useLanguage, type Copy } from "./language.tsx";
 // What is written on each napkin: the idea (a sentence, a sketch, three short notes) and the thing to try.
 // Sketches use only <path> and <text>, so the page turn can copy them onto the folding paper (paperShot.ts).
 import { useEffect, useState, type ReactNode } from "react";
+import figure from "../data/incontext-figure.json";
 import figures from "../data/figures.json";
+import results from "../data/incontext-results.json";
 import { classify } from "../lib/dedup.js";
 import { TRUE_MODEL } from "../lib/lasso.js";
-import { CONTEXT, encode, lookedAt, run, top } from "../model/attention.ts";
-import { pct } from "../model/scores.ts";
+import { forward, load, mean, type Model, type Weights } from "../model/incontext.ts";
 
 /** A pen stroke. pathLength lets it draw itself. */
 const L = ({ d, c, w }: { d: string; c?: string; w?: number }) => <path d={d} className={c} pathLength={1} fill="none" stroke="currentColor" strokeWidth={w ?? 2.2} strokeLinecap="round" />;
@@ -78,22 +79,17 @@ function LassoSketch() {
   </Sketch>;
 }
 
-function AttentionSketch() {
-  const { language, t } = useLanguage();
-  const before = figures.attention.strengths[0].top[0], after = figures.attention.strengths[3].top[0];
-  return <Sketch label={t(`The model looks back at earlier words to guess the next one. Push it toward the word “model” and its guess changes from “${before.label}” to “${after.label}”.`, `Le modèle se sert des mots précédents pour prédire le suivant. Si on oriente son attention vers « model », sa prédiction passe de « ${before.label} » à « ${after.label} ».`)}>
-    <T x={200} y={18} c="small">{t("a few words the model just read", "quelques mots lus par le modèle")}</T>
-    <T x={38} y={132} c="circled">model</T><T x={96} y={132} c="faint">…</T><T x={142} y={132}>ridge</T><T x={204} y={132}>doesn't</T><T x={268} y={132}>select</T><T x={314} y={132}>at</T><T x={346} y={132}>all</T><T x={378} y={132}>.</T>
-    <L d="M378 112C356 82 320 86 314 112" w={2.4} /><L d="M378 110C340 56 222 64 204 112" w={1.8} /><L d="M378 108C318 30 170 42 142 112" w={1.2} />
-    <L d="M378 106C290 6 90 14 40 110" c="rope" w={4.5} />
-    <T x={50} y={40} c="shout">{t("push here", "cible du biais")}</T><L d="M50 48C46 58 52 70 62 78" /><L d="M49 74L63 79L65 64" />
-    <T x={378} y={158} a="end" c="small">{t("it looks back, then guesses", "il regarde en arrière, puis prédit")}</T>
-    <T x={52} y={204} a="start">{t("next word?", "mot suivant ?")}</T>
-    <T x={212} y={208} c="big-ish">“{before.label}”</T><T x={212} y={232} c="small">{pct(before.value, language)}</T><L d="M182 201L244 196" w={3} />
-    <L d="M248 200C264 190 276 190 290 198" /><L d="M278 187L292 199L275 202" />
-    <T x={340} y={208} c="big-ish">“{after.label}”</T><T x={340} y={232} c="small">{pct(after.value, language)}</T><L d="M304 196C310 170 376 172 380 198C382 222 306 224 304 196" w={1.8} />
-    <T x={200} y={268}>{t("same model, same weights, one push", "même modèle, mêmes poids, un biais")}</T>
-    <T x={200} y={293} c="small">{figures.model.params.toLocaleString(language)}{t(" numbers, all running in your tab", " paramètres, dans votre navigateur")}</T>
+function CurveSketch() {
+  const { t } = useLanguage();
+  const X = (x: number) => 200 + x * 165, Y = (y: number) => 150 - y * 105;
+  const curve = figure.mean.map((y, i) => `${i ? "L" : "M"}${X(figure.xs[i]).toFixed(1)} ${Y(y).toFixed(1)}`).join("");
+  return <Sketch label={t("A few dots with a jump in the middle. The transformer draws the curve through them without ever having been trained on these dots.", "Quelques points avec un saut au milieu. Le transformer trace la courbe sans jamais s’être entraîné sur ces points.")}>
+    <T x={200} y={22} c="small">{t("seven dots it has never seen", "sept points jamais vus")}</T>
+    <L d="M30 258C140 255 260 262 372 256" /><L d="M34 262C30 190 36 110 32 36" />
+    <L d={curve} c="rope" w={4} />
+    {figure.points.map((q) => <L key={q.x} d={`M${X(q.x) - 5} ${Y(q.y)}a5 5 0 1 0 10 0a5 5 0 1 0 -10 0`} w={3} />)}
+    <T x={X(0.1)} y={62} c="shout">{t("a jump?", "un saut ?")}</T><L d={`M${X(0.1)} 72C${X(0.06)} 92 ${X(0.12)} 112 ${X(0.1)} 134`} /><L d={`M${X(0.1) - 9} 122L${X(0.1)} 136L${X(0.1) + 9} 123`} />
+    <T x={200} y={286}>{t("no training on your dots, one reading", "aucun entraînement sur vos points, une lecture")}</T>
   </Sketch>;
 }
 
@@ -110,33 +106,29 @@ function Chart({ children, label }: { children: ReactNode; label: string }) {
   return <figure><svg role="img" aria-label={label} viewBox="0 0 370 245">{children}</svg><figcaption>{label}</figcaption></figure>;
 }
 
-function Attention() {
+const HEIGHTS = [-1, -0.5, 0, 0.5, 1];
+function Curve() {
   const { language, t } = useLanguage();
-  const [strength, set] = useState(0), [selected, pick] = useState(8);
-  const [model, ready] = useState<typeof import("../model/runtime.ts")>();
+  const [height, set] = useState(1);
+  const [model, ready] = useState<Model>();
   const [failed, fail] = useState(false);
-  useEffect(() => { import("../model/runtime.ts").then(ready, () => fail(true)); }, []);
-  const net = model?.net;
-  const pass = net && run(net, encode(net, CONTEXT), strength, selected);
-  const weights = net && pass ? lookedAt(net, pass.att) : figures.attention.looked.before;
-  const first = net && pass ? top(net, pass.probs, 1)[0] : figures.attention.strengths[0].top[0];
+  useEffect(() => { import("../data/incontext.json").then((m) => ready(load(m.default as unknown as Weights)), () => fail(true)); }, []);
+  const points = figure.points.map((q, i) => (i === 3 ? { x: q.x, y: HEIGHTS[height] } : q));
+  const ys = model ? forward(model, points, figure.xs).probs.map(mean) : figure.mean;
+  const X = (x: number) => 185 + x * 170, Y = (y: number) => 122 - y * 90;
+  const number = (v: number) => v.toLocaleString(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const answer = ys[22]; // x = 0.10
   return <>
-    <Chart label={t("The last position looks back. Darker lines carry more attention, averaged over twelve heads.", "La dernière position regarde en arrière. Les traits foncés indiquent les poids d’attention les plus élevés, en moyenne sur douze têtes.")}>
-      {CONTEXT.map((word, i) => {
-        const x = 36 + (i % 4) * 84, y = 32 + Math.floor(i / 4) * 43;
-        return <g key={i}><path d={`M185 207 Q${x} 192 ${x} ${y + 6}`} fill="none" stroke="currentColor" strokeWidth={1 + weights[i] * 15} opacity={Math.min(.95, .08 + weights[i] * 3)} />
-          <text x={x} y={y} textAnchor="middle" className={i === selected ? "marked" : ""}>{word}</text></g>;
-      })}
-      <text x="185" y="236" textAnchor="middle" className="answer-ink">→ {first.label}</text>
+    <Chart label={t("Seven dots and the curve the transformer predicts. The marked dot is the one you move.", "Sept points et la courbe prédite par le transformer. Le point marqué est celui que vous déplacez.")}>
+      <path d={ys.map((y, i) => `${i ? "L" : "M"}${X(figure.xs[i])} ${Y(y)}`).join("")} fill="none" stroke="currentColor" strokeWidth="2.5" />
+      {points.map((q, i) => <circle key={i} cx={X(q.x)} cy={Y(q.y)} r={i === 3 ? 8 : 5} className={i === 3 ? "marked" : ""} fill={i === 3 ? "none" : "currentColor"} stroke="currentColor" strokeWidth="2" />)}
+      <text x={X(0.1) - 14} y={Y(answer) - 6} textAnchor="end" className="answer-ink">{number(answer)}</text>
     </Chart>
-    <div><p>{t("This is the real model. It is sure the next word is “it”. Give one earlier word extra attention and watch.", "Voici le vrai modèle. Il est sûr que le prochain mot est « it ». Orientez son attention vers un mot précédent pour voir ce qui se passe.")}</p>
-      <label>{t("Pull toward ", "Orienter vers ")}<select value={selected} onChange={e => pick(+e.target.value)} disabled={!net}>
-        {CONTEXT.map((w, i) => <option value={i} key={i}>{i + 1}. {w}</option>)}</select></label>
-      {net && <Slider label={t("Extra push", "Intensité du biais")} options={[t("None", "Aucun"), "+1", "+2", "+3"]} value={strength} change={set} />}
-      <Outcome><strong>“{first.label}” · {pct(first.value, language)}</strong>
-        {failed ? t("The model didn't load. This is the answer measured without a push.", "Le modèle n’a pas pu se charger. Voici la réponse mesurée sans biais.") : !net ? t("Loading the model…", "Chargement du modèle…") :
-          first.label !== "it" ? t("Same weights, different word. The push did that.", "Mêmes poids, autre mot. Le biais a changé la prédiction.") :
-          strength === 3 ? t("Still “it”. Try pulling toward word 9.", "Toujours « it ». Essayez d’orienter l’attention vers le 9ᵉ mot.") : t("That is how sure it is. Try the strongest push.", "Le modèle reste sûr de lui. Essayez le biais le plus fort.")}</Outcome>
+    <div><p>{t("This is the real model. Move the fourth dot and watch the whole curve react, even though the model learns nothing from it.", "Voici le vrai modèle. Déplacez le quatrième point et regardez la courbe réagir, alors que le modèle n’en apprend rien.")}</p>
+      {model && <Slider label={t("Height of the fourth dot", "Hauteur du quatrième point")} options={HEIGHTS.map(number)} value={height} change={set} />}
+      <Outcome><strong>y ≈ {number(answer)}</strong>
+        {failed ? t("The model didn't load. This is the curve measured with the dots unchanged.", "Le modèle n’a pas pu se charger. Voici la courbe mesurée avec les points d’origine.") : !model ? t("Loading the model…", "Chargement du modèle…") :
+          height === 1 ? t("Its guess in the gap. Now move the dot.", "Sa réponse dans le vide. Déplacez maintenant le point.") : t("A new answer, with no new training.", "Nouvelle réponse, sans nouvel entraînement.")}</Outcome>
     </div></>;
 }
 function Insurance() {
@@ -209,11 +201,11 @@ export type Napkin = {
 };
 function napkinsFor(t: Copy): Record<string, Napkin> { return {
   "live-model": {
-    what: t("A tiny language model in your browser that you can poke.", "Un petit modèle de langage à manipuler dans votre navigateur."), Sketch: AttentionSketch,
-    notes: [[t("Why", "Pourquoi"), t("Pictures of “attention” are usually cartoons. I wanted to watch a real model look back, and push it.", "Les schémas de l’attention sont souvent simplifiés. Je voulais voir où un vrai modèle regarde et ce qui se passe quand j’oriente son attention.")],
-      [t("My part", "Mon travail"), t(`Trained it in PyTorch, rewrote it in plain JavaScript, checked ${63} cases against the original.`, `Entraînement sous PyTorch, réimplémentation en JavaScript natif et comparaison de ${63} cas avec l’original.`)],
-      [t("The twist", "Ce qui change tout"), t(`It only memorised ${figures.model.words} words. So it shows how attention works, not good writing.`, `Il a mémorisé ${figures.model.words} mots. C’est une expérience sur l’attention, avec un corpus anglais très court.`)]],
-    dare: t("Can you change its mind?", "Pouvez-vous le faire changer d’avis ?"), Try: Attention,
+    what: t("A small transformer that does statistics on dots you give it.", "Un petit transformer qui fait des statistiques sur vos points."), Sketch: CurveSketch,
+    notes: [[t("Why", "Pourquoi"), t("I wanted a model I could check against the right answer, not just admire.", "Je voulais un modèle que l’on puisse comparer à la bonne réponse, pas seulement admirer.")],
+      [t("My part", "Mon travail"), t("Built the task generator, the exact Bayesian answer and the model in PyTorch, then ran it in TypeScript.", "Générateur de tâches, réponse bayésienne exacte et modèle sous PyTorch, puis exécution en TypeScript.")],
+      [t("The twist", "Ce qui change tout"), t(`Its typical miss is ${results.all.rmse.transformer.toFixed(3)}. The best anyone could do is ${results.all.rmse.best.toFixed(3)}.`, `Son erreur typique est de ${results.all.rmse.transformer.toFixed(3).replace(".", ",")}. Le minimum possible est ${results.all.rmse.best.toFixed(3).replace(".", ",")}.`)]],
+    dare: t("Can you bend its curve?", "Pouvez-vous tordre sa courbe ?"), Try: Curve,
   },
   "lasso-ridge": {
     what: t("A test of whether LASSO really picks the variables that matter.", "Une expérience pour voir si le LASSO retrouve les variables qui comptent."), Sketch: LassoSketch,

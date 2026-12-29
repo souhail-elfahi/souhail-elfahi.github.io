@@ -8,7 +8,7 @@ const page = (p: Partial<Page> & { path: string; kind: Page["kind"] }): Page => 
 export const pages: Page[] = [
   page({ kind: "home", path: "/", title: `${site.name}, data scientist and econometrician`, description: "Data scientist and econometrician. Explore my projects in machine learning, econometrics and data engineering." }),
   page({ kind: "work", path: "/projects/", title: `Selected work | ${site.name}`, description: "Four projects in machine learning, econometrics and data engineering, each with its result, its key assumption and its code." }),
-  page({ kind: "lab", path: "/lab/", title: `Lab: push a transformer's attention | ${site.name}`, description: "A transformer running in your browser. Add a bias toward one word and watch the next-word prediction change. The numbers are computed live.", share: "/img/share-live-model.png" }),
+  page({ kind: "lab", path: "/lab/", title: `Lab: a transformer that does statistics | ${site.name}`, description: "Click points and a transformer in your browser predicts the curve without training on them, next to the exact Bayesian answer, ridge and lasso.", share: "/img/share-live-model.png" }),
   page({ kind: "about", path: "/about/", title: `About | ${site.name}`, description: "I came to machine learning through econometrics. Master's student in Data Science for Economics at Université de Lille." }),
   ...projects.map(project => page({ kind: "project", project, path: `/projects/${project.slug}/`, title: `${project.title} | ${site.name}`, description: project.description, share: project.share })),
   ...(notes.length ? [page({ kind: "notes", path: "/notes/", title: `Notes | ${site.name}`, description: "Technical notes." })] : []),

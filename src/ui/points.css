@@ -1,0 +1,40 @@
+.points { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.points > * { min-width: 0; }
+.points .plane { width: 100%; touch-action: none; cursor: crosshair; background: var(--stage); border: 1px solid var(--rule); }
+.points .grid line { stroke: var(--rule); } .points text { fill: var(--muted); font: 12px var(--mono); }
+.points .band { fill: var(--cyan); fill-opacity: .14; }
+.points .guess, .points .exact, .points .rival, .points .truth { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.points .guess { stroke: var(--cyan); }
+.points .exact { stroke: var(--ivory); stroke-dasharray: 8 5; }
+.points .rival { stroke: var(--gray); stroke-dasharray: 2 4; }
+.points .truth { stroke: #d9b45b; }
+.points .ask { stroke: var(--edge); stroke-dasharray: 3 3; }
+.points circle { fill: var(--ivory); stroke: var(--bg); stroke-width: 2; cursor: grab; }
+.points circle:focus-visible { stroke: var(--cyan); stroke-width: 3; outline: none; }
+.points .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .875rem; color: var(--soft); }
+.points .legend span::before { content: ""; display: inline-block; width: 18px; margin-right: 6px; vertical-align: middle; border-top: 3px solid var(--cyan); }
+.points .legend .k-exact::before { border-top: 3px dashed var(--ivory); }
+.points .legend .k-rival::before { border-top: 3px dotted var(--gray); }
+.points .legend .k-truth::before { border-color: #d9b45b; }
+.points .row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.points .btn { padding: 6px 13px; }
+.points fieldset { border: 0; border-top: 1px solid var(--rule); padding: 10px 0 0; min-width: 0; } .points legend { color: var(--muted); font-size: .875rem; padding-right: 8px; }
+.points fieldset label { display: flex; gap: 6px; align-items: center; min-height: 32px; }
+.points .slider-line { display: grid; gap: 6px; } .points input[type="range"] { width: 100%; accent-color: var(--cyan); }
+.points figure { margin: 0; display: grid; gap: 8px; }
+.points .spread { width: 100%; } .points .spread rect { fill: var(--cyan); fill-opacity: .65; } .points .spread .exact { stroke-width: 2; stroke-dasharray: 6 3; }
+.points h2 { font-size: 1.3125rem; margin-top: 4px; }
+.points .kinds { list-style: none; padding: 0; display: grid; gap: 6px; }
+.points .kinds li { display: grid; grid-template-columns: 9rem 1fr 3rem; gap: 10px; align-items: center; }
+.points .kinds i { display: block; height: 8px; background: var(--surface); } .points .kinds i i { background: var(--ivory); }
+.points .kinds b { text-align: right; font: .875rem var(--mono); }
+.points .heads { display: grid; gap: 6px; margin-top: 8px; }
+.points .heads div { display: flex; gap: 8px; align-items: center; } .points .heads span { width: 5rem; color: var(--muted); }
+.points .score { border-collapse: collapse; width: 100%; font: .8125rem var(--mono); }
+.points .score th, .points .score td { padding: 5px 6px; border-bottom: 1px solid var(--rule); text-align: right; font-weight: 400; }
+.points .score th:first-child { text-align: left; } .points .score td:nth-child(2) { color: var(--cyan); }
+.points .scroll { overflow-x: auto; }
+.points .heads button small { display: block; font: .625rem var(--mono); }
+.points .heads button { width: 52px; height: 42px; border: 1px solid var(--edge); background: var(--ivory); color: var(--bg); border-radius: 2px; cursor: pointer; }
+.points .heads button[aria-pressed="false"] { background: none; color: var(--muted); text-decoration: line-through; }
+@media (max-width: 600px) { .points .score { font-size: .6875rem; } .points .score th, .points .score td { padding: 4px 3px; } .points .heads span { width: 3.6rem; } .points .heads button { width: 46px; } }

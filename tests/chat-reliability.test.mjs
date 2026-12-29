@@ -81,8 +81,8 @@ for (const [label, cases] of [["off-topic", unrelated], ["unpublished details", 
 test("facts, language, supported numbers and minor misspellings", () => {
   check([
     ["How many parameters do you have?", /1,000,361/],
-    ["How many parameters does the Lab have?", /^The Lab.*35,264/],
-    ["How is Elfy different from the Lab?", /1,000,361.*35,264/],
+    ["How many parameters does the Lab have?", /^The Lab.*428,640/],
+    ["How is Elfy different from the Lab?", /1,000,361.*428,640/],
     ["Do my messages leave this browser?", /device|stay.*browser|never leave/i],
     ["What are your limitations?", /published|site/i],
     ["What can you do?", /compare|calculat/i],
@@ -226,7 +226,7 @@ test("comparisons keep the requested facet, switch topics and handle follow-ups"
   const cases = [
     ["Compare the tools of LASSO and StageHunt", /glmnet.*Python|Python.*glmnet/],
     ["Compare Stage Hunt and LASSO", /3%.*9%.*StageHunt/],
-    ["Compare insurance and the Lab", /167.*attention|attention.*167/],
+    ["Compare insurance and the Lab", /167.*best possible|best possible.*167/],
     ["Compare StageHunt and LASSO", "Quelles limites ?", /effets.*Windows|Windows.*effets/],
     ["Compare StageHunt and LASSO", "Chno sta3mel?", /glmnet.*Python|Python.*glmnet/],
     ["Compare StageHunt and LASSO", "Which datasets?", /variables.*Indeed|Indeed.*variables/],
@@ -244,7 +244,7 @@ test("comparisons keep the requested facet, switch topics and handle follow-ups"
     ["StageHunt", "What about LASSO?", /3%.*9%/],
     ["StageHunt", "Who are you?", /I’m Elfy/],
     ["StageHunt", "What is his GitHub?", /LinkedIn/],
-    ["The Lab", "How many parameters?", /35,264/],
+    ["The Lab", "How many parameters?", /428,640/],
     ["Missing claims", "What if they cost 25%?", /182.*320/],
   ];
   check(cases, row => {

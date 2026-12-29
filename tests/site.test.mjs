@@ -4,7 +4,7 @@ import { execSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { test } from "node:test";
 import { classify } from "../src/lib/dedup.js";
-const origin = "https://souhailelfahi.com", order = [["live-model", "Inside a transformer running in your browser", "005"], ["fremtpl2-insurance", "Pricing 678,013 car insurance policies", "003"], ["lasso-ridge", "Why cross-validated LASSO misses the true model", "001"], ["stagehunt", "StageHunt, an internship search pipeline", "002"]];
+const origin = "https://souhailelfahi.com", order = [["live-model", "A transformer that does statistics", "005"], ["fremtpl2-insurance", "Pricing 678,013 car insurance policies", "003"], ["lasso-ridge", "Why cross-validated LASSO misses the true model", "001"], ["stagehunt", "StageHunt, an internship search pipeline", "002"]];
 const paths = ["/", "/projects/", "/lab/", "/about/", ...order.map(o => `/projects/${o[0]}/`)], html = p => readFileSync(`dist${p === "/404" ? "/404.html" : `${p}index.html`}`, "utf8");
 const approvedEmail = "souhailelfahi@gmail.com";
 const text = h => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<!--.*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ");
@@ -32,7 +32,7 @@ test("the four projects are listed in order, with their figure, limit and links,
   order.forEach(([slug], i) => assert.ok(html(`/projects/${slug}/`).split('class="next"')[1].startsWith(` href="/projects/${order[(i + 1) % order.length][0]}/"`)));
 });
 test("the lab has a labelled static example without JavaScript", () => {
-  const s = html("/lab/").match(/<noscript>([\s\S]*?)<\/noscript>/)[1], t = text(s); assert.match(t, /Static example/); assert.match(t, /99\.945%/); assert.match(t, /ridge/); assert.match(t, /73\.2%/); assert.doesNotMatch(s, /<button|<input/);
+  const s = html("/lab/").match(/<noscript>([\s\S]*?)<\/noscript>/)[1], t = text(s); assert.match(t, /Static example/); assert.match(t, /transformer/); assert.match(t, /ridge/); assert.match(t, /lasso/); assert.doesNotMatch(s, /<button|<input/);
   for (const p of paths) assert.doesNotMatch(text(html(p)), /\bNaN\b|undefined|0\/–/);
 });
 test("internal links and files exist, and no page asks for a missing one", () => {
@@ -60,7 +60,7 @@ test("the home page preserves playful chat alongside project evidence and the da
   assert.doesNotMatch(home, /Lille, France/);
   assert.match(text(home), /M2 Data Science for Economics.*Université de Lille.*M1 Applied Econometrics.*August 2024.*Société Générale Assurances/);
   assert.deepEqual([...home.matchAll(/<p class="metric">([^<]+)<\/p>/g)].map(m=>m[1]),
-    ["35,264 parameters", "9,658 claims without amounts", "5,600 simulated samples", "Scheduled every 3 hours"]);
+    ["428,640 parameters", "9,658 claims without amounts", "5,600 simulated samples", "Scheduled every 3 hours"]);
 });
 test("contact details and the address come from one file", () => {
   for (const p of [...paths, "/404"]) {

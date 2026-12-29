@@ -175,14 +175,14 @@
     "id": "live-transformer",
     "title": "Live transformer",
     "link": "/projects/live-model/",
-    "en": "In the Lab, pushing attention toward “model” flips the next word from “it” to “ridge”. That 35,264-parameter transformer memorized its training passage. It’s a way to inspect attention, separate from this chat.",
-    "darija": "Wahd transformer sghir khddam f navigateur dyalk. Dfe3 l'attention dyalo l chi kelma w chouf kifach katbeddel lkelma li kaytwe93 mn be3d. 7afed nass sghir, ya3ni kaywrrik kifach khddama l'attention, machi ch7al modèle kay3ref ykteb.",
+    "en": "In the Lab, you place points and a 428,640-parameter transformer predicts the curve without training on them. It lands close to the best possible answer on the curves it practised on. It is separate from this chat.",
+    "darija": "F Lab kat7et des points w transformer sghir kaytwe99e3 la courbe bla ma yt3ellem mnhom. 9rib mn a7san jawab momkin f les courbes li tderreb 3lihom.",
     "chip": "Live transformer",
     "ask": {
       "en": "Tell me about the Live transformer project",
       "darija": "chno howa Live transformer?",
       "fr": "Explique le modèle du Lab."
     },
-    "fr": "Le petit transformer du Lab s’exécute dans le navigateur. On peut modifier son attention et voir changer le mot prédit. Il a mémorisé son texte d’entraînement."
+    "fr": "Dans le Lab, on place des points et un petit transformer prédit la courbe sans s’entraîner sur eux. Il s’approche de la meilleure réponse possible sur les courbes auxquelles il s’est exercé."
   }
 ]
