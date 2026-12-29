@@ -3,6 +3,7 @@ import { initial, type Lab } from "../lab/state.ts";
 import type { Seen } from "../model/train.types.ts";
 export type Mode = "home" | "lab";
 export const scene = {
+  language: "en" as "en" | "fr",
   mode: "home" as Mode, lab: initial() as Lab,
   /** 0 overview, 1 close to the chosen word. */
   focus: 0,

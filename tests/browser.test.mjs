@@ -11,9 +11,14 @@ before(async () => { server = await serve("dist"); });
 after(() => server.close());
 const problems = p => [...p.log.filter(l => !known(l)), ...p.bad];
 /** A fresh browser for each test. Fails if the console shows anything unexpected. */
-const it = (name, run, { gpu, noise = false } = {}) => test(name, async () => {
+const it = (name, run, { gpu, noise = false, chooseLanguage = false } = {}) => test(name, async () => {
   const p = await launch({ gpu });
-  try { await p.size(1440, 900); await run(p, u => p.goto(server.url + u, 250)); if (!noise) assert.deepEqual(problems(p), []); } finally { await p.close(); }
+  try {
+    if (!chooseLanguage) await p.send("Page.addScriptToEvaluateOnNewDocument", { source: `if (location.protocol === "http:") localStorage.setItem("portfolio-language", "en");` });
+    await p.size(1440, 900);
+    await run(p, u => p.goto(server.url + u, 250));
+    if (!noise) assert.deepEqual(problems(p), []);
+  } finally { await p.close(); }
 });
 const press = async (p, selector) => { const c = await p.center(selector); await p.click(c.x, c.y); };
 /** Moves a native slider with real key presses. */
@@ -22,6 +27,48 @@ const text = (p, s) => p.js(`document.querySelector(${JSON.stringify(s)})?.textC
 const button = (p, label) => p.js(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent===${JSON.stringify(label)});b.focus();b.click()})()`);
 
 const flat = { gpu: false };
+it("the language menu works on first entry, localizes deep links, and remembers switches", async (p, go) => {
+  await p.media({ "prefers-reduced-motion": "reduce" });
+  await p.size(320, 640, true);
+  await go("/projects/fremtpl2-insurance/");
+  assert.ok(await p.until("document.querySelector('.language-dialog').open"));
+  assert.equal(await text(p, ".language-dialog h2 [lang=fr]"), "Choisissez votre langue");
+  assert.ok(await p.js("document.querySelector('.language-dialog').contains(document.activeElement)"));
+  await p.key("Tab");
+  assert.equal(await p.js("document.activeElement.lang"), "fr");
+  await p.key("Enter");
+  assert.ok(await p.until("document.documentElement.lang === 'fr' && !document.querySelector('.language-dialog').open"));
+  assert.match(await text(p, "main h1"), /contrats d’assurance automobile/);
+  assert.match(await text(p, ".demo label"), /sinistre sans montant/);
+  assert.ok(await p.js("document.activeElement.matches('.language-trigger')"));
+
+  for (const [url, expected] of [
+    ["/", /Souhail Elfahi/],
+    ["/about/", /L’économétrie m’a mené/],
+    ["/projects/stagehunt/", /recherche de stages/],
+    ["/projects/lasso-ridge/", /validation croisée/],
+    ["/projects/live-model/", /Dans les coulisses/],
+    ["/lab/?view=diffusion", /Ajouter du bruit/],
+  ]) {
+    await go(url);
+    assert.ok(await p.until("document.documentElement.lang === 'fr'"));
+    assert.match(await text(p, "main h1"), expected);
+    assert.equal(await p.js("document.querySelector('.language-dialog').open"), false);
+    assert.ok(await p.js("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), url);
+  }
+  await press(p, ".language-trigger");
+  assert.ok(await p.until("document.querySelector('.language-dialog').open"));
+  await p.key("Escape");
+  assert.ok(await p.until("!document.querySelector('.language-dialog').open && document.activeElement.matches('.language-trigger')"));
+  assert.equal(await p.js("document.documentElement.lang"), "fr");
+  await press(p, ".language-trigger");
+  await button(p, "English");
+  assert.ok(await p.until("document.documentElement.lang === 'en' && !document.querySelector('.language-dialog').open"));
+  await go("/about/");
+  assert.match(await text(p, "main h1"), /through econometrics/);
+  assert.equal(await p.js("document.querySelector('.language-dialog').open"), false);
+}, { ...flat, chooseLanguage: true });
+
 const challenge = "[...document.querySelectorAll('.slots input')].map(e=>e.value).join('')";
 const output = "document.querySelector('.predictions')?.textContent";
 const trained = "document.querySelector('.rule-score b')?.dataset.complete==='true'";
@@ -203,9 +250,9 @@ describe("pages", { concurrency: 3 }, () => { // without 3D, so they can share t
   it("the phone menu works by touch and keyboard", async (p, go) => {
     await p.size(390, 844, true); await go("/about/"); const menu = "document.querySelector('header details').open", c = await p.center("header summary");
     await p.tap(c.x, c.y); assert.ok(await p.until(menu)); await p.key("Escape"); assert.ok(!await p.js(menu)); assert.equal(await p.js("document.activeElement.tagName"), "SUMMARY");
-    await p.key("Enter"); assert.ok(await p.until(menu)); await p.key("Tab"); assert.equal(await p.js("document.activeElement.textContent"), "Experience"); await p.tap(195, 700); assert.ok(await p.until(`!${menu}`));
+    await p.key("Enter"); assert.ok(await p.until(menu)); await p.key("Tab"); assert.equal(await p.js("document.activeElement.textContent"), "Projects"); await p.tap(195, 700); assert.ok(await p.until(`!${menu}`));
     await p.key("Enter"); await p.js("document.querySelector('header summary').click()"); const lab = await p.center("header details a[href='/lab/']"); if (await p.js(menu)) { await p.tap(lab.x, lab.y); assert.ok(await p.until("location.pathname==='/lab/'")); }
-    assert.ok(await p.js("[...document.querySelectorAll('header nav.narrow>a')].every(a=>a.getBoundingClientRect().height>=44)"));
+    assert.ok(await p.js("[...document.querySelectorAll('header nav.narrow>a, .language-trigger')].filter(a=>a.getClientRects().length).every(a=>a.getBoundingClientRect().height>=44)"));
   }, flat);
   it("Quick overview preserves Elfy, the draft and keyboard focus", async (p, go) => {
     await go("/");
@@ -296,6 +343,7 @@ describe("pages", { concurrency: 3 }, () => { // without 3D, so they can share t
   test("copying the address says whether it worked", { skip: !existsSync(".qa-dist/index.html") && "run npm run test:site first" }, async () => {
     const other = await serve(".qa-dist"), p = await launch(flat);
     try {
+      await p.send("Page.addScriptToEvaluateOnNewDocument", { source: `if (location.protocol === "http:") localStorage.setItem("portfolio-language", "en");` });
       await p.send("Browser.grantPermissions", { origin: other.url, permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"] }); await p.goto(`${other.url}/about/`, 300);
       await p.js("window.copied=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{copied.push(t)}}})"); await button(p, "Copy address"); assert.ok(await p.until("document.querySelector('.email [role=status]').textContent==='Address copied.'")); assert.deepEqual(await p.js("copied"), ["hello@example.com"]);
       await p.js("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('no'))}})"); await button(p, "Copy address"); assert.ok(await p.until("/by hand/.test(document.querySelector('.email [role=status]').textContent)"));
@@ -389,7 +437,7 @@ describe("3D", () => { // one at a time: they need the graphics chip
       assert.equal(await p.js("[...document.querySelectorAll('.face')].filter(f=>f.querySelector('svg circle')&&f.getBoundingClientRect().width>=30).length"), 3, "Elfy's logo heads the chat and each answer");
       assert.ok(await p.js("document.querySelector('.elfy-head .link').getBoundingClientRect().top>=document.querySelector('.top').getBoundingClientRect().bottom-1"), `New chat is in view at ${w}`);
       await p.js("document.querySelector('.talk').scrollTop=1e6"); await wait(600); assert.ok(await scroll(250) > 0, `the end of the chat passes scrolling to the page at ${w}`);
-      await p.js("document.querySelector('.elfy-head .link').click()"); await wait(900); assert.equal(await p.js(height), idle); assert.equal(await p.js("document.querySelector('.composer input').value+document.querySelectorAll('.turn').length"), "0");
+      await p.js("document.querySelector('.elfy-head .link').click()"); assert.ok(await p.until(`${height}===${idle}`)); assert.equal(await p.js("document.querySelector('.composer input').value+document.querySelectorAll('.turn').length"), "0");
     }
   });
   it("Elfy's chat works by keyboard, without movement when less is asked for", async (p, go) => {

@@ -1,16 +1,18 @@
 // Every chart on the site. Lines are SVG, text is HTML, so labels keep their size on a phone.
 // Series differ by shape or fill as well as by colour.
+import { useLanguage } from "./language.tsx";
 import type { CSSProperties, ReactNode } from "react";
 import { pct } from "../model/scores.ts";
 const at = (p: Record<string, number | string>) => p as CSSProperties;
 
 /** Before and after, one pair of bars per word. */
 export function Pairs({ rows, before, after, label }: { rows: { word: string; before: number; after: number }[]; before: string; after: string; label: string }) {
+  const { language } = useLanguage();
   return <div className="pairs" role="group" aria-label={label}>
     <p className="key" aria-hidden="true"><span><i className="was" />{before}</span><span><i className="now" />{after}</span></p>
-    <ul>{rows.map(r => <li key={r.word}><b>{r.word}</b>
+    <ul>{rows.map(r => <li key={r.word}><b lang="en">{r.word}</b>
       <span className="track"><i className="was" style={at({ "--v": r.before })} /><i className="now" style={at({ "--v": r.after })} /></span>
-      <span className="nums"><span><span className="sr">{before}: </span>{pct(r.before)}</span><span><span className="sr">{after}: </span>{pct(r.after)}</span></span></li>)}</ul>
+      <span className="nums"><span><span className="sr">{before}: </span>{pct(r.before, language)}</span><span><span className="sr">{after}: </span>{pct(r.after, language)}</span></span></li>)}</ul>
   </div>;
 }
 
@@ -28,6 +30,7 @@ export type Line = { name: string; v: number[]; style?: "strong" | "dash" | "dot
 export function Plot({ xs, lines, max, x, y, ticks, marks = [], label, height, dots, unit = v => String(v), yTicks }: {
   xs: number[]; lines: Line[]; max: number; x: string; y: string; ticks: number[]; marks?: { x: number; y: number; text: string }[]; label: string; height?: number; dots?: boolean; unit?: (v: number) => string; yTicks?: number[];
 }) {
+  const { language } = useLanguage();
   const lo = Math.min(...xs, ...ticks), hi = Math.max(...xs, ...ticks), X = (v: number) => (v - lo) / (hi - lo) * 100, Y = (v: number) => (1 - v / max) * 100, grid = yTicks ?? [0, max / 2, max];
   return <div className="plot" role="img" aria-label={label}>
     <p className="legend">{lines.map(l => <span key={l.name}><svg viewBox="0 0 26 8" aria-hidden="true"><line x1="0" x2="26" y1="4" y2="4" className={l.style ?? "strong"} /></svg>{l.name}</span>)}</p>
@@ -39,7 +42,7 @@ export function Plot({ xs, lines, max, x, y, ticks, marks = [], label, height, d
       {dots && lines.map(l => [0, l.v.length - 1].map(i => <b key={l.name + i} className={i ? "end" : l.v[1] > l.v[0] ? "start rising" : "start"} style={{ left: `${X(xs[i])}%`, top: `${Y(l.v[i])}%` }}>{unit(l.v[i])}</b>))}
       {marks.map(m => <span key={m.text} className="flag" style={{ left: `${X(m.x)}%`, top: `${Y(m.y)}%` }}><i /><b>{m.text}</b></span>)}
     </div>
-    <p className="ticks">{ticks.map(t => <span key={t} style={{ left: `${X(t)}%` }}>{t.toLocaleString("en")}</span>)}</p><p className="unit">{x}</p>
+    <p className="ticks">{ticks.map(t => <span key={t} style={{ left: `${X(t)}%` }}>{t.toLocaleString(language)}</span>)}</p><p className="unit">{x}</p>
   </div>;
 }
 

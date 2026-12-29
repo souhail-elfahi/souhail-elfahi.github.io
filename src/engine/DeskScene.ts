@@ -1,11 +1,12 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { gsap } from "gsap";
+import type { Copy } from "../ui/language.tsx";
 import { history } from "../data/figures.json";
 
 // A small still life. Each piece of equipment has a corresponding HTML
 // control. Geometry is built on opening the desk and disposed on dismissal.
-export function deskScene(canvas:HTMLCanvasElement, choose:(i:number)=>void) {
+export function deskScene(canvas:HTMLCanvasElement, choose:(i:number)=>void,t: Copy = english => english) {
   const context=canvas.getContext("webgl2",{antialias:true,alpha:true});
   if(!context) return;
   const renderer = new T.WebGLRenderer({canvas,context,alpha:true});
@@ -54,14 +55,14 @@ export function deskScene(canvas:HTMLCanvasElement, choose:(i:number)=>void) {
   // Stitch-bound notes and a row of wire loops.
   box(book,2.49,.18,3.48,blue,0,.14,.21);
   box(book,2.34,.13,3.34,cream,0,.26,.21);
-  print(book,.332,.21,2.32,3.32,["  What if …","","  A B E D   →   ?","  D E B A","","  851 / 851","","  no attention","  0 / 851"],"#fcf4d9","#143e71");
+  print(book,.332,.21,2.32,3.32,[t("  What if …", "  Et si…"),"","  A B E D   →   ?","  D E B A","","  851 / 851","",t("  no attention", "  sans attention"),"  0 / 851"],"#fcf4d9","#143e71");
   for(let i=0;i<14;i++)piece(book,new T.TorusGeometry(.115,.022,5,16),dark,-1.15,.32,-1.28+i*.225).rotation.x=.18;
   box(book,.116,.118,2.86,blue,.81,.414,.72).rotation.y=.27;
   // Compact cream terminal with a genuine miniature training-loss trace.
   box(monitor,2.65,.19,1.75,0x8d897f,0,.13,-.86);
   box(monitor,2.98,2.32,1.85,cream,0,1.38,-.91,.13);
   box(monitor,2.67,1.88,.08,0x454342,0,1.51,.023,.035);
-  print(monitor,1.51,.068,2.51,1.7,["> batch loss","  step 0 → 2500"],"#111e23","#a6eafa",true);
+  print(monitor,1.51,.068,2.51,1.7,[t("> batch loss", "> perte par lot"),t("  step 0 → 2500", "  étape 0 → 2500")],"#111e23","#a6eafa",true);
   box(monitor,.17,.05,.03,0x79fdf2,1.1,.402,.014);
   for(let i=0;i<12;i++)box(monitor,1.44,.018,.048,0x373531,0,2.544,-.5-i*.093);
   box(monitor,2.94,.16,1.18,0xa5a094,0,.13,1.14);
@@ -74,7 +75,7 @@ export function deskScene(canvas:HTMLCanvasElement, choose:(i:number)=>void) {
   // Probability calculator.
   box(calc,2.12,.38,3.06,dark,0,.25,.23,.105);
   box(calc,1.88,.037,.6,0x80978a,0,.451,-.79);
-  print(calc,.475,-.79,1.78,.52,["p(H)   =   0.5"],"#a2b39e","#122329");
+  print(calc,.475,-.79,1.78,.52,[t("p(H)   =   0.5", "p(pile) = 0,5")],"#a2b39e","#122329");
   const pad=new RoundedBoxGeometry(.391,.153,.395,2,.05);
   for(let i=0;i<16;i++)piece(calc,pad,i===15?0x46bfd9:i<4?cream:0x64625d,(i%4-1.5)*.48,.518,-.094+Math.floor(i/4)*.47);
   const render=()=>{if(!document.hidden)renderer.render(world,camera)};

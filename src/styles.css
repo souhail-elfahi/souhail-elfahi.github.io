@@ -50,8 +50,8 @@ html:not(.js) .live { display: none !important; }
 .top nav > a[href="#contact"] { border: 1px solid #f1ede285; padding-inline: clamp(10px, 1.3vw, 20px); border-radius: 3px; color: var(--ivory); transition: border-color .2s, background-color .2s; }
 .top nav > a[href="#contact"]:hover { background: var(--surface); border-color: var(--ivory); text-decoration: none; }
 .top details > div { max-height: calc(100svh - var(--top)); overflow-y: auto; overscroll-behavior: contain; }
-@media (min-width: 381px) { .top details a:first-child { display: none; } }
-@media (max-width: 380px) { .top .narrow > a:first-child { display: none; } }
+@media (min-width: 481px) { .top details a:first-child { display: none; } }
+@media (max-width: 480px) { .top .narrow > a:first-child { display: none; } }
 
 /* Home */
 .hero { display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); height: calc(100svh - var(--top)); min-height: 560px; }
@@ -383,3 +383,18 @@ pre { overflow-x: auto; background: var(--second); border: 1px solid var(--rule)
 /* Short pages: the contact band runs to the bottom of the window. */
 #root { display: flex; flex-direction: column; min-height: 100svh; } #root > .contact, #root > footer { flex: 1 0 auto; align-content: start; }
 .ends:not(:last-child) { margin-bottom: 14px; } .aim .fine { margin-bottom: 10px; }
+
+.language-trigger { flex: none; min-height: 44px; padding-inline: .35rem; font-size: .8125rem; }
+.language-dialog { width: min(24rem, calc(100vw - 2rem)); max-height: calc(100svh - 2rem); padding: clamp(1.25rem, 6vw, 2rem); margin: auto; border: 1px solid var(--rule); background: var(--surface); color: var(--ivory); }
+.language-dialog::backdrop { background: #060605c2; }
+.language-dialog h2 { margin: 0 0 1.25rem; font-size: clamp(1.4rem, 6vw, 1.8rem); line-height: 1.2; }
+.language-dialog h2 span { display: block; }
+.language-dialog h2 span + span { margin-top: .25rem; color: var(--soft); font-size: .8em; }
+.language-dialog .acts { margin: 0; display: flex; gap: .75rem; flex-wrap: wrap; }
+.language-dialog button { flex: 1; justify-content: center; }
+html:has(.language-dialog[open]) { overflow: hidden; }
+@media (max-width: 350px) {
+  .top { gap: 6px; padding-inline: 12px; }
+  .top .narrow { gap: 8px; font-size: 1rem; }
+  .top nav > a[href="#contact"] { padding-inline: 8px; }
+}

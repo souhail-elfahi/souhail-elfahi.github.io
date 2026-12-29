@@ -1,5 +1,7 @@
+import { useLanguage } from "./language.tsx";
 // Elfy reads on a worker. The 3D view uses the forward pass for portfolio questions.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { projectIn, projects } from "../content/index.ts";
 import { scene, tellNext } from "../engine/scene.ts";
 import type { Note, Turn } from "../llm/answer.ts";
 import type { Request, Response } from "../llm/reader.worker.ts";
@@ -21,6 +23,23 @@ const ASK = [
   ["Machine learning", "What is machine learning?"],
   ["Compare projects", "Compare LASSO and StageHunt"],
 ];
+const ASK_FR = [
+  ["Pourquoi le recruter ?", "Pourquoi recruter Souhail ?"],
+  ["Expérience", "Quelle expérience professionnelle a-t-il ?"],
+  ["Surprenez-moi", "Surprends-moi"],
+  ["Projets Python", "Quels projets utilisent Python ?"],
+  ["Recherche", "Sur quoi a-t-il travaillé dans ses recherches ?"],
+  ["Projet phare", "Quel est son meilleur projet ?"],
+  ["Une blague", "Raconte-moi une blague"],
+  ["Apprentissage automatique", "Qu’est-ce que l’apprentissage automatique ?"],
+  ["Comparer les projets", "Compare le LASSO et StageHunt"],
+];
+const frenchLabels: Record<string, string> = {
+  "About Elfy": "À propos d’Elfy", "Train a model": "Entraîner un modèle", "Train your own": "Entraîner un modèle",
+  Studies: "Études", Education: "Formation", Experience: "Expérience", Skills: "Compétences",
+  "Insurance pricing": "Tarification d’assurance", "LASSO and Ridge": "LASSO et Ridge", "Live transformer": "Transformer en direct",
+};
+const FRENCH_DEMOS = ["Sinistres sans montant ?", "Offres en double ?", "Pourquoi le LASSO ?", "Comment modifier l’attention ?", "Les jeunes conducteurs ?", "Quelle université ?"];
 const DEMOS = ["Missing claims?", "Duplicate offers?", "Why LASSO?", "Push attention?", "Young drivers?", "Which university?"];
 const code = { en: "en", darija: "ary-Latn", fr: "fr" };
 const topics = notes.filter(n => "ask" in n) as Note[];
@@ -44,6 +63,7 @@ const Face = ({ nod }: { nod?: boolean }) => <span className={nod ? "face nod" :
 
 type Suggestion = { key: string; label: string; question: string };
 function Ideas({ chips, ask, busy }: { chips: Suggestion[]; ask(question: string): void; busy: boolean }) {
+  const { t } = useLanguage();
   const row = useRef<HTMLDivElement>(null);
   const [before, setBefore] = useState(false), [after, setAfter] = useState(false);
   const order = chips.map(c => c.key).join("|");
@@ -74,16 +94,25 @@ function Ideas({ chips, ask, busy }: { chips: Suggestion[]; ask(question: string
     const left = direction > 0 ? (target > end - 72 ? end : target) : (target < 72 ? 0 : target);
     el.scrollTo({ left, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
-  return <div className="idea-strip live" role="group" aria-label="Questions to try">
-    {before && <button className="earlier" aria-label="Previous questions" onClick={e => move(-1, e.detail === 0)}>‹</button>}
+  return <div className="idea-strip live" role="group" aria-label={t("Questions to try", "Questions à essayer")}>
+    {before && <button className="earlier" aria-label={t("Previous questions", "Questions précédentes")} onClick={e => move(-1, e.detail === 0)}>‹</button>}
     <div className="ideas" ref={row}>
       {chips.map(c => <button type="button" className="chip" key={c.key} disabled={busy} onClick={() => ask(c.question)}>{c.label}</button>)}
     </div>
-    {after && <button className="later" aria-label="More questions" onClick={e => move(1, e.detail === 0)}>›</button>}
+    {after && <button className="later" aria-label={t("More questions", "Autres questions")} onClick={e => move(1, e.detail === 0)}>›</button>}
   </div>;
 }
 
 export function Chat({ children }: { children: ReactNode }) {
+  const copy = useLanguage();
+  const { language, t } = copy;
+  const currentCopy = useRef(copy);
+  currentCopy.current = copy;
+  const linkLabel = (label: string, url: string) => {
+    if (language === "en") return label;
+    const project = projects.find(p => url === `/projects/${p.slug}/`);
+    return project ? projectIn(project, language).shortTitle : frenchLabels[label] ?? label;
+  };
   const [turns, setTurns] = useState<Turn[]>([]), [draft, setDraft] = useState("");
   const panel = useRef<HTMLElement>(null), box = useRef<HTMLDivElement>(null), field = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false), [writing, setWriting] = useState(false);
@@ -134,10 +163,14 @@ export function Chat({ children }: { children: ReactNode }) {
           scene.reader = data.trace;
           scene.wake(1700);
         }
+        const { t } = currentCopy.current;
         const reply = data.turn.replies[0];
         const source = reply?.source ?? reply?.note?.title ?? reply?.links?.map(l => l.label).join(" + ");
-        const label = data.voice ? "Chat" : data.trace ? "Topic" : source ? "Source" : data.calculator ? "Tool" : "Chat";
-        tellNext({ question: data.demo ? data.turn.asked : label, topic: data.voice && !data.demo ? "Elfy’s own model" : data.trace?.topic ?? source ?? (data.calculator ? "Calculator" : "Elfy") });
+        const label = data.voice ? "Elfy" : data.trace ? t("Topic", "Sujet") : source ? "Source" : data.calculator ? t("Tool", "Outil") : "Elfy";
+        const topic = data.voice && !data.demo ? t("Elfy’s own model", "Modèle d’Elfy")
+          : data.trace?.topic ? t(data.trace.topic, frenchLabels[data.trace.topic] ?? data.trace.topic)
+          : source ?? (data.calculator ? t("Calculator", "Calculatrice") : "Elfy");
+        tellNext({ question: data.demo ? data.turn.asked : label, topic });
         setFailed(false);
         if (data.demo) return;
         setDraft("");
@@ -157,7 +190,9 @@ export function Chat({ children }: { children: ReactNode }) {
       };
       const demo = () => {
         if (!idle.current || (scene.reader && (scene.paused || scene.still || !scene.visible || scene.covered || document.hidden))) return;
-        w.postMessage({ asked: DEMOS[index++ % DEMOS.length], demo: true, serial: serial.current } satisfies Request);
+        const { language } = currentCopy.current;
+        const questions = language === "fr" ? FRENCH_DEMOS : DEMOS;
+        w.postMessage({ asked: questions[index++ % questions.length], language, demo: true, serial: serial.current } satisfies Request);
       };
       demo();
       const timer = window.setInterval(demo, 3900);
@@ -175,33 +210,33 @@ export function Chat({ children }: { children: ReactNode }) {
     if (!question.trim() || !worker.current || busy) return;
     idle.current = false;
     setBusy(true);
-    worker.current.postMessage({ asked: question.trim(), previous: turns.at(-1)?.context, demo: false, serial: ++serial.current } satisfies Request);
+    worker.current.postMessage({ asked: question.trim(), previous: turns.at(-1)?.context, language, demo: false, serial: ++serial.current } satisfies Request);
   };
   const submit = (e: FormEvent) => { e.preventDefault(); ask(draft); };
   const restart = () => { serial.current++; idle.current = true; written.current = null; readingFor.current = null; setWriting(false); setBusy(false); setTurns([]); setDraft(""); if (matchMedia("(pointer: fine)").matches) field.current!.focus({ preventScroll: true }); };
-  const lang = turns.at(-1)?.lang ?? "en";
+  const lang = turns.at(-1)?.lang ?? language;
   const read = new Set(turns.flatMap(t => t.context.topics));
   const project = topics.some(n => n.link.startsWith("/projects/") && turns.at(-1)?.context.topics.includes(n.id));
   const concept = turns.at(-1)?.context.concept;
   const prompts = project ? follow[lang] : concept && concept.detail !== "example" ? [examples[lang]] : [];
   const chips = talking ? [
     ...prompts.filter(q => q !== turns.at(-1)?.asked).map(q => ({ key: q, label: q, question: q })),
-    ...topics.filter(n => !read.has(n.id)).map(n => ({ key: n.id, label: n.chip!, question: n.ask![lang] })),
-  ].slice(0, 5) : ASK.map(([label, question]) => ({ key: label, label, question }));
+    ...topics.filter(n => !read.has(n.id)).map(n => ({ key: n.id, label: t(n.chip!, frenchLabels[n.chip!] ?? n.chip!), question: n.ask![lang] })),
+  ].slice(0, 5) : (language === "fr" ? ASK_FR : ASK).map(([label, question]) => ({ key: label, label, question }));
 
   return <section className="elfy" ref={panel} data-talking={talking || undefined} aria-labelledby="model-name">
     <div className="elfy-head">
       <Face key={turns.length} nod={talking} />
       <h2 id="model-name">{MODEL.name}</h2>
-      <p className="elfy-state" role="status">{failed ? "Model unavailable" : writing ? "Writing…" : busy ? "Reading…" : "On device"}</p>
-      {talking && <button type="button" className="link" onClick={restart}>New chat</button>}
+      <p className="elfy-state" role="status">{failed ? t("Model unavailable", "Modèle indisponible") : writing ? t("Writing…", "Rédaction…") : busy ? t("Reading…", "Lecture…") : t("On device", "Sur votre appareil")}</p>
+      {talking && <button type="button" className="link" onClick={restart}>{t("New chat", "Nouvelle conversation")}</button>}
     </div>
     {children}
-    <div className="talk" ref={box} tabIndex={0} role="log" aria-label={`Conversation with ${MODEL.name}`}>
+    <div className="talk" ref={box} tabIndex={0} role="log" aria-label={t(`Conversation with ${MODEL.name}`, `Conversation avec ${MODEL.name}`)}>
       {!talking && <div className="greet">
-        <p className="big">Hey, I'm {MODEL.name}.</p>
-        <p>I’m an AI that Souhail built from scratch: a 27.5M-parameter language model running in your browser. He’s training my 500M+ successor.</p>
-        <p>What are you curious about?</p>
+        <p className="big">{t("Hey, I'm ", "Bonjour, moi c’est ")}{MODEL.name}.</p>
+        <p>{t("I’m an AI that Souhail built from scratch: a 27.5M-parameter language model running in your browser. He’s training my 500M+ successor.", "Souhail m’a créée de zéro. Je suis une IA de 27,5 millions de paramètres qui fonctionne dans votre navigateur. Il entraîne mon successeur, qui en compte plus de 500 millions.")}</p>
+        <p>{t("What are you curious about?", "Qu’aimeriez-vous savoir ?")}</p>
       </div>}
       {turns.map((t, i) => <div className="turn" key={i}>
         <p className="mine" lang={code[t.lang]}>{t.asked}</p>
@@ -209,8 +244,8 @@ export function Chat({ children }: { children: ReactNode }) {
           <Face />
           <div>
             <p lang={code[t.lang]}>{r.text}</p>
-            {r.links && <ul>{r.links.map(l => <li key={l.url}><a href={l.url}>{l.label}</a></li>)}</ul>}
-            {r.note?.link && <a className="from" href={r.note.link}>{r.note.title} →</a>}
+            {r.links && <ul>{r.links.map(l => <li key={l.url}><a href={l.url}>{linkLabel(l.label, l.url)}</a></li>)}</ul>}
+            {r.note?.link && <a className="from" href={r.note.link}>{linkLabel(r.note.title, r.note.link)} →</a>}
             {r.source && <small className="glossary-source" lang={code[t.lang]}>{r.source}</small>}
           </div>
         </div>)}
@@ -218,9 +253,9 @@ export function Chat({ children }: { children: ReactNode }) {
     </div>
     <Ideas chips={chips} ask={ask} busy={busy} />
     <form className="composer live" onSubmit={submit}>
-      <input ref={field} name="question" autoComplete="off" enterKeyHint="send" aria-label={`Ask ${MODEL.name} a question`} placeholder={`Message ${MODEL.name}`} value={draft} readOnly={busy} maxLength={600} onChange={e => setDraft(e.target.value)} />
-      <button type="submit" aria-label="Send" disabled={busy || !draft.trim()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg></button>
+      <input ref={field} name="question" autoComplete="off" enterKeyHint="send" aria-label={t(`Ask ${MODEL.name} a question`, `Poser une question à ${MODEL.name}`)} placeholder={t(`Message ${MODEL.name}`, `Écrire à ${MODEL.name}`)} value={draft} readOnly={busy} maxLength={600} onChange={e => setDraft(e.target.value)} />
+      <button type="submit" aria-label={t("Send", "Envoyer")} disabled={busy || !draft.trim()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg></button>
     </form>
-    <p className="elfy-small">{failed ? "I couldn’t load the model. Try again." : <>Runs locally. I can make mistakes. <a href="/elfy.html">Models and limits</a></>}</p>
+    <p className="elfy-small">{failed ? t("I couldn’t load the model. Try again.", "Le modèle n’a pas pu se charger. Réessayez.") : <>{t("Runs locally. I can make mistakes.", "Je tourne sur votre appareil et je peux me tromper.")} <a href="/elfy.html">{t("Models and limits", "Modèles et limites")}</a></>}</p>
   </section>;
 }

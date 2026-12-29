@@ -149,7 +149,10 @@ function Machine({ onSlow, onLit, onReady }: { onSlow(): void; onLit(): void; on
       const el = box.children[i] as HTMLElement, l = moving && s.m < .7 ? undefined : labels[i];
       if (!l) { el.style.opacity = "0"; continue; }
       const depth = s.v.set(l.x, l.y, l.z).distanceTo(cam.position) - s.dist; s.v.project(cam);
-      if (el.textContent !== l.text) el.textContent = l.text;
+      const text = scene.language === "fr" ? localizeLabel(l.text) : l.text;
+      if (el.textContent !== text) el.textContent = text;
+      const english = mode === "lab" && lab.view === "transformer" && (l.kind === "word" || l.kind === "chosen");
+      if (el.lang !== (english ? "en" : "")) el.lang = english ? "en" : "";
       if (el.className !== l.kind) el.className = l.kind;
       const x = (s.v.x + 1) / 2 * size.width, y = Math.min(size.height - 13, Math.max(13, (1 - s.v.y) / 2 * size.height)); // never cut by the frame
       el.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
@@ -168,6 +171,18 @@ function Machine({ onSlow, onLit, onReady }: { onSlow(): void; onLit(): void; on
     <primitive object={wire.line} />
     <mesh geometry={floor.g} material={floor.m} position={[0, -3.45, 0]} renderOrder={-1} receiveShadow />
   </>;
+}
+
+function localizeLabel(text: string) {
+  if (text.startsWith("next: ")) return `suivant : ${text.slice(6)}`;
+  return ({
+    data: "données",
+    "pure noise": "bruit pur",
+    "artificial point": "point artificiel",
+    "driver age": "âge du conducteur",
+    "random direction 1": "direction aléatoire 1",
+    "random direction 2": "direction aléatoire 2",
+  } as Record<string, string>)[text] ?? text;
 }
 
 export default function Scene({ onLit, onSlow, onLost, onBack }: { onLit(): void; onSlow(): void; onLost(): void; onBack(): void }) {

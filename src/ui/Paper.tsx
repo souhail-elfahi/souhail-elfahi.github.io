@@ -1,9 +1,10 @@
+import { useLanguage } from "./language.tsx";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { gsap } from "gsap";
 import "@fontsource/caveat/latin-500.css";
-import { projects } from "../content/index.ts";
-import { napkins } from "./napkins.tsx";
+import { projectIn, projects } from "../content/index.ts";
+import { frenchNapkins, napkins } from "./napkins.tsx";
 import { tile } from "./paperShot.ts";
 import type { Fold } from "./paperFold.ts";
 import "./paper.css";
@@ -13,12 +14,13 @@ const entries = projects.filter(p => hasPaper(p.slug));
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function Paper({ initial, test, close }: { initial?: string; test: boolean; close(): void }) {
+  const { language, t } = useLanguage();
   const [index, select] = useState(Math.max(0, entries.findIndex(p => p.slug === initial)));
   const [face, show] = useState<"idea" | "try">(test ? "try" : "idea");
   const [reset, clear] = useState(0);
   const sheet = useRef<HTMLDivElement>(null), target = useRef(index);
   const fold = useRef<Fold>(undefined), pen = useRef<gsap.core.Timeline>(undefined), closing = useRef(false), run = useRef(0);
-  const p = entries[index], n = napkins[p.slug];
+  const p = projectIn(entries[index], language), n = (language === "fr" ? frenchNapkins : napkins)[p.slug];
 
   /** The sketch and the notes appear in the order you would explain them. */
   const draw = () => {
@@ -101,11 +103,11 @@ export function Paper({ initial, test, close }: { initial?: string; test: boolea
   }}>
     <div className="paper-bar">
       <span aria-live="polite">{p.shortTitle}</span>
-      <div className="paper-tabs" role="group" aria-label="Side of the napkin">
-        <button aria-pressed={face === "idea"} onClick={() => side("idea")}>The idea</button>
-        <button aria-pressed={face === "try"} onClick={() => side("try")}>Break it</button>
+      <div className="paper-tabs" role="group" aria-label={t("Side of the napkin", "Face de la serviette")}>
+        <button aria-pressed={face === "idea"} onClick={() => side("idea")}>{t("The idea", "L’idée")}</button>
+        <button aria-pressed={face === "try"} onClick={() => side("try")}>{t("Break it", "À l’épreuve")}</button>
       </div>
-      <button data-start="" onClick={leave} aria-label="Close notebook">Close ×</button>
+      <button data-start="" onClick={leave} aria-label={t("Close notebook", "Fermer le carnet")}>{t("Close ×", "Fermer ×")}</button>
     </div>
     <div className="paper-body" tabIndex={-1}>
       <h2 aria-live="polite">{face === "idea" ? n.what : n.dare}</h2>
@@ -117,9 +119,9 @@ export function Paper({ initial, test, close }: { initial?: string; test: boolea
         : <div className="leaf"><n.Try key={p.slug + reset} /></div>}
     </div>
     <div className="paper-end">
-      <div><button onClick={() => turn(-1)} aria-label="Previous project">←</button> {index + 1} / {entries.length} <button onClick={() => turn(1)} aria-label="Next project">→</button></div>
-      {face === "try" && <button onClick={() => clear(reset + 1)}>Reset</button>}
-      <a href={p.slug === "live-model" ? "/lab/" : "/projects/" + p.slug + "/"}>{p.slug === "live-model" ? "Open Lab" : "Read case study"} ↗</a>
+      <div><button onClick={() => turn(-1)} aria-label={t("Previous project", "Projet précédent")}>←</button> {index + 1} / {entries.length} <button onClick={() => turn(1)} aria-label={t("Next project", "Projet suivant")}>→</button></div>
+      {face === "try" && <button onClick={() => clear(reset + 1)}>{t("Reset", "Réinitialiser")}</button>}
+      <a href={p.slug === "live-model" ? "/lab/" : "/projects/" + p.slug + "/"}>{p.slug === "live-model" ? t("Open Lab", "Ouvrir le labo") : t("Read case study", "Lire l’étude de cas")} ↗</a>
     </div>
   </div>;
 }

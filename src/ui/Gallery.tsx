@@ -1,5 +1,6 @@
+import { useLanguage } from "./language.tsx";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { projects } from "../content/index.ts";
+import { projectIn, projects } from "../content/index.ts";
 import { form, legends, type Stroke } from "../engine/forms.ts";
 import { useMedia } from "./Stage.tsx";
 import { Break } from "./Studio.tsx";
@@ -22,9 +23,16 @@ function Projection({lines,yaw}:{lines:Stroke[]; yaw:number}) {
     {[...paths].map(([key,d])=><path key={key} d={d.join(" ")} stroke={key.startsWith("true")?"var(--cyan)":"var(--ivory)"} opacity={+key.split(" ")[1]}/>)}
   </svg>;
 }
+const frenchLegends: Record<string, string> = {
+  "live-model": "Seize branches représentent les mots. Les deux contours tracent l’attention avant et après un biais vers « model ». Le rayon croît avec la racine carrée du poids d’attention.",
+  "fremtpl2-insurance": "Deux piles de sinistres. Chaque anneau représente environ 100 sinistres. Les 97 anneaux cyan signalent les montants manquants.",
+  "lasso-ridge": "Deux façons de contraindre un modèle à trois coefficients. La surface unité du LASSO a des angles, celle de Ridge est arrondie.",
+  stagehunt: "Deux flux d’offres se rejoignent. Les courbes représentent des correspondances possibles.",
+};
 const works = projects.filter(p=>Object.hasOwn(legends,p.slug));
 export function Gallery() {
-  const [index,pick] = useState(0), p=works[index], [yaw,rotate] = useState(-.34);
+  const { language, t } = useLanguage();
+  const [index,pick] = useState(0), p=projectIn(works[index],language), [yaw,rotate] = useState(-.34);
   const [near,setNear] = useState(false), [flat,disable]=useState(false);
   const calm = useMedia("(prefers-reduced-motion: reduce)");
   const art = useRef<HTMLDivElement>(null), drag = useRef<{x:number;yaw:number} | null>(null);
@@ -67,13 +75,13 @@ export function Gallery() {
   };
   return <div className="exhibition live" ref={track}><div id="gallery" className="gallery">
     <div className="plates">
-      <div className="tour-hint">Scroll through the collection <span aria-hidden="true">↓</span></div>
+      <div className="tour-hint">{t("Scroll through the collection ", "Faites défiler pour découvrir les projets ")}<span aria-hidden="true">↓</span></div>
       {works.map((work,i)=><button key={work.slug} aria-pressed={index===i} onClick={()=>change(i)}>
-        <small>{work.id}</small>{work.shortTitle}<span aria-hidden="true">{i===index?"←":""}</span>
+        <small>{work.id}</small>{projectIn(work, language).shortTitle}<span aria-hidden="true">{i===index?"←":""}</span>
       </button>)}
-      <div className="acts"><a href={"#work-"+p.slug}>View findings ↓</a><Break slug={p.slug}/></div>
+      <div className="acts"><a href={"#work-"+p.slug}>{t("View findings ↓", "Voir les résultats ↓")}</a><Break slug={p.slug}/></div>
     </div>
-    <figure aria-label={p.shortTitle+" sculpture"}>
+    <figure aria-label={p.shortTitle+t(" sculpture", " · sculpture")}>
       <div ref={art} className="object" onPointerDown={e=>{
         e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX,yaw};
       }} onLostPointerCapture={()=>{drag.current=null}}
@@ -82,10 +90,10 @@ export function Gallery() {
           <Sculpture lines={lines} yaw={yaw} offset={scrollAngle.current} fallback={fallback}/>
         </Suspense> : near && <Projection lines={lines} yaw={yaw}/>}
       </div>
-      <div className="spin"><button aria-label="Rotate left" onClick={()=>rotate(yaw-.5)}>↶</button>
-        <span>Drag to rotate</span><button aria-label="Rotate right" onClick={()=>rotate(yaw+.5)}>↷</button>
+      <div className="spin"><button aria-label={t("Rotate left", "Pivoter à gauche")} onClick={()=>rotate(yaw-.5)}>↶</button>
+        <span>{t("Drag to rotate", "Glisser pour faire pivoter")}</span><button aria-label={t("Rotate right", "Pivoter à droite")} onClick={()=>rotate(yaw+.5)}>↷</button>
       </div>
-      <figcaption aria-live="polite">{legends[p.slug]}</figcaption>
+      <figcaption aria-live="polite">{t(legends[p.slug], frenchLegends[p.slug])}</figcaption>
     </figure>
   </div></div>;
 }

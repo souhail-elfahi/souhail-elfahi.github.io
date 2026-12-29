@@ -1,3 +1,4 @@
+import { useLanguage, type Copy } from "../../ui/language.tsx";
 import { InsuranceDemo } from "../../ui/demos.tsx";
 import { Ranges } from "../../ui/charts.tsx";
 import { French, Part, Shot, Table } from "../../ui/bits.tsx";
@@ -6,45 +7,48 @@ import type { Project } from "../types.ts";
 
 const github = `${contact.github}/fremtpl2-insurance`, doc = (p: string) => `${github}/blob/main/${p}`;
 export const premiums = [{ name: "Average policy", lo: 167, hi: 228 }, { name: "New vehicle", lo: 173, hi: 761 }];
-const Claims = () => <svg className="claims" viewBox="0 0 38 19" role="img" aria-label="361 squares, one per 100 claims. 97 of them, 26.8%, have no recorded amount.">
-  {Array.from({ length: 361 }, (_, i) => { const no = i * 140 % 361 < 97, c = i % 38, r = Math.floor(i / 38) * 1.9; return <rect key={i} x={c + .14} y={r + .14} width={.72} height={1.4} className={no ? "no" : "yes"} />; })}</svg>;
-const Row = () => <figure><Ranges rows={premiums} max={800} ticks={[0, 200, 400, 600, 800]} unit="annual pure premium, in the dataset's unspecified unit" /><figcaption>Left: missing claims cost nothing. Right: they cost as much as the others.</figcaption></figure>;
-const Figure = () => <figure><Claims /><p className="key"><span><i className="yes" />amount recorded</span><span><i className="no" />no amount</span></p>
-  <figcaption>Each mark is 100 claims, 36,102 in all. 9,658 of them have no recorded amount. The missing ones are spread out for display.</figcaption></figure>;
+const Claims = () => { const { t } = useLanguage(); return <svg className="claims" viewBox="0 0 38 19" role="img" aria-label={t("361 squares, one per 100 claims. 97 of them, 26.8%, have no recorded amount.", "361 carrés représentent 100 sinistres chacun. Pour 97 d’entre eux, soit 26,8 %, aucun montant n’est renseigné.")}>
+  {Array.from({ length: 361 }, (_, i) => { const no = i * 140 % 361 < 97, c = i % 38, r = Math.floor(i / 38) * 1.9; return <rect key={i} x={c + .14} y={r + .14} width={.72} height={1.4} className={no ? "no" : "yes"} />; })}</svg>; };
+const Row = () => { const { t } = useLanguage(); return <figure><Ranges rows={premiums.map((row, i) => ({ ...row, name: t(row.name, i ? "Véhicule neuf" : "Contrat moyen") }))} max={800} ticks={[0, 200, 400, 600, 800]} unit={t("annual pure premium, in the dataset's unspecified unit", "prime pure annuelle, dans l’unité monétaire non précisée du jeu de données")} /><figcaption>{t("Left: missing claims cost nothing. Right: they cost as much as the others.", "À gauche, les sinistres sans montant ne coûtent rien. À droite, ils coûtent autant que les autres.")}</figcaption></figure>; };
+const Figure = () => { const { t } = useLanguage(); return <figure><Claims /><p className="key"><span><i className="yes" />{t("amount recorded", "montant renseigné")}</span><span><i className="no" />{t("no amount", "montant manquant")}</span></p>
+  <figcaption>{t("Each mark is 100 claims, 36,102 in all. 9,658 of them have no recorded amount. The missing ones are spread out for display.", "Chaque marque représente 100 sinistres sur un total de 36 102. Aucun montant n’est renseigné pour 9 658 d’entre eux. Leur répartition est illustrative.")}</figcaption></figure>; };
 
-export const project: Project = {
-  id: "003", slug: "fremtpl2-insurance", order: 2, title: "Pricing 678,013 car insurance policies", shortTitle: "Insurance pricing", category: "Insurance pricing and data engineering",
-  description: "26.8% of claims have no recorded amount. Two plausible assumptions produce annual pure premiums of 167 and 228 in the dataset's unspecified monetary units.",
-  question: "More than one claim in four has no recorded amount. So what should the insurance cost?",
-  metric: "9,658 claims without amounts",
-  result: "26.8% of claims have no recorded amount. Two plausible assumptions produce annual pure premiums of 167 and 228 in the dataset's unspecified monetary units.",
-  assumption: { label: "Key assumption", text: "Whether a claim with no amount cost nothing, or as much as the others. This data can't settle it, so I report both." },
-  dataset: "freMTPL2, 678,013 French motor policies covering 358,360 policy-years", provenance: { label: "freMTPL2 on OpenML", url: "https://www.openml.org/d/41214" },
-  method: "SQL and dbt pipeline with 14 data tests, then Poisson and Gamma GLMs.", baselines: "LightGBM on the same test set.", evaluation: "Gini score with bootstrap intervals, and 20 more train/test splits.",
+function projectFor(t: Copy): Project { return {
+  id: "003", slug: "fremtpl2-insurance", order: 2, title: t("Pricing 678,013 car insurance policies", "Tarifer 678 013 contrats d’assurance automobile"), shortTitle: t("Insurance pricing", "Tarification d’assurance"), category: t("Insurance pricing and data engineering", "Tarification d’assurance et ingénierie des données"),
+  description: t("26.8% of claims have no recorded amount. Two plausible assumptions produce annual pure premiums of 167 and 228 in the dataset's unspecified monetary units.", "Pour 26,8 % des sinistres, aucun montant n’est renseigné. Deux hypothèses plausibles donnent des primes pures annuelles de 167 et 228, dans l’unité monétaire non précisée du jeu de données."),
+  question: t("More than one claim in four has no recorded amount. So what should the insurance cost?", "Plus d’un sinistre sur quatre est sans montant. Comment fixer la prime d’assurance ?"),
+  metric: t("9,658 claims without amounts", "9 658 sinistres sans montant"),
+  result: t("26.8% of claims have no recorded amount. Two plausible assumptions produce annual pure premiums of 167 and 228 in the dataset's unspecified monetary units.", "Pour 26,8 % des sinistres, aucun montant n’est renseigné. Deux hypothèses plausibles donnent des primes pures annuelles de 167 et 228, dans l’unité monétaire non précisée du jeu de données."),
+  assumption: { label: "Key assumption", text: t("Whether a claim with no amount cost nothing, or as much as the others. This data can't settle it, so I report both.", "Un sinistre sans montant a-t-il coûté zéro ou autant que les autres en moyenne ? Les données ne permettent pas de trancher. Je présente les deux estimations.") },
+  dataset: t("freMTPL2, 678,013 French motor policies covering 358,360 policy-years", "freMTPL2, 678 013 contrats français d’assurance automobile couvrant 358 360 années-contrats"), provenance: { label: t("freMTPL2 on OpenML", "freMTPL2 sur OpenML"), url: "https://www.openml.org/d/41214" },
+  method: t("SQL and dbt pipeline with 14 data tests, then Poisson and Gamma GLMs.", "Pipeline SQL et dbt avec 14 tests de données, puis modèles linéaires généralisés (Poisson et Gamma)."), baselines: t("LightGBM on the same test set.", "LightGBM sur le même jeu de test."), evaluation: t("Gini score with bootstrap intervals, and 20 more train/test splits.", "Indice de Gini avec intervalles obtenus par bootstrap, puis 20 autres découpages entraînement/test."),
   limitations: [
-    "Neither assumption about the missing amounts can be proven from this data. The gap between 167 and 228 is uncertainty about the data, and no confidence interval covers it.",
-    "The GLM's Gini score moves a lot with the split: from 0.180 to 0.430 over 20 splits, with a median of 0.296.",
-    "On the reference test set the GLM predicts 14.4% more than was observed. Over the 20 splits that ratio runs from 0.72 to 1.35, so the bias isn't established.",
-    "A pure premium leaves out fees, margin and taxes.",
+    t("Neither assumption about the missing amounts can be proven from this data. The gap between 167 and 228 is uncertainty about the data, and no confidence interval covers it.", "Les données ne permettent de vérifier aucune des deux hypothèses sur les montants manquants. L’écart entre 167 et 228 traduit une incertitude liée aux données que les intervalles de confiance ne prennent pas en compte."),
+    t("The GLM's Gini score moves a lot with the split: from 0.180 to 0.430 over 20 splits, with a median of 0.296.", "L’indice de Gini du GLM varie fortement selon le découpage. Sur 20 découpages, il va de 0,180 à 0,430, avec une médiane de 0,296."),
+    t("On the reference test set the GLM predicts 14.4% more than was observed. Over the 20 splits that ratio runs from 0.72 to 1.35, so the bias isn't established.", "Sur le jeu de test de référence, le GLM prévoit un total supérieur de 14,4 % au total observé. Sur les 20 découpages, le rapport entre prévision et observation varie de 0,72 à 1,35, ce qui ne permet pas d’établir un biais systématique."),
+    t("A pure premium leaves out fees, margin and taxes.", "La prime pure exclut les frais, la marge et les taxes."),
   ],
   stack: ["SQL", "dbt", "DuckDB", "Python", "LightGBM", "Power BI"], github,
-  links: [{ label: "Interactive site", url: `${site.companions}/fremtpl2-insurance/`, language: "French" }, { label: "Pricing note", url: doc("reports/note_tarifaire.md"), language: "French" }, { label: "Evaluation", url: doc("reports/evaluate.md"), language: "French" }, { label: "GLM or LightGBM", url: doc("reports/lgbm.md"), language: "French" }],
-  reproduce: { text: "The repository's README lists the commands, from the OpenML download to the exported site." }, share: "/img/share-fremtpl2-insurance.png",
+  links: [{ label: t("Interactive site", "Site interactif"), url: `${site.companions}/fremtpl2-insurance/`, language: "French" }, { label: t("Pricing note", "Note tarifaire"), url: doc("reports/note_tarifaire.md"), language: "French" }, { label: "Evaluation", url: doc("reports/evaluate.md"), language: "French" }, { label: t("GLM or LightGBM", "GLM ou LightGBM"), url: doc("reports/lgbm.md"), language: "French" }],
+  reproduce: { text: t("The repository's README lists the commands, from the OpenML download to the exported site.", "Le README du dépôt détaille les commandes, du téléchargement sur OpenML à l’export du site.") }, share: "/img/share-fremtpl2-insurance.png",
   Row, Figure, Demo: InsuranceDemo,
-  Body: () => <>
-    <Part h="The question"><p>The pure premium is what a policy costs the insurer over a year, before fees and margin. To estimate it you need to know what claims cost. Here, 9,658 of the 36,102 claims have no amount. The file says they happened, but not what they cost.</p></Part>
-    <Part h="Method"><ul>
-      <li>Loaded the data into DuckDB and transformed it with dbt, with 14 data tests.</li>
-      <li>Priced policies with two GLMs: Poisson for how often claims happen, Gamma for how much they cost.</li>
-      <li>Capped large claims at the 99th percentile and shared the excess equally between claims with an amount.</li>
-      <li>Compared the GLMs with LightGBM on the same test set, then refitted the GLMs on 20 other splits.</li>
-      <li>Published the results as a Power BI report and an interactive 3D site<French />.</li></ul></Part>
-    <Part h="Findings">
-      <p><strong>The doubt is largest for new vehicles.</strong> Their premium is 173 under one assumption and 761 under the other, because 77.3% of their claims have no amount.</p>
-      <p><strong>Young drivers claim more.</strong> Drivers aged 18 to 25 have 1.7 times the average claim frequency.</p>
-      <p><strong>LightGBM ranks risk better, but I kept the GLM for the price.</strong> With the GLM you can read the weight of each factor and explain it to a customer, so LightGBM serves as a check.</p>
-      <Table caption="How well each model ranks risk, on the same test set" head={["Model", "Gini score", "95% interval"]} rows={[["GLM, used for the price", "0.260", "0.177 to 0.334"], ["LightGBM, used as a check", "0.323", "0.246 to 0.393"]]} />
-      <p>The two intervals overlap, but they come from the same policies. Measured directly, the difference is 0.063, with an interval of 0.012 to 0.118.</p>
-      <Shot src="/img/fremtpl2-report.png" w={1161} h={653} alt="Power BI report showing the two pure premiums, 167 and 228, claim frequency by driver age, and the gap between assumptions by vehicle age" caption="The summary page of the Power BI report, in French." /></Part>
-  </>,
-};
+  Body: () => { const { t } = useLanguage(); return <>
+    <Part h={t("The question", "La question")}><p>{t("The pure premium is what a policy costs the insurer over a year, before fees and margin. To estimate it you need to know what claims cost. Here, 9,658 of the 36,102 claims have no amount. The file says they happened, but not what they cost.", "La prime pure correspond au coût annuel attendu des sinistres pour l’assureur, avant frais et marge. Pour l’estimer, il faut connaître leur coût. Le fichier indique que 36 102 sinistres sont survenus, mais ne renseigne aucun montant pour 9 658 d’entre eux.")}</p></Part>
+    <Part h={t("Method", "Méthode")}><ul>
+      <li>{t("Loaded the data into DuckDB and transformed it with dbt, with 14 data tests.", "J’ai importé les données dans DuckDB, puis les ai transformées avec dbt et contrôlées au moyen de 14 tests.")}</li>
+      <li>{t("Priced policies with two GLMs: Poisson for how often claims happen, Gamma for how much they cost.", "J’ai utilisé deux modèles linéaires généralisés pour la tarification. Le modèle de Poisson estime la fréquence des sinistres et le modèle Gamma leur coût.")}</li>
+      <li>{t("Capped large claims at the 99th percentile and shared the excess equally between claims with an amount.", "J’ai plafonné les sinistres les plus coûteux au 99ᵉ centile, puis réparti l’excédent à parts égales entre les sinistres dont le montant est renseigné.")}</li>
+      <li>{t("Compared the GLMs with LightGBM on the same test set, then refitted the GLMs on 20 other splits.", "J’ai comparé les GLM à LightGBM sur le même jeu de test, puis réestimé les GLM sur 20 autres découpages.")}</li>
+      <li>{t("Published the results as a Power BI report and an interactive 3D site", "J’ai publié les résultats dans un rapport Power BI et sur un site 3D interactif")}<French />.</li></ul></Part>
+    <Part h={t("Findings", "Résultats")}>
+      <p><strong>{t("The doubt is largest for new vehicles.", "L’incertitude est maximale pour les véhicules neufs.")}</strong>{t(" Their premium is 173 under one assumption and 761 under the other, because 77.3% of their claims have no amount.", " Leur prime passe de 173 à 761 selon l’hypothèse, car 77,3 % de leurs sinistres sont sans montant.")}</p>
+      <p><strong>{t("Young drivers claim more.", "Les jeunes conducteurs déclarent davantage de sinistres.")}</strong>{t(" Drivers aged 18 to 25 have 1.7 times the average claim frequency.", " Chez les 18 à 25 ans, la fréquence des sinistres représente 1,7 fois la moyenne.")}</p>
+      <p><strong>{t("LightGBM ranks risk better, but I kept the GLM for the price.", "LightGBM classe mieux les risques. J’ai retenu le GLM pour la tarification.")}</strong>{t(" With the GLM you can read the weight of each factor and explain it to a customer, so LightGBM serves as a check.", " Le GLM permet de lire le poids de chaque facteur et d’expliquer le tarif à un client. LightGBM sert de point de comparaison.")}</p>
+      <Table caption={t("How well each model ranks risk, on the same test set", "Capacité des modèles à classer les risques sur le même jeu de test")} head={[t("Model", "Modèle"), t("Gini score", "Indice de Gini"), t("95% interval", "Intervalle à 95 %")]} rows={[[t("GLM, used for the price", "GLM, retenu pour le tarif"), "0.260", t("0.177 to 0.334", "0,177 à 0,334")], [t("LightGBM, used as a check", "LightGBM, modèle de comparaison"), "0.323", t("0.246 to 0.393", "0,246 à 0,393")]]} />
+      <p>{t("The two intervals overlap, but they come from the same policies. Measured directly, the difference is 0.063, with an interval of 0.012 to 0.118.", "Les deux intervalles se chevauchent et portent sur les mêmes contrats. Mesuré directement, l’écart vaut 0,063, avec un intervalle de 0,012 à 0,118.")}</p>
+      <Shot src="/img/fremtpl2-report.png" w={1161} h={653} alt={t("Power BI report showing the two pure premiums, 167 and 228, claim frequency by driver age, and the gap between assumptions by vehicle age", "Rapport Power BI présentant les deux primes pures de 167 et 228, la fréquence des sinistres par âge du conducteur et l’écart entre les hypothèses par âge du véhicule")} caption={t("The summary page of the Power BI report, in French.", "Page de synthèse du rapport Power BI.")} /></Part>
+  </>; },
+}; }
+
+export const project = projectFor(english => english);
+export const frenchProject = projectFor((_, french) => french);
