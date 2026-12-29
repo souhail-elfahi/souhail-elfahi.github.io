@@ -328,8 +328,21 @@ pre { overflow-x: auto; background: var(--second); border: 1px solid var(--rule)
 .ideas { display: flex; justify-content: safe center; gap: 8px; overflow-x: auto; padding: 6px clamp(16px, 2.2vw, 30px); scrollbar-width: none; scroll-padding-inline: 80px; }
 .elfy .chip { flex: none; min-height: 40px; padding: 4px 14px; background: none; border: 1px solid var(--rule); border-radius: 99px; color: var(--soft); white-space: nowrap; font-size: 1rem; }
 .elfy .chip:hover { border-color: var(--mint); color: var(--ivory); }
-.composer { flex: none; display: flex; align-items: center; gap: 8px; width: calc(100% - 2 * clamp(16px, 2.2vw, 30px)); max-width: 44rem; margin: 0 auto; padding: 4px 4px 4px 18px; background: var(--bg); border: 1px solid var(--edge); border-radius: 99px; }
-.composer:focus-within { border-color: var(--mint); box-shadow: 0 0 0 1px var(--mint); }
+.composer { flex: none; display: flex; align-items: center; gap: 8px; width: calc(100% - 2 * clamp(16px, 2.2vw, 30px)); max-width: 44rem; margin: 0 auto; padding: 4px 4px 4px 18px; border-radius: 99px; isolation: isolate; }
+/* The message box: a comet of light circles it until someone clicks in, then settles into a steady ring. */
+@property --orbit { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.composer { position: relative; border: 1.5px solid transparent; background: conic-gradient(from var(--orbit), var(--edge) 0 62%, rgb(141 249 212 / .35) 74%, var(--mint) 84%, var(--ivory) 87%, var(--cyan) 90%, var(--edge) 97%) border-box; box-shadow: 0 8px 34px -14px rgb(141 249 212 / .4); transition: box-shadow .3s; }
+/* behind the fill: a soft glow that follows the light, so it shows only outside the edge */
+.composer::before { content: ""; position: absolute; inset: -9px; z-index: -2; border-radius: inherit; background: conic-gradient(from var(--orbit), transparent 0 72%, rgb(141 249 212 / .35) 85%, rgb(120 216 232 / .28) 90%, transparent 97%); filter: blur(12px); pointer-events: none; transition: opacity .3s; }
+.composer::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--bg); pointer-events: none; }
+.composer input::placeholder { color: var(--soft); opacity: 1; }
+.composer:focus-within { background: linear-gradient(var(--mint), var(--mint)) border-box; box-shadow: 0 0 0 3px rgb(141 249 212 / .16), 0 10px 40px -10px rgb(141 249 212 / .5); }
+.composer:focus-within::before { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .composer, .composer::before { animation: orbit 5.5s linear infinite; }
+  .composer:focus-within, .composer:focus-within::before { animation-play-state: paused; }
+}
+@keyframes orbit { to { --orbit: 360deg; } }
 .composer input { flex: 1; min-width: 0; min-height: 40px; background: none; border: 0; caret-color: var(--mint); }
 .composer input:focus-visible { outline: none; }
 .composer button { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--mint); color: var(--bg); }
@@ -379,6 +392,34 @@ pre { overflow-x: auto; background: var(--second); border: 1px solid var(--rule)
 }
 @media (max-width: 420px) { .elfy .bar.foot .read { display: none; } .talk { height: 8.75rem; } .theirs .face { width: 32px; height: 32px; margin-top: -3px; } }
 @media (max-width: 899px) { @supports (width: round(1px, 1px)) { .elfy[data-talking] .talk { height: round(down, clamp(150px, calc(100svh - var(--top) - var(--big) * var(--small) - 200px), 420px), 1px); } } }
+/* ---- Elfy full screen: the card opens into the whole window, like an app ---- */
+.hero .elfy[data-full] { position: fixed; inset: 0; z-index: 60; --big: clamp(150px, 27svh, 280px); --small: .72; border: 0; background: var(--bg); isolation: isolate; }
+.hero .elfy[data-full]::before { content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none; opacity: .5;
+  background: radial-gradient(40% 35% at 30% 70%, rgb(88 214 170 / .10), transparent 70%), radial-gradient(35% 30% at 72% 35%, rgb(120 216 232 / .09), transparent 70%); }
+.hero .elfy[data-full] .elfy-head, .hero .elfy[data-full] .elfy-small { width: 100%; max-width: 48rem; margin-inline: auto; }
+.hero .elfy[data-full] .stage { background: transparent; }
+.hero .elfy[data-full] .bar { display: none; }
+.hero .elfy[data-full] .fit { mask-image: radial-gradient(60% 75% at 50% 45%, #000 55%, transparent); }
+.hero .elfy[data-full] .talk { flex: 1 1 0; height: auto; min-height: 0; border-top-color: transparent; }
+.hero .elfy[data-full]:not([data-talking]) .talk { display: grid; align-content: center; }
+.hero .elfy[data-full] .composer { max-width: 48rem; box-shadow: 0 10px 40px rgb(0 0 0 / .45); }
+.hero .elfy[data-full] .ideas { max-width: 52rem; margin-inline: auto; }
+.elfy-close { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; margin-left: 8px; border: 1px solid var(--rule); border-radius: 99px; background: none; color: var(--soft); }
+.elfy-head .link + .elfy-close { margin-left: 4px; } .elfy-head h2 + .elfy-state + .elfy-close { margin-left: auto; }
+.elfy-close:hover { border-color: var(--mint); color: var(--ivory); } .elfy-close small { font: .6875rem var(--mono); color: var(--muted); }
+html:has(.elfy[data-full]) { overflow: hidden; }
+html[data-morph]::view-transition-old(root), html[data-morph]::view-transition-new(root) { animation: none; mix-blend-mode: normal; transform-origin: 50% 40%; }
+html[data-morph]::view-transition-group(root) { animation-duration: .76s; }
+html[data-morph="close"]::view-transition-old(root) { z-index: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero .elfy[data-full]::before { animation: drift 22s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translate3d(6%, -5%, 0) rotate(8deg) scale(1.08); } }
+}
+@media (max-width: 899px) {
+  .hero .elfy[data-full] { --big: clamp(120px, 22svh, 200px); --small: .75; }
+  .hero .elfy[data-full] .elfy-close small { display: none; }
+  .elfy-hold { flex: none; order: 2; }
+}
 @media print { .top, .stage, .live { display: none; } }
 /* Short pages: the contact band runs to the bottom of the window. */
 #root { display: flex; flex-direction: column; min-height: 100svh; } #root > .contact, #root > footer { flex: 1 0 auto; align-content: start; }

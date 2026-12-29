@@ -1,6 +1,7 @@
 import { useLanguage } from "./language.tsx";
 // Elfy reads on a worker. The 3D view uses the forward pass for portfolio questions.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { projectIn, projects } from "../content/index.ts";
 import { scene, tellNext } from "../engine/scene.ts";
 import type { Note, Turn } from "../llm/answer.ts";
@@ -119,6 +120,44 @@ export function Chat({ children }: { children: ReactNode }) {
   const voice = useRef<Worker | null>(null), written = useRef<Turn | null>(null), readingFor = useRef<number | null>(null);
   const worker = useRef<Worker | null>(null), serial = useRef(0), idle = useRef(true);
   const talking = turns.length > 0;
+  // Full screen while there is something to say: a draft, a question on its way, or a conversation.
+  // Text is always saved at once; only the switch between the two layouts waits for the animation.
+  const [full, setFull] = useState(false), [held, setHeld] = useState(0);
+  const fullNow = useRef(full), moving = useRef<ViewTransition | null>(null);
+  /** Runs a change that opens or closes the full-screen chat, as one morph between the two layouts. */
+  const morph = (change: () => void, opening: boolean) => {
+    const root = document.documentElement, from = panel.current!.getBoundingClientRect();
+    if (opening) setHeld(from.height);
+    const go = document.startViewTransition?.bind(document);
+    if (!go || matchMedia("(prefers-reduced-motion: reduce)").matches) { flushSync(change); scene.wake(900); return; }
+    root.dataset.morph = opening ? "open" : "close";
+    const shape = (r: DOMRect) => `inset(${r.top.toFixed(1)}px ${(innerWidth - r.right).toFixed(1)}px ${(innerHeight - r.bottom).toFixed(1)}px ${r.left.toFixed(1)}px round 22px)`;
+    moving.current?.skipTransition();
+    const move = go(() => flushSync(change));
+    moving.current = move;
+    // A view transition freezes clicks until it ends; never let one outlive its animation.
+    const guard = setTimeout(() => move.skipTransition(), 950);
+    move.ready.then(() => {
+      const card = opening ? from : panel.current!.getBoundingClientRect(), whole = "inset(0px 0px 0px 0px round 0px)";
+      const timing = { duration: 760, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "both" } as const;
+      const back = [{ transform: "scale(1)", filter: "blur(0px) brightness(1)", borderRadius: "0px" }, { transform: "scale(.93)", filter: "blur(7px) brightness(.4)", borderRadius: "26px" }];
+      root.animate({ clipPath: opening ? [shape(card), whole] : [whole, shape(card)], opacity: opening ? [.85, 1] : [1, .6] }, { ...timing, pseudoElement: opening ? "::view-transition-new(root)" : "::view-transition-old(root)" });
+      root.animate(opening ? back : [...back].reverse(), { ...timing, pseudoElement: opening ? "::view-transition-old(root)" : "::view-transition-new(root)" });
+    }).catch(() => {});
+    move.finished.finally(() => { clearTimeout(guard); if (moving.current !== move) return; moving.current = null; delete root.dataset.morph; scene.wake(900); });
+  };
+  const want = (next: boolean) => { if (next !== fullNow.current) { fullNow.current = next; morph(() => setFull(next), next); } };
+  const close = () => want(false);
+  useEffect(() => { // Escape and the phone's Back button close it; the conversation stays
+    if (!full) { if (history.state?.elfy) history.back(); return; }
+    if (!history.state?.elfy) history.pushState({ ...history.state, elfy: true }, "");
+    // everything behind the chat is out of reach of the keyboard and screen readers while it covers the page
+    const behind = [...document.querySelectorAll<HTMLElement>("body > *, main > *, .hero > *")].filter(e => !e.contains(panel.current) && !e.classList.contains("elfy-hold"));
+    behind.forEach(e => (e.inert = true));
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    addEventListener("keydown", key); addEventListener("popstate", close);
+    return () => { behind.forEach(e => (e.inert = false)); removeEventListener("keydown", key); removeEventListener("popstate", close); };
+  }, [full]);
   const replaceLast = (turn: Turn) => setTurns(before => [...before.slice(0, -1), turn]);
   // Elfy's own model is a large download, so it starts only when someone reaches for the chat.
   function wake() {
@@ -211,9 +250,10 @@ export function Chat({ children }: { children: ReactNode }) {
     idle.current = false;
     setBusy(true);
     worker.current.postMessage({ asked: question.trim(), previous: turns.at(-1)?.context, language, demo: false, serial: ++serial.current } satisfies Request);
+    want(true);
   };
   const submit = (e: FormEvent) => { e.preventDefault(); ask(draft); };
-  const restart = () => { serial.current++; idle.current = true; written.current = null; readingFor.current = null; setWriting(false); setBusy(false); setTurns([]); setDraft(""); if (matchMedia("(pointer: fine)").matches) field.current!.focus({ preventScroll: true }); };
+  const restart = () => { serial.current++; idle.current = true; written.current = null; readingFor.current = null; setWriting(false); setBusy(false); setTurns([]); setDraft(""); want(false); };
   const lang = turns.at(-1)?.lang ?? language;
   const read = new Set(turns.flatMap(t => t.context.topics));
   const project = topics.some(n => n.link.startsWith("/projects/") && turns.at(-1)?.context.topics.includes(n.id));
@@ -224,12 +264,13 @@ export function Chat({ children }: { children: ReactNode }) {
     ...topics.filter(n => !read.has(n.id)).map(n => ({ key: n.id, label: t(n.chip!, frenchLabels[n.chip!] ?? n.chip!), question: n.ask![lang] })),
   ].slice(0, 5) : (language === "fr" ? ASK_FR : ASK).map(([label, question]) => ({ key: label, label, question }));
 
-  return <section className="elfy" ref={panel} data-talking={talking || undefined} aria-labelledby="model-name">
+  return <>{full && <div className="elfy-hold" aria-hidden="true" style={{ height: held }} />}<section className="elfy" ref={panel} data-talking={talking || undefined} data-full={full || undefined} aria-labelledby="model-name" aria-modal={full || undefined} role={full ? "dialog" : undefined}>
     <div className="elfy-head">
       <Face key={turns.length} nod={talking} />
       <h2 id="model-name">{MODEL.name}</h2>
       <p className="elfy-state" role="status">{failed ? t("Model unavailable", "Modèle indisponible") : writing ? t("Writing…", "Rédaction…") : busy ? t("Reading…", "Lecture…") : t("On device", "Sur votre appareil")}</p>
       {talking && <button type="button" className="link" onClick={restart}>{t("New chat", "Nouvelle conversation")}</button>}
+      {full && <button type="button" className="elfy-close" onClick={close} aria-label={t("Back to the site", "Retour au site")}><span aria-hidden="true">✕</span><small>Esc</small></button>}
     </div>
     {children}
     <div className="talk" ref={box} tabIndex={0} role="log" aria-label={t(`Conversation with ${MODEL.name}`, `Conversation avec ${MODEL.name}`)}>
@@ -253,9 +294,9 @@ export function Chat({ children }: { children: ReactNode }) {
     </div>
     <Ideas chips={chips} ask={ask} busy={busy} />
     <form className="composer live" onSubmit={submit}>
-      <input ref={field} name="question" autoComplete="off" enterKeyHint="send" aria-label={t(`Ask ${MODEL.name} a question`, `Poser une question à ${MODEL.name}`)} placeholder={t(`Message ${MODEL.name}`, `Écrire à ${MODEL.name}`)} value={draft} readOnly={busy} maxLength={600} onChange={e => setDraft(e.target.value)} />
+      <input ref={field} name="question" autoComplete="off" enterKeyHint="send" aria-label={t(`Ask ${MODEL.name} a question`, `Poser une question à ${MODEL.name}`)} placeholder={t(`Message ${MODEL.name}`, `Écrire à ${MODEL.name}`)} value={draft} readOnly={busy} maxLength={600} onChange={e => { const v = e.target.value; setDraft(v); want(v.trim() !== "" || busy || talking); }} />
       <button type="submit" aria-label={t("Send", "Envoyer")} disabled={busy || !draft.trim()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg></button>
     </form>
     <p className="elfy-small">{failed ? t("I couldn’t load the model. Try again.", "Le modèle n’a pas pu se charger. Réessayez.") : <>{t("Runs locally. I can make mistakes.", "Je tourne sur votre appareil et je peux me tromper.")} <a href="/elfy.html">{t("Models and limits", "Modèles et limites")}</a></>}</p>
-  </section>;
+  </section></>;
 }

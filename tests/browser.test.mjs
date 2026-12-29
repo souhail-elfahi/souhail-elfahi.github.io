@@ -261,6 +261,8 @@ describe("pages", { concurrency: 3 }, () => { // without 3D, so they can share t
     assert.ok(await p.until("document.querySelectorAll('.theirs a').length===2"));
     await p.js("document.querySelector('.composer input').focus()");
     await p.send("Input.insertText", {text:"Tell me more"});
+    assert.ok(await p.js("document.querySelector('.hero .id').inert"), "the page behind the full-screen chat is out of reach");
+    await p.key("Escape"); assert.ok(await p.until("!document.querySelector('.elfy[data-full]')&&!document.activeViewTransition", 2000), "the closing animation ends by itself");
     await p.js("document.querySelector('.overview-trigger').focus()");
     await p.key("Enter");
     assert.ok(await p.until("document.activeElement.matches('.overview-bar button')"));
@@ -431,11 +433,13 @@ describe("3D", () => { // one at a time: they need the graphics chip
       await p.size(w, h, touch); await go("/"); assert.ok(await p.until("document.querySelector('.composer')&&document.querySelector('.stage').dataset.status!=='still'")); const idle = await p.js(height);
       const scroll = async distance => { const at = await over(), from = await p.js("scrollY"); if (touch) { await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] }); for (let i = 1; i <= 10; i++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: at.x, y: at.y - i * distance / 10 }] }); await wait(16); } await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); } else await p.send("Input.dispatchMouseEvent", { type: "mouseWheel", ...at, deltaX: 0, deltaY: distance }); await wait(600); return await p.js("scrollY") - from; };
       assert.ok(await scroll(200) > 0, `idle chat at ${w} passes scrolling to the page`); await p.js("scrollTo({top:0,behavior:'instant'})"); await wait(300);
-      await ask("What are his skills?"); await wait(900); await ask("How can I contact him?"); await wait(900);
+      await ask("What are his skills?"); assert.ok(await p.until("document.querySelectorAll('.turn').length===1&&!document.querySelector('.composer input').readOnly", 15000));
+      await ask("How can I contact him?"); assert.ok(await p.until("document.querySelectorAll('.turn').length===2&&!document.querySelector('.composer input').readOnly", 15000)); await wait(600);
       assert.ok(await p.js(height) < idle * .7, `model shrinks at ${w}`); assert.equal(await p.js("document.querySelectorAll('.turn').length"), 2);
       assert.equal(await p.js("[...document.querySelectorAll('.face')].filter(f=>f.querySelector('svg circle')&&f.getBoundingClientRect().width>=30).length"), 3, "Elfy's logo heads the chat and each answer");
-      assert.ok(await p.js("document.querySelector('.elfy-head .link').getBoundingClientRect().top>=document.querySelector('.top').getBoundingClientRect().bottom-1"), `New chat is in view at ${w}`);
-      await p.js("document.querySelector('.talk').scrollTop=1e6"); await wait(600); assert.ok(await scroll(250) > 0, `the end of the chat passes scrolling to the page at ${w}`);
+      assert.ok(await p.js("(()=>{const b=document.querySelector('.elfy-head .link').getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight})()"), `New chat is in view at ${w}`);
+      assert.ok(await p.js("document.querySelector('.elfy[data-full]').getBoundingClientRect().height>=innerHeight-1"), `the conversation fills the screen at ${w}`);
+      await p.js("document.querySelector('.talk').scrollTop=1e6"); await wait(600); assert.equal(await scroll(250), 0, `the page stays put behind the full-screen chat at ${w}`);
       await p.js("document.querySelector('.elfy-head .link').click()"); assert.ok(await p.until(`${height}===${idle}`)); assert.equal(await p.js("document.querySelector('.composer input').value+document.querySelectorAll('.turn').length"), "0");
     }
   });
@@ -497,6 +501,23 @@ describe("guided demos", () => {
       await p.js("document.querySelector('.tour-start').click()"); assert.ok(await p.until("document.querySelector('.tour-card h2')"), view);
       const first = await text(p, ".tour-card h2"); await p.js("document.querySelector('.tour-acts .solid').click()"); await wait(200); assert.notEqual(await text(p, ".tour-card h2"), first, view);
       await p.key("Escape"); await wait(100); assert.ok(!await p.js("!!document.querySelector('.tour-card')"), view);
+    }
+  }, flat);
+});
+
+describe("Elfy full screen", () => {
+  it("typing opens it, erasing returns to the page, Escape keeps the draft", async (p, go) => {
+    const backspace = async () => { for (const type of ["keyDown", "keyUp"]) await p.send("Input.dispatchKeyEvent", { type, key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 }); };
+    for (const [w, h, touch] of [[1440, 900, false], [390, 844, true]]) {
+      await p.size(w, h, touch); await go("/"); assert.ok(await p.until("document.querySelector('.composer input')"));
+      await p.js("scrollTo(0,120)"); const y = await p.js("scrollY");
+      await p.js("document.querySelector('.composer input').focus()"); await p.send("Input.insertText", { text: "Hi" });
+      assert.ok(await p.until("document.querySelector('.elfy[data-full]')"), `opens at ${w}`);
+      await backspace(); await backspace(); assert.ok(await p.until("!document.querySelector('.elfy[data-full]')"), `erasing closes at ${w}`);
+      await wait(900); assert.equal(await p.js("scrollY"), y, "the page keeps its place"); assert.ok(await p.js("document.activeElement===document.querySelector('.composer input')"), "typing can continue");
+      assert.equal(await p.js("history.state?.elfy ?? false"), false, "no extra history entry is left behind");
+      await p.send("Input.insertText", { text: "Hello" }); assert.ok(await p.until("document.querySelector('.elfy[data-full]')"));
+      await p.key("Escape"); assert.ok(await p.until("!document.querySelector('.elfy[data-full]')")); assert.equal(await p.js("document.querySelector('.composer input').value"), "Hello");
     }
   }, flat);
 });
