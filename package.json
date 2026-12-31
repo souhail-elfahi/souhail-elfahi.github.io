@@ -16,7 +16,8 @@
     "evaluate:elfy": "node tools/elfy/evaluate.mjs check",
     "test": "node tests/lasso.test.mjs && node --test tests/voice.test.mjs tests/science.test.mjs tests/chat.test.mjs tests/chat-reliability.test.mjs tests/train.test.mjs tests/rules.test.mjs tests/incontext.test.mjs tests/operations.test.mjs tests/verified.test.mjs tests/portfolio-facet.test.mjs tests/companion.test.mjs tests/retrieve.test.mjs tests/grounded.test.mjs",
     "test:site": "node --test tests/site.test.mjs",
-    "test:browser": "node --test tests/browser.test.mjs"
+    "test:browser": "node --test tests/browser.test.mjs",
+    "eval:truth": "node tools/elfy/truth/run.mjs"
   },
   "dependencies": {
     "@fontsource/caveat": "^6.0.0",

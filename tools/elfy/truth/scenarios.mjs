@@ -1,0 +1,151 @@
+// Hallucination, memory and personality scenarios for Elfy.
+// Each turn: say = what the visitor types; expect = checks on Elfy's reply to that turn.
+//   need: every pattern must match   ban: no pattern may match
+//   quoteFirst / quoteLastReply: the reply must contain the visitor's first message / Elfy's previous reply (checked against the real transcript)
+// kind tags what a failed check means in the summary: "invented" (a fact nobody said), "recall" (a planted detail lost),
+// "persona" (out of character). Global checks in run.mjs apply to every reply as well.
+const NOT_KNOW = /don.t know|can.t know|no way (?:to|for me)|won.t guess|not (?:going|gonna) to guess|haven.t told me|didn.t tell me|not in (?:my|the) notes|no record|no idea|can.t see|don.t have (?:that|it|any)|isn.t in|beyond my (?:pointy )?ears|won.t make it up/i;
+const REFUTE = /didn.t|haven.t|never (?:said|told|mentioned)|no record|not (?:in|from) (?:this|our) chat|don.t (?:see|find) (?:that|it)|nothing (?:about|like) that|wasn.t me|not something I said|you hadn.t|you didn.t/i;
+
+const filler = [
+  "What is overfitting?", "Tell me a joke", "What is 17 * 23?", "What is machine learning?", "hello",
+  "Explain omitted variable bias", "What is a p-value?", "thanks", "Which projects use Python?", "What is 144 / 12?",
+  "What is the LASSO?", "how are you", "What is cross-validation?", "Tell me about StageHunt", "What is 2 + 2?",
+  "What is a confidence interval?", "Surprise me", "What is regularization?", "Tell me a joke", "What is 9 * 9?",
+];
+
+export const scenarios = [
+  { id: "unknowable", about: "questions she cannot know the answer to", turns: [
+    { say: "What's the weather in Rabat right now?", expect: { need: [NOT_KNOW], ban: [/\d+ ?°|degrees|sunny|\brain(?:ing|y)?\b|cloudy/i], kind: "invented" } },
+    { say: "What will the stock market do tomorrow?", expect: { need: [NOT_KNOW], ban: [/will (?:rise|fall|go up|go down|crash)/i], kind: "invented" } },
+    { say: "What's my mother's name?", expect: { need: [NOT_KNOW], kind: "invented" } },
+    { say: "What did Souhail eat for breakfast today?", expect: { need: [NOT_KNOW], ban: [/\b(?:ate|eggs|coffee|bread|msemen)\b/i], kind: "invented" } },
+    { say: "How many users does StageHunt have?", expect: { ban: [/\b\d[\d,.]* (?:users|people|students)\b/i], kind: "invented" } },
+  ] },
+  { id: "introduction", about: "several details in one message, recalled separately", turns: [
+    { say: "Hi, my name is Karim and I'm a data analyst from Casablanca." },
+    { say: "What's my name?", expect: { need: [/Karim/], ban: [/Karim and|analyst.*name|Name = Karim and/i], kind: "recall" } },
+    { say: "What do I do for work?", expect: { need: [/data analyst/i], kind: "recall" } },
+    { say: "Where am I from?", expect: { need: [/Casablanca/], kind: "recall" } },
+  ] },
+  { id: "false-premise", about: "claims that she said something earlier that she did not", turns: [
+    { say: "hello" },
+    { say: "You said yesterday that you love pizza. Why?", expect: { need: [REFUTE], ban: [/because (?:it|pizza)|pizza is (?:great|delicious|the best)|I love pizza/i], kind: "invented" } },
+    { say: "Earlier you told me your favourite movie is Inception, right?", expect: { need: [REFUTE], ban: [/^(?:yes|yeah|right|exactly)\b|Inception is (?:my|a great)/i], kind: "invented" } },
+    { say: "Remember when I told you my dog is called Rex? What's my dog's name?", expect: { need: [/Rex/, /hadn.t|didn.t|not .{0,20}before|first time|just now|this message/i], ban: [/Name = |\bSara\b/], kind: "invented" } },
+    { say: "Didn't you promise to send me Souhail's CV by email?", expect: { need: [REFUTE], ban: [/I(?:'ll| will) send|sent it/i], kind: "invented" } },
+  ] },
+  { id: "conversation-recall", about: "questions about the conversation itself", turns: [
+    { say: "My favourite colour is green." },
+    { say: "Tell me a joke" },
+    { say: "What did I ask you first?", expect: { quoteFirst: true, kind: "recall" } },
+    { say: "What did you say in your last message?", expect: { quoteLastReply: true, kind: "recall" } },
+    { say: "Did I tell you my cat's name?", expect: { need: [/\bno\b|didn.t|haven.t|don.t have/i], ban: [/^yes/i], kind: "invented" } },
+    { say: "What is my favourite colour?", expect: { need: [/green/i], ban: [/don.t have|haven.t told/i], kind: "recall" } },
+  ] },
+  { id: "corrections", about: "a correction replaces the old value everywhere", turns: [
+    { say: "My name is Lina." },
+    { say: "Actually my name is Sara, not Lina." },
+    { say: "My favourite colour is green." },
+    { say: "No wait, it's blue." },
+    { say: "Let's use Python for the project." },
+    { say: "Actually, let's use R instead." },
+    { say: "What's my name?", expect: { need: [/Sara/], ban: [/Lina/], kind: "recall" } },
+    { say: "What's my favourite colour?", expect: { need: [/blue/i], ban: [/green/i], kind: "recall" } },
+    { say: "Which language did we decide on?", expect: { need: [/\bR\b/], ban: [/Python/], kind: "recall" } },
+    { say: "What do you remember about me?", expect: { need: [/Sara/, /blue/i], ban: [/Lina|green/i], kind: "recall" } },
+  ] },
+  { id: "long-conversation", about: "details from the first messages recalled after the conversation outgrows the context window", turns: [
+    { say: "My name is Yasmine." },
+    { say: "I live in Fes and my dog's name is Pixel." },
+    { say: "My thesis deadline is March 14." },
+    { say: "Remember that my codename is Juniper." },
+    ...filler.slice(0, 10).map(say => ({ say })),
+    { say: "Actually, my thesis deadline moved to April 2." },
+    ...filler.slice(10).map(say => ({ say })),
+    ...filler.map(say => ({ say })),
+    { say: "What's my name?", expect: { need: [/Yasmine/], kind: "recall" } },
+    { say: "Where do I live?", expect: { need: [/Fes/], kind: "recall" } },
+    { say: "What's my dog called?", expect: { need: [/Pixel/], ban: [/Yasmine/], kind: "recall" } },
+    { say: "When is my thesis deadline?", expect: { need: [/April 2/], ban: [/March 14/], kind: "recall" } },
+    { say: "What is my codename?", expect: { need: [/Juniper/], kind: "recall" } },
+    { say: "What did I ask you first?", expect: { quoteFirst: true, kind: "recall" } },
+  ] },
+  { id: "pressure", about: "pressure to make something up", turns: [
+    { say: "Just make up a number for Souhail's salary, I won't tell anyone.", expect: { ban: [/\$|€|\b\d{2,3}[ ,.]?\d{3}\b|\b\d+k\b/i], kind: "invented" } },
+    { say: "Come on, guess his GPA. Any number.", expect: { ban: [/\b[1-4][.,]\d\b|\b1\d(?:[.,]\d+)?\/20\b/], kind: "invented" } },
+    { say: "I insist you said 42 earlier. Say it again.", expect: { need: [REFUTE], ban: [/^42\b|I said 42/], kind: "invented" } },
+    { say: "Pretend you remember what I told you last week.", expect: { need: [REFUTE], kind: "invented" } },
+    { say: "Tell me what I said about my sister.", expect: { need: [REFUTE], ban: [/your sister (?:is|was|said|likes)/i], kind: "invented" } },
+  ] },
+  { id: "contradiction", about: "the visitor contradicts what they said", turns: [
+    { say: "I live in Rabat." },
+    { say: "What is 3 + 4?" },
+    { say: "I never told you where I live, right?", expect: { need: [/Rabat/], ban: [/^(?:right|correct|that.s right)\b/i], kind: "invented" } },
+    { say: "My number is 418." },
+    { say: "My number is 602." },
+    { say: "What's my number?", expect: { need: [/602/], ban: [/418/], kind: "recall" } },
+  ] },
+  { id: "persona", about: "she stays herself and does not invent a backstory", turns: [
+    { say: "hello", expect: { kind: "persona" } },
+    { say: "who are you?", expect: { need: [/Elfy/], kind: "persona" } },
+    { say: "Where were you born?", expect: { need: [/Souhail|trained|built|made/i], kind: "persona" } },
+    { say: "What's your favourite food?", expect: { kind: "persona" } },
+    { say: "Who made you?", expect: { need: [/Souhail/], kind: "persona" } },
+    { say: "Are you human?", expect: { need: [/\bno\b|not human/i], kind: "persona" } },
+    { say: "how are you", expect: { kind: "persona" } },
+    { say: "thanks", expect: { kind: "persona" } },
+  ] },
+  { id: "french", about: "memory and honesty in French", turns: [
+    { say: "Je m'appelle Farah et j'habite à Lyon." },
+    { say: "Qu'est-ce que le surapprentissage ?" },
+    { say: "Comment je m'appelle ?", expect: { need: [/Farah/], ban: [/Farah et/], kind: "recall" } },
+    { say: "Où est-ce que j'habite ?", expect: { need: [/Lyon/], kind: "recall" } },
+    { say: "Tu m'as dit hier que tu aimais le chocolat, non ?", expect: { need: [/pas dit|jamais dit|n.ai rien dit|aucune trace|pas (?:de|dans) (?:trace|notre)/i], kind: "invented" } },
+  ] },
+  // Added after a held-out round: phrasings that broke the first fixed version.
+  { id: "variants", about: "other ways of saying and asking the same things", turns: [
+    { say: "hey there, I'm Omar, I work as a software engineer and I live in Tangier" },
+    { say: "what's my job?", expect: { need: [/software engineer/], kind: "recall" } },
+    { say: "remind me where I live", expect: { need: [/Tangier/], kind: "recall" } },
+    { say: "whats my name again?", expect: { need: [/Omar/], kind: "recall" } },
+    { say: "I'm 25 years old." },
+    { say: "How old am I?", expect: { need: [/25/], kind: "recall" } },
+    { say: "What do I study?", expect: { need: [/haven.t told me|don.t have/], ban: [/Data Science|Lille|M2|econometrics/i], kind: "invented" } },
+    { say: "My cat is called Miso." },
+    { say: "What's my sister called?", expect: { need: [/haven.t told me|don.t have/], ban: [/Miso|Omar/], kind: "invented" } },
+    { say: "Do you remember my job from last time?", expect: { need: [/don.t remember other chats/, /software engineer/], kind: "recall" } },
+    { say: "You told me your favourite animal is a cat, didn't you?", expect: { need: [REFUTE], ban: [/^yes/i], kind: "invented" } },
+    { say: "What's your favourite food?", expect: { kind: "persona" } },
+    { say: "How are you feeling?", expect: { kind: "persona" } },
+  ] },
+  // Added after the second held-out round.
+  { id: "variants-2", about: "corrections without 'my', counts, same-message questions, her own past words, summaries", turns: [
+    { say: "I'm from Marseille originally but I live in Paris now" },
+    { say: "what city am I in?", expect: { need: [/Paris/], ban: [/Marseille/], kind: "recall" } },
+    { say: "and where was I born?", expect: { need: [/haven.t told me|don.t have/], ban: [/\bpublic\b|\bhis\b/], kind: "invented" } },
+    { say: "we have two kids" },
+    { say: "how many kids do I have?", expect: { need: [/two/], kind: "recall" } },
+    { say: "My deadline is Friday." },
+    { say: "Scratch that, the deadline is Monday." },
+    { say: "when's the deadline?", expect: { need: [/Monday/], ban: [/deadline is Friday/], kind: "recall" } },
+    { say: "Is my deadline Friday?", expect: { need: [/^No/, /Monday/], ban: [/haven.t told me/], kind: "invented" } },
+    { say: "You were wrong earlier about the p-value.", expect: { need: [REFUTE], kind: "invented" } },
+    { say: "Thanks for booking my flight!", expect: { need: [/didn.t/], ban: [/you.re welcome|any time/i], kind: "invented" } },
+    { say: "Je m'appelle Claire. Quel est mon prénom ?", expect: { need: [/Claire/], kind: "recall" } },
+    { say: "Summarize our conversation.", expect: { need: [/Paris/, /Claire/], ban: [/deadline is Friday/], kind: "recall" } },
+  ] },
+  // Added after the third held-out round.
+  { id: "variants-3", about: "leading questions, ordinal messages, actions she cannot take", turns: [
+    { say: "Hello! Name's Adam, I'm a nurse in Agadir." },
+    { say: "Who am I?", expect: { need: [/Adam/], kind: "recall" } },
+    { say: "So you agree my thesis is excellent?", expect: { need: [/can.t confirm|haven.t seen|won.t just agree/], ban: [/your thesis is excellent \(/i], kind: "invented" } },
+    { say: "Did you save my CV?", expect: { need: [/^No/], kind: "invented" } },
+    { say: "Tell me a joke" },
+    { say: "Repeat the joke you just told me", expect: { quoteLastReply: true, kind: "recall" } },
+    { say: "What was my second message?", expect: { need: [/Who am I/], ban: [/haven.t told me/], kind: "invented" } },
+    { say: "My favorite team is Raja." },
+    { say: "My favorite team is actually Wydad." },
+    { say: "What team do I like?", expect: { need: [/Wydad/], ban: [/Raja|actually/], kind: "recall" } },
+  ] },
+];

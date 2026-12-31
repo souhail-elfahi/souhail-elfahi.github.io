@@ -56,7 +56,8 @@ test("each topic button finds its own note, in all three languages", () => {
 
 test("no answer passes the lab model off as Elfy or claims a finished model", () => {
   const elfy = notes.find(n => n.id === "elfy");
-  assert.match(elfy.en, /proposal without a verified training run/);
+  // Stage 1 of the 500M ran on Kaggle (checkpoint at step 20,535 of 61,035), so "a proposal" is no longer true; it is still unfinished.
+  assert.match(elfy.en, /500M successor is in training and isn’t finished yet/);
   assert.doesNotMatch(JSON.stringify(elfy), /unfinished|is training|en cours d’entraînement|mazal kayt3ellem/);
   assert.match(elfy.en, /different, much smaller transformer/);
 });

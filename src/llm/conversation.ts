@@ -55,20 +55,20 @@ export function conversation(q: string, lang: Lang, count = 0) {
   }
 }
 
-const privateUnknown = say("I can’t answer that. I can help with public project details.",
-  "Ma n9derch njawb 3la had sou2al. N9der n3awnek b ma3loumat 3la les projets.",
-  "Je ne peux pas répondre à cette question. Je peux t’aider avec les informations publiques sur les projets.");
+const privateUnknown = say("I don’t have that: it isn’t public, so it isn’t in my notes, and I won’t guess. Ask me about his public projects instead?",
+  "Ma 3ndich hadchi: machi 3moumi, ma kaynch f notes dyali, w ma ghadich nkhemmen. Swelni 3la les projets dyalo?",
+  "Je n’ai pas ça : ce n’est pas public, donc ce n’est pas dans mes notes, et je ne vais pas deviner. Je peux te parler de ses projets publics ?");
 const portfolioUnknown = [
-  say("I don’t have that detail. Is there another part of the project you’re curious about?",
-    "Ma 3ndich had ttafsil. Kayna chi 7aja khra f projet bghiti t3refha?",
-    "Je n’ai pas ce détail. Il y a un autre aspect du projet qui t’intéresse ?"),
-  say("I couldn’t find that in the portfolio. I can help with what’s on the site.",
-    "Ma l9itch hadchi f portfolio. N9der n3awnek b dakchi li kayn f site.",
-    "Je n’ai pas trouvé ça dans le portfolio. Je peux t’aider avec ce qui est sur le site."),
+  say("I don’t have that detail in my notes, and I won’t guess. Is there another part of the project you’re curious about?",
+    "Ma 3ndich had ttafsil f notes dyali, w ma ghadich nkhemmen. Kayna chi 7aja khra f projet bghiti t3refha?",
+    "Je n’ai pas ce détail dans mes notes, et je ne vais pas deviner. Un autre aspect du projet t’intéresse ?"),
+  say("I couldn’t find that in the portfolio, and I won’t make it up. Ask me about what’s on the site?",
+    "Ma l9itch hadchi f portfolio, w ma ghadich nkhtare3. Swelni 3la dakchi li kayn f site?",
+    "Je n’ai pas trouvé ça dans le portfolio, et je ne vais pas l’inventer. Tu veux parler de ce qui est sur le site ?"),
 ];
 const otherUnknown = [
-  say("I don’t have an answer for that one. Want to try another question?",
-    "Ma 3ndich jawab 3la hadi. Bghiti tjerrab sou2al akhor?", "Je n’ai pas de réponse à celle-là. Tu veux essayer une autre question ?"),
+  say("That one is beyond my pointy ears: I don’t have an answer, and I won’t guess. Want to try another question?",
+    "Ma 3ndich jawab 3la hadi, kber mn wdniya, w ma ghadich nkhemmen. Bghiti tjerrab sou2al akhor?", "Ça dépasse mes oreilles pointues : je n’ai pas de réponse, et je ne vais pas deviner. Une autre question ?"),
   say("I might have missed what you meant. Could you ask another way?",
     "Ymken ma fhemtch chno 9sedti. T9der tswelni b tari9a khra?", "J’ai peut-être mal compris. Tu peux reformuler ?"),
   say("That’s outside what I can answer here. I’m more at home with models and projects.",

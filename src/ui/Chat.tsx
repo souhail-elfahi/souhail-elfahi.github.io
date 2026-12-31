@@ -174,7 +174,8 @@ export function Chat({ children }: { children: ReactNode }) {
         const text = data.text;
         setTurns(before => {
           const last = before.at(-1);
-          return last ? [...before.slice(0, -1), { ...last, replies: [...last.replies, { text, source: reading[last.lang] }] }] : before;
+          // the conversation record holds exactly what was shown, including this extra line
+          return last ? [...before.slice(0, -1), { ...last, context: recordSpeech(last.context, text, true), replies: [...last.replies, { text, source: reading[last.lang] }] }] : before;
         });
         return;
       }

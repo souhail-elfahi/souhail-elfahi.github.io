@@ -217,7 +217,7 @@ test("casual requests are useful and don’t turn unrelated or private questions
   assert.match(text(ask("What is 3D printing?")), /stumped/);
   for (const q of ["What is Souhail’s salary?", "Tell me a joke about his salary"]) {
     const turn = ask(q);
-    assert.match(text(turn), /I can’t answer that/);
+    assert.match(text(turn), /I don’t have that: it isn’t public/);
     assert.equal(turn.trace?.topic, "Unknown");
   }
 });

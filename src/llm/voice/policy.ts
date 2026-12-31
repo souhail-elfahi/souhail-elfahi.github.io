@@ -1,5 +1,9 @@
 import type { Lang } from "../facts.ts";
 import type { Elfy } from "./engine.js";
+import persona from "../persona.json" with { type: "json" };
+
+const sheet=new Set(persona.canon.flatMap(b=>b.say));
+const fromSheet=(text:string)=>sheet.has(text.trim());
 
 export type Prompt = { history:string[]; lang:Lang; creative:boolean; long:boolean; identity:boolean;
   // Grounded mode: the network answers the question from these notes (retrieved cards), and is shown only if verified.
@@ -35,6 +39,11 @@ export function acceptable(text:string, p:Prompt) {
   if(!text.trim() || /[�{}<>]|https?:|@|[^\s]{44}|(.)\1{8}/iu.test(text)) return false;
   if (/\b(?:souhail|elfahi|stagehunt|chatgpt|openai|hypertorch|facebook|microsoft|training data|training on|parameters?|millions?|trained|my model|my developer|my creator|i am human|i.m human|human being|as an ai|favorite answer|strong preference|probably not|favourite answer|SSalut|je suis humain|je suis humaine)\b/i.test(text)) return false;
   if(p.identity && !/\bElfy\b/i.test(text)) return false;
+  // Her model sees only the current message (history = [asked]), so anything it says about earlier turns or about
+  // the visitor's words is made up: "You're probably right" answered to "hello" is the case that showed it.
+  if(/\b(?:you(?:'|’)re (?:probably |absolutely |totally )?right|check that answer|you (?:said|told me|mentioned|asked|wrote)|as I (?:said|mentioned)|I (?:already )?told you|earlier|last time|we talked|remember when|that answer|sorry about that|I miss sometimes)\b/i.test(text)) return false;
+  // Life story only from her character sheet: a sampled line about birth, family, food or home must be a sheet line.
+  if(/\b(?:woke up|born|grew up|mother|father|mom|dad|parents|family|childhood|birthday|eat|ate|hungry|sleep|live|living|home|laptop)\b/i.test(text) && !fromSheet(text)) return false;
   if(!/[.!?…»"”)]$/.test(text)) return false;
   const en=/\b(the|and|my|hello|your|you|with|this|that|i|why|because|what|how|hey|hi)\b/i.test(text);
   const fr=/\b(je|bonjour|salut|mon|les|une|suis|avec|tu|toi|vous|tes|moi|pourquoi|voici)\b/i.test(text);

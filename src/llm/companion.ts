@@ -2,7 +2,10 @@
 import { answer, language, type Lang, type Reply } from "./answer.ts";
 import { calculate } from "./calculator.ts";
 import { normalize, privateQuestion, projectMentions } from "./grounding.ts";
-import { remember, type Dialog } from "./dialog.ts";
+import type { Dialog } from "./dialog.ts";
+import { logged, learn } from "./memory.ts";
+import { converse } from "./recall.ts";
+import { selfAnswer } from "./self.ts";
 import { constraints, formatted, literal } from "./format.ts";
 import { translate, lesson, evidence, codeExample } from "./knowledge.ts";
 import { operation } from "./operations.ts";
@@ -13,7 +16,8 @@ import { contact } from "../site.ts";
 import { GROUNDED_VOICE } from "./config.ts";
 import lessonCards from "./lessons.json" with { type: "json" };
 import extraCards from "./extra-lessons.json" with { type: "json" };
-export { recordSpeech } from "./history.ts";
+import { recordSpeech } from "./history.ts";
+export { recordSpeech };
 export { speak } from "./voice/policy.ts";
 type Result = Pick<ReturnType<typeof answer>,"trace"|"details"> & {
   lang:Lang; replies:Reply[]; context:Dialog; voice?:Prompt;
@@ -31,18 +35,22 @@ function detect(q:string,prev?:Dialog):Lang {
   if(/\b(?:in|into|to|en|vers le) (?:french|francais)\b/.test(q)) return "fr";
   if(prev?.prefer) return prev.prefer;
   if(/^(?:traduis|explique|pourquoi|donne|comment|quel|qu est|convertis|peux tu|ecris|reponds|mon|quels|quelle|calcule|rappelle|et|en econometrie|a quoi)\b/.test(q)) return "fr";
-  if(/^(?:write|give|answer|return|calculate|convert|translate|when|please|can|critique|explain|show|tell|which|who|describe|what|what s|how|my|reply|output|remember|why|list)\b/.test(q)) return "en";
+  if(/^(?:write|give|answer|return|calculate|convert|translate|when|please|can|critique|explain|show|tell|which|who|describe|what|what s|how|my|reply|output|remember|why|list|summarize|summarise|recap|where|is|did|do|thanks|you)\b/.test(q)) return "en";
   return language(q,prev?.lang);
 }
 export function compose(input:string,net:Reader,previous?:Dialog):Result {
   const asked=input.trim().slice(0,600), q=normalize(asked);
   const lang=detect(q,previous), fr=lang==="fr";
   const ctx:Dialog={topics:[],seen:[],...previous,lang};
+  // The whole conversation is kept, and details the visitor states are copied into the ledger with their message number.
+  ctx.log=logged(ctx,"user",asked);
+  const learned=learn(ctx,asked,ctx.log.at(-1)!.n);
   const opts=constraints(asked,q);
   const pick=(en:string,french:string)=>fr?french:en;
   const finish=(route:string,replies:Reply[],confidence=1,trace:Result["trace"]=null,voice?:Prompt):Result=>{
     const text=replies.map(r=>r.text).join("\n");
     ctx.recent=[...(ctx.recent??[]).slice(-3),{question:asked,answer:text.slice(0,500)}];
+    ctx.log=logged(ctx,"elfy",text);
     return {lang,context:ctx,replies,details:[route],confidence,trace,voice};
   };
   const emit=(route:string,text:string,confidence=1)=>finish(route,[{text}],confidence);
@@ -62,6 +70,9 @@ export function compose(input:string,net:Reader,previous?:Dialog):Result {
     return emit("identity",pick("No. I’m Elfy, a small language model. I’m not human or ChatGPT. I run here in your browser.","Non. Je suis Elfy, un petit modèle de langue. Je ne suis ni humaine ni ChatGPT. Je fonctionne dans ton navigateur."));
   const copy=literal(asked);
   if(copy!==undefined) return emit("exact",copy);
+  // Questions about herself come from her character sheet, one fixed line each; live facts she cannot have get a plain no.
+  const me=selfAnswer(asked,lang);
+  if(me) return deliver("self",{text:me});
   if(/\b(einstein)\b/.test(q) && /\b(telephone|phone|telephones?)\b/.test(q) && /\b(invent\w*|patent\w*|brev\w*)\b/.test(q))
     return finish("premise",[{text:pick("Einstein did not invent the telephone. Alexander Graham Bell received a US patent for it in 1876. Several inventors contributed to its development.","Einstein n’a pas inventé le téléphone. Alexander Graham Bell a obtenu un brevet américain en 1876. Plusieurs inventeurs ont contribué à son développement."),
       links:[{label:"Library of Congress",url:"https://www.loc.gov/everyday-mysteries/categories/technology/item/who-is-credited-with-inventing-the-telephone/"}]}]);
@@ -76,8 +87,9 @@ export function compose(input:string,net:Reader,previous?:Dialog):Result {
     ctx.prefer=lang;
     return emit("preference",pick("I’ll answer in English for this chat.","Je répondrai en français pour cette conversation."));
   }
-  const memory=remember(asked,q,ctx,fr);
-  if(memory) return deliver("memory",{text:memory});
+  // Questions about the conversation, and claims about what was said, are answered from the record only.
+  const memory=converse(asked,q,ctx,lang,learned);
+  if(memory) return deliver(memory.route,{text:memory.text,...(memory.source?{source:memory.source}:{})},undefined,memory.value);
   const translation=translate(asked,q,fr);
   if(translation) return emit("translation",translation,.94);
   if(/\b(?:gpa|class rank|class ranking|classement de (?:sa |la )?promo(?:tion)?|grades?|moyenne generale)\b/.test(q) || /\b(?:prizes?|awards?|medals?|trophies|revenue|profits?|funding|customers?|downloads|users|distinctions?|recompenses?|patents?|brevet|gagne|nobel)\b/.test(q) && (about.test(q)||projectMentions(q).length>0))
@@ -123,7 +135,7 @@ export function compose(input:string,net:Reader,previous?:Dialog):Result {
   const modelEligible=lang!=="darija" && !opts.strict && !personal && (greeting.test(q)||own||topic);
   const recent=previous?.recent?.at(-1);
   const quiz=/^(?:tell me the answer|i don t know|no idea)$/.test(q)&&recent?.answer.includes("Here is one:");
-  const prompt:Prompt|undefined=(modelEligible||quiz)?{history:quiz?[recent!.question,recent!.answer,asked]:[asked],lang,creative:topic,long:/\b(long|detailed|detail|longue)\b/.test(q),identity:own}:undefined;
+  const prompt:Prompt|undefined=(modelEligible||quiz)?{history:quiz?[recent!.question,recent!.answer,asked]:[asked.charAt(0).toUpperCase()+asked.slice(1)],lang,creative:topic,long:/\b(long|detailed|detail|longue)\b/.test(q),identity:own}:undefined;
   if(own) return finish("identity",[{text:pick("I’m Elfy, Souhail’s small research companion. Big ears, small model. Which claim should we check?","Je suis Elfy, le petit modèle de Souhail. De grandes oreilles pour les petites nuances. Que veux-tu vérifier ?")}],1,null,prompt);
   if(base.trace?.topic==="Unknown" && lang!=="darija" && portfolio && !privateQuestion(q) && !opts.strict) {
     // Before giving up, search every published fact sentence. Accept only a clear winner.
@@ -136,13 +148,22 @@ export function compose(input:string,net:Reader,previous?:Dialog):Result {
     if(focusGap(asked,"")) return unstated();
   }
   if(base.trace?.topic==="Unknown" && !personal && lang!=="darija") {
-    const text=pick("I don’t have evidence for that yet. Want to check an insurance assumption or try a probability problem?","Je n’ai pas de preuve pour ça. On vérifie une hypothèse de tarification ou un calcul de probabilité ?");
+    const text=pick("That’s outside what I can check: I don’t have evidence for it, and I won’t guess. Try me on machine learning, econometrics or Souhail’s projects?","Je n’ai pas de preuve pour ça, et je ne vais pas deviner. Essaie-moi sur l’apprentissage automatique, l’économétrie ou les projets de Souhail ?");
     return finish("abstain",[{text}],0,base.trace,prompt);
   }
-  Object.assign(ctx,base.context);
+  // base.context was built from `previous`: keep this turn's conversation record and ledger, not the older copy.
+  const {log,facts,focus}=ctx;
+  Object.assign(ctx,base.context,{log,facts,focus});
   if(base.context.topics.length || "concept" in base.context && base.context.concept) delete ctx.lesson;
   if(!("concept" in base.context) || !base.context.concept) delete ctx.concept;
   if(portfolio && base.trace?.topic!=="Unknown" && focusGap(asked,base.replies.map(r=>r.text).join(" "))) return unstated();
   if(opts.strict) return deliver("reader",{text:base.replies.map(r=>r.text).join("\n")});
   return finish(base.details.join("/")||base.trace?.topic||"reader",base.replies,base.trace?.topic==="Unknown"?0:.8,base.trace,prompt);
+}
+/** What the page does when her own model's words arrive (Chat.tsx follows the same two cases), for the evaluations:
+ * a grounded reading is added under the card; otherwise her words replace the written reply. */
+export function settle(r:Result,speech:string):{replies:Reply[];context:Dialog} {
+  if(!speech) return {replies:r.replies,context:r.context};
+  if(r.voice?.notes) return {replies:[...r.replies,{text:speech}],context:recordSpeech(r.context,speech,true)};
+  return {replies:[{text:speech}],context:recordSpeech(r.context,speech)};
 }
